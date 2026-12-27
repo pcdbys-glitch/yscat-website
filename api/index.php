@@ -35,7 +35,11 @@ function csrf(): void {
         reply(403, ['error' => 'csrf_failed']);
 }
 function auth(): void {
-    if (empty($_SESSION['admin'])) reply(401, ['error' => 'unauthorized']);
+    if (empty($_SESSION['admin']) || time() - (int)($_SESSION['last_seen'] ?? 0) > 1800) {
+        unset($_SESSION['admin'], $_SESSION['last_seen']);
+        reply(401, ['error' => 'unauthorized']);
+    }
+    $_SESSION['last_seen'] = time();
 }
 function token(): string {
     return $_SESSION['csrf'] ??= bin2hex(random_bytes(32));
@@ -62,6 +66,9 @@ try {
     if (!is_string($route)) reply(400, ['error'=>'invalid_route']);
     if ($route === 'session') {
         requireMethod('GET');
+        if (!empty($_SESSION['admin']) && time() - (int)($_SESSION['last_seen'] ?? 0) > 1800) {
+            unset($_SESSION['admin'], $_SESSION['last_seen']);
+        }
         reply(200, ['authenticated'=>!empty($_SESSION['admin']), 'csrf'=>token()]);
     }
     if ($route === 'login') {
@@ -89,7 +96,7 @@ try {
         }
         session_regenerate_id(true);
         $_SESSION['admin'] = true;
-        $_SESSION['login_at'] = $now;
+        $_SESSION['last_seen'] = $now;
         unset($_SESSION['csrf']);
         reply(200, ['csrf'=>token()]);
     }
