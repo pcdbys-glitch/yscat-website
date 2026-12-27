@@ -167,7 +167,7 @@ function bindRecentTrack(containerId) {
 
 // ---------- 首页 ----------
 function initHome() {
-  renderChips("guess-words", GUESS_WORDS);
+  renderChips("guess-words", GUESS_WORDS.slice(0, 12));
 
   const recent = loadRecent();
   const recentSection = document.getElementById("recent-section");
