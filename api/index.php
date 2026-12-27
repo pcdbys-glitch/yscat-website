@@ -117,7 +117,7 @@ try {
             reply(503,['error'=>'invalid_content_endpoint']);
         $context = stream_context_create(['http'=>[
             'timeout'=>5,'follow_location'=>0,'ignore_errors'=>true,
-            'header'=>"Accept: application/json\\r\\nConnection: close\\r\\n"
+            'header'=>"Accept: application/json\r\nConnection: close\r\n"
         ]]);
         $upstream = @file_get_contents($url.'?'.http_build_query(['ac'=>'detail','ids'=>$id]),false,$context,0,1048577);
         if ($upstream === false || strlen($upstream)>1048576 || !preg_match('/^HTTP\\/\\S+ 200\\b/', $http_response_header[0] ?? ''))
