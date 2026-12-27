@@ -5,14 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>搜索 - 影视猫</title>
   <meta name="description" content="按剧名搜索影视猫站内电视剧、电影、动漫、短剧与综艺。" />
-  <!-- 搜索结果页不参与收录：避免参数页/重复页被搜索引擎抓取，仅跟随页内链接 -->
   <meta name="robots" content="noindex,follow" />
   <link rel="canonical" href="https://yscat.cc/search.html" />
   <link rel="stylesheet" href="assets/css/style.css" />
 </head>
 <body>
-
-  <!-- ========== 模块 1：头部导航 ========== -->
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="index.html">
@@ -30,7 +27,6 @@
   </header>
 
   <main class="container section search-page">
-    <!-- 搜索框 -->
     <form class="search-box search-box--hero search-box--page" id="search-form" action="search.html" method="get">
       <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true">
         <path fill="currentColor" d="M10 2a8 8 0 1 0 4.9 14.3l5.4 5.4 1.4-1.4-5.4-5.4A8 8 0 0 0 10 2zm0 2a6 6 0 1 1 0 12 6 6 0 0 1 0-12z"/>
@@ -39,12 +35,10 @@
       <button type="submit" class="search-btn">搜索</button>
     </form>
 
+    <div class="search-msg" id="search-msg" role="alert"></div>
     <div class="result-count" id="result-count"></div>
-
-    <!-- 结果封面墙（横向滑动） -->
     <div class="row-scroll" id="result-grid"></div>
 
-    <!-- 空状态 -->
     <div class="empty-state" id="empty-state" style="display:none;">
       <div class="empty-icon">🎬</div>
       <div id="empty-text">没有找到相关内容，换个剧名试试</div>
