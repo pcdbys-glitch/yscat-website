@@ -17,3 +17,7 @@ Remaining work: connect public pages to config, migrate captcha and content APIs
 ## Content detail proxy
 
 Set `YSCAT_CONTENT_API` to the exact trusted HTTPS AppleCMS API endpoint (without query string), e.g. `https://example.invalid/api.php/provide/vod/`. This is a deployment example, not the actual upstream. Enable PHP HTTPS stream access and verify TLS. The proxy requests detail by numeric ID, disables redirects, limits the response to 1 MiB and uses a five-second timeout. Test a known ID, nonexistent ID and invalid ID before release. This endpoint is read-only and does not provide search or captcha verification.
+
+## Automated checks
+
+The backend maintenance branch runs `.github/workflows/backend-checks.yml` on push. It checks PHP and JavaScript syntax, public configuration, login/CSRF, settings persistence, invalid detail IDs and unauthorized writes. These smoke tests use a temporary SQLite database and do not contact the real content provider. A passing workflow does not verify production proxy routing, captcha, or the live AppleCMS response.
