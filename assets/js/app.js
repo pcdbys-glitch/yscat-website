@@ -13,7 +13,7 @@ const RECENT_KEY = "yscat_recent_items";
 const RECENT_MAX = 10;
 const MAX_KEYWORD_LEN = 30;
 
-// 热门搜索词条（旧站词条，仅作入口跳转占位）
+// 猜你喜欢词条（旧站词条，仅作入口跳转占位）
 const GUESS_WORDS = [
   "陷入我们的热恋", "烟火人家", "切尔诺贝利", "利刃出鞘", "迷失",
   "xl上司", "择日飞升", "沙丘", "大梦归离", "双城之战",
@@ -148,11 +148,7 @@ function renderChips(containerId, words) {
   const box = document.getElementById(containerId);
   if (!box) return;
   box.innerHTML = words
-    .map((w, i) => `
-      <a class="hot-link${i < 3 ? " is-top" : ""}" href="https://ysmao.cc/">
-        <span class="hot-rank">${i + 1}</span>
-        <span class="hot-name">${w}</span>
-      </a>`)
+    .map((w) => `<a href="https://ysmao.cc/">${w}</a>`)
     .join("");
 }
 
