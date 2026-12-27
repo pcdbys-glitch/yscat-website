@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>详情 - 影视猫</title>
+  <meta name="description" content="影视内容详情：海报、评分、演员与简介" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+
+  <!-- ========== 模块 1：头部导航 ========== -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="logo-mark">▶</span> 影视猫
+      </a>
+      <nav class="main-nav">
+        <a href="index.html">首页</a>
+        <a href="https://ysmao.cc/vodtype/2.html">电视剧</a>
+        <a href="https://ysmao.cc/vodtype/1.html">电影</a>
+        <a href="https://ysmao.cc/vodtype/4.html">动漫</a>
+        <a href="https://ysmao.cc/vodtype/29.html">短剧</a>
+        <a href="https://ysmao.cc/vodtype/3.html">综艺</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container section detail-page">
+    <!-- 详情主体（JS 按 id 填充） -->
+    <div class="detail-layout" id="detail-root">
+      <div class="detail-poster" id="detail-poster"></div>
+      <div class="detail-info">
+        <h1 class="detail-title" id="detail-title"></h1>
+        <div class="detail-meta">
+          <span class="badge-rate detail-rate" id="detail-rate"></span>
+          <span class="detail-cast" id="detail-cast"></span>
+        </div>
+        <p class="detail-desc" id="detail-desc"></p>
+        <div class="detail-actions">
+          <a class="detail-play-btn" id="detail-play" href="#">进入播放</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- 空状态：记录与接口都未取到内容时 -->
+    <div class="empty-state" id="detail-empty" style="display:none;">
+      <div class="empty-icon">🎬</div>
+      <div>未找到该内容，请返回首页重新搜索</div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">影视猫 · 新站原型（深色影院氛围风） · 本站为入口引导页，内容跳转至影视猫主站</div>
+  </footer>
+
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
