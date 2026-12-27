@@ -309,9 +309,10 @@ button { font-family: inherit; cursor: pointer; }
 .category-card {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
+  text-align: center;
   gap: 16px;
-  padding: 24px 20px;
+  padding: 26px 20px;
   background: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: var(--radius-card);
@@ -339,7 +340,7 @@ button { font-family: inherit; cursor: pointer; }
   transform: scale(1.05);
 }
 
-.cat-body { display: flex; flex-direction: column; gap: 6px; }
+.cat-body { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .cat-title { font-size: 16px; font-weight: 600; }
 .cat-desc {
   font-size: 12.5px;
