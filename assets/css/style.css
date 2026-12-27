@@ -1,11 +1,10 @@
 /* ============================================================
    影视猫 yscat.cc 新站原型 · 深色影院氛围风
-   模块化：头部导航 / Hero 主视觉 / 词条标签 / 分类卡片 / 页脚
+   模块化：头部导航 / Hero / 海报卡片 / 词条标签 / 分类卡片 / 页脚
    ============================================================ */
 
 /* ---------- 设计变量 ---------- */
 :root {
-  /* 背景层级 */
   --bg-page: #0a0c11;
   --bg-elevated: #131722;
   --bg-card: rgba(28, 32, 43, 0.72);
@@ -13,26 +12,22 @@
   --bg-chip: rgba(42, 47, 61, 0.6);
   --bg-input: rgba(18, 21, 28, 0.85);
 
-  /* 文字 */
   --text-primary: #f4f6fa;
   --text-secondary: #9aa4b5;
   --text-tertiary: #6b7280;
 
-  /* 主色与氛围光 */
   --accent: #e50914;
   --accent-hover: #ff2430;
   --accent-soft: rgba(229, 9, 20, 0.16);
   --glow-red: rgba(229, 9, 20, 0.28);
   --glow-blue: rgba(64, 120, 255, 0.18);
 
-  /* 边线 / 圆角 */
   --border: rgba(255, 255, 255, 0.08);
   --border-strong: rgba(255, 255, 255, 0.14);
   --radius-card: 16px;
   --radius-chip: 10px;
   --radius-input: 14px;
 
-  /* 尺寸 */
   --header-h: 64px;
   --max-w: 1080px;
 }
@@ -84,15 +79,8 @@ button { font-family: inherit; cursor: pointer; }
   align-items: center;
   gap: 8px;
 }
-.brand .logo-mark {
-  color: var(--accent);
-  font-size: 15px;
-}
-.main-nav {
-  display: flex;
-  gap: 22px;
-  flex: 1;
-}
+.brand .logo-mark { color: var(--accent); font-size: 15px; }
+.main-nav { display: flex; gap: 22px; flex: 1; }
 .main-nav a {
   color: var(--text-secondary);
   font-size: 15px;
@@ -100,7 +88,7 @@ button { font-family: inherit; cursor: pointer; }
 }
 .main-nav a:hover { color: var(--text-primary); }
 
-/* ---------- 搜索框（通用组件，头部 / Hero 复用） ---------- */
+/* ---------- 搜索框（通用组件） ---------- */
 .search-box {
   display: flex;
   align-items: center;
@@ -116,16 +104,14 @@ button { font-family: inherit; cursor: pointer; }
   box-shadow: 0 0 0 3px var(--accent-soft);
 }
 .search-box .search-icon {
-  width: 18px;
-  height: 18px;
+  width: 18px; height: 18px;
   color: var(--text-tertiary);
   flex-shrink: 0;
 }
 .search-box input {
   flex: 1;
   background: transparent;
-  border: none;
-  outline: none;
+  border: none; outline: none;
   color: var(--text-primary);
   font-size: 14px;
 }
@@ -142,10 +128,6 @@ button { font-family: inherit; cursor: pointer; }
 }
 .search-box .search-btn:hover { background: var(--accent-hover); }
 
-/* 头部搜索框尺寸 */
-.search-box--header { width: 300px; height: 42px; }
-.search-box--header .search-btn { display: none; }
-
 /* ============================================================
    模块 2：Hero 主视觉
    ============================================================ */
@@ -155,26 +137,16 @@ button { font-family: inherit; cursor: pointer; }
   padding: 96px 0 56px;
   text-align: center;
 }
-/* 氛围光晕背景 */
 .hero-bg { position: absolute; inset: 0; pointer-events: none; }
 .glow {
   position: absolute;
-  width: 520px;
-  height: 520px;
+  width: 520px; height: 520px;
   border-radius: 50%;
   filter: blur(90px);
   opacity: 0.9;
 }
-.glow--red {
-  background: var(--glow-red);
-  top: -180px;
-  left: 12%;
-}
-.glow--blue {
-  background: var(--glow-blue);
-  bottom: -220px;
-  right: 8%;
-}
+.glow--red { background: var(--glow-red); top: -180px; left: 12%; }
+.glow--blue { background: var(--glow-blue); bottom: -220px; right: 8%; }
 .hero-inner { position: relative; z-index: 1; }
 
 .hero-title {
@@ -189,48 +161,114 @@ button { font-family: inherit; cursor: pointer; }
   background-clip: text;
   color: transparent;
 }
-.hero-sub {
-  color: var(--text-secondary);
-  font-size: 16px;
-  margin-bottom: 34px;
-}
+.hero-sub { color: var(--text-secondary); font-size: 16px; margin-bottom: 34px; }
 
-/* Hero 大搜索框 */
 .search-box--hero {
   max-width: 620px;
-  margin: 0 auto 26px;
+  margin: 0 auto;
   height: 56px;
   padding: 0 10px 0 18px;
   background: rgba(18, 21, 28, 0.92);
 }
 .search-box--hero input { font-size: 16px; }
-.search-box--hero .search-btn {
-  height: 42px;
-  padding: 0 26px;
-  font-size: 15px;
-}
+.search-box--hero .search-btn { height: 42px; padding: 0 26px; font-size: 15px; }
+.search-box--page { margin: 0 0 22px; }
 
-/* 热词内联 */
-.keyword-inline {
+/* ============================================================
+   模块 3：板块标题
+   ============================================================ */
+.section { margin-top: 56px; }
+.section-head { margin-bottom: 20px; }
+.section-title {
+  font-size: 21px;
+  font-weight: 700;
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
   gap: 10px;
-  justify-content: center;
 }
-.keyword-inline-label {
-  color: var(--text-tertiary);
-  font-size: 13px;
+.section-title::before {
+  content: "";
+  width: 4px; height: 18px;
+  background: var(--accent);
+  border-radius: 2px;
 }
 
 /* ============================================================
-   模块 3：词条标签组件
+   模块 4：海报封面卡片
    ============================================================ */
-.chip-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
+.poster-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 18px;
 }
+.poster-card {
+  display: block;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  transition: background 0.15s, transform 0.15s, border-color 0.15s;
+}
+.poster-card:hover {
+  background: var(--bg-card-hover);
+  border-color: var(--border-strong);
+  transform: translateY(-3px);
+}
+.poster-thumb {
+  position: relative;
+  aspect-ratio: 2 / 3;
+  background: linear-gradient(135deg, #2a3040, #161a23);
+  overflow: hidden;
+}
+.poster-thumb img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+}
+/* 无海报时的占位底 */
+.poster-thumb .thumb-placeholder {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text-tertiary); font-size: 13px;
+}
+.poster-thumb .badge-rate {
+  position: absolute; top: 8px; right: 8px;
+  background: rgba(0, 0, 0, 0.7);
+  color: #ffb400;
+  font-size: 12px; font-weight: 600;
+  padding: 2px 7px; border-radius: 6px;
+}
+.poster-thumb .badge-ep {
+  position: absolute; bottom: 8px; right: 8px;
+  background: rgba(0, 0, 0, 0.72);
+  color: var(--text-secondary);
+  font-size: 11px; padding: 2px 7px; border-radius: 6px;
+}
+.poster-info { padding: 12px 12px 14px; }
+.poster-info .title {
+  font-size: 14px; font-weight: 600;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  margin-bottom: 5px;
+}
+.poster-info .meta {
+  font-size: 12px; color: var(--text-secondary);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* 结果条数 */
+.result-count { color: var(--text-secondary); font-size: 14px; margin-bottom: 18px; }
+
+/* 空状态 */
+.empty-state {
+  text-align: center;
+  padding: 80px 0;
+  color: var(--text-tertiary);
+}
+.empty-state .empty-icon { font-size: 44px; margin-bottom: 14px; }
+
+/* ============================================================
+   模块 5：词条标签组件
+   ============================================================ */
+.chip-row { display: flex; flex-wrap: wrap; gap: 10px; }
 .chip-row--inline { justify-content: center; }
 .chip-row--wrap { justify-content: flex-start; }
 .chip-row a {
@@ -249,27 +287,7 @@ button { font-family: inherit; cursor: pointer; }
 }
 
 /* ============================================================
-   模块 4：板块标题
-   ============================================================ */
-.section { margin-top: 56px; }
-.section-head { margin-bottom: 20px; }
-.section-title {
-  font-size: 21px;
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.section-title::before {
-  content: "";
-  width: 4px;
-  height: 18px;
-  background: var(--accent);
-  border-radius: 2px;
-}
-
-/* ============================================================
-   模块 4：分类入口卡片
+   模块 6：分类入口卡片
    ============================================================ */
 .category-grid {
   display: grid;
@@ -287,8 +305,7 @@ button { font-family: inherit; cursor: pointer; }
 }
 .category-card::after {
   content: "";
-  position: absolute;
-  inset: 0;
+  position: absolute; inset: 0;
   background: linear-gradient(160deg, var(--accent-soft), transparent 55%);
   opacity: 0;
   transition: opacity 0.15s;
@@ -299,20 +316,11 @@ button { font-family: inherit; cursor: pointer; }
   transform: translateY(-3px);
 }
 .category-card:hover::after { opacity: 1; }
-.category-card .cat-title {
-  position: relative;
-  font-size: 18px;
-  font-weight: 600;
-  margin-bottom: 8px;
-}
-.category-card .cat-desc {
-  position: relative;
-  font-size: 13px;
-  color: var(--text-secondary);
-}
+.category-card .cat-title { position: relative; font-size: 18px; font-weight: 600; margin-bottom: 8px; }
+.category-card .cat-desc { position: relative; font-size: 13px; color: var(--text-secondary); }
 
 /* ============================================================
-   模块 5：页脚
+   模块 7：页脚
    ============================================================ */
 .site-footer {
   margin-top: 80px;
@@ -325,15 +333,13 @@ button { font-family: inherit; cursor: pointer; }
 
 /* ---------- 响应式 ---------- */
 @media (max-width: 900px) {
-  .category-grid { grid-template-columns: repeat(2, 1fr); }
+  .poster-grid, .category-grid { grid-template-columns: repeat(3, 1fr); }
   .hero-title { font-size: 30px; }
-  .search-box--header { width: 200px; }
 }
 @media (max-width: 560px) {
   .main-nav { display: none; }
   .hero { padding: 56px 0 32px; }
   .hero-title { font-size: 26px; }
-  .category-grid { grid-template-columns: 1fr; }
-  .search-box--header { width: 100%; }
+  .poster-grid, .category-grid { grid-template-columns: repeat(2, 1fr); }
   .header-inner { gap: 14px; }
 }

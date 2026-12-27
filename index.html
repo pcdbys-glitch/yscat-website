@@ -22,12 +22,6 @@
         <a href="https://ysmao.cc/vodtype/29.html">短剧</a>
         <a href="https://ysmao.cc/vodtype/3.html">综艺</a>
       </nav>
-      <form class="search-box search-box--header" id="header-search" action="https://ysmao.cc/" method="get">
-        <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true">
-          <path fill="currentColor" d="M10 2a8 8 0 1 0 4.9 14.3l5.4 5.4 1.4-1.4-5.4-5.4A8 8 0 0 0 10 2zm0 2a6 6 0 1 1 0 12 6 6 0 0 1 0-12z"/>
-        </svg>
-        <input type="text" name="q" placeholder="搜索影视、演员…" autocomplete="off" />
-      </form>
     </div>
   </header>
 
@@ -42,24 +36,34 @@
         <h1 class="hero-title">海量影视资源，<span class="hero-title-accent">一网打尽</span></h1>
         <p class="hero-sub">最新最热的电视剧、电影、动漫、综艺，尽在影视猫</p>
 
-        <!-- 主搜索框 -->
-        <form class="search-box search-box--hero" id="hero-search" action="https://ysmao.cc/" method="get">
+        <!-- 主搜索框（跳搜索页） -->
+        <form class="search-box search-box--hero" id="hero-search" action="search.html" method="get">
           <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true">
             <path fill="currentColor" d="M10 2a8 8 0 1 0 4.9 14.3l5.4 5.4 1.4-1.4-5.4-5.4A8 8 0 0 0 10 2zm0 2a6 6 0 1 1 0 12 6 6 0 0 1 0-12z"/>
           </svg>
           <input type="text" name="q" placeholder="输入剧名、演员直接搜" autocomplete="off" />
           <button type="submit" class="search-btn">搜索</button>
         </form>
-
-        <!-- 热门词条（模块 3 复用） -->
-        <div class="keyword-inline">
-          <span class="keyword-inline-label">热门：</span>
-          <div class="chip-row chip-row--inline" id="hot-words"></div>
-        </div>
       </div>
     </section>
 
-    <!-- ========== 模块 3：词条板块（猜你喜欢） ========== -->
+    <!-- ========== 模块 3：热门封面墙（海报卡片） ========== -->
+    <section class="container section">
+      <div class="section-head">
+        <h2 class="section-title">热门影视</h2>
+      </div>
+      <div class="poster-grid" id="hot-posters"></div>
+    </section>
+
+    <!-- ========== 模块 4：最近浏览（用户点击记录，封面展示） ========== -->
+    <section class="container section" id="recent-section" style="display:none;">
+      <div class="section-head">
+        <h2 class="section-title">最近浏览</h2>
+      </div>
+      <div class="poster-grid" id="recent-posters"></div>
+    </section>
+
+    <!-- ========== 模块 5：猜你喜欢（词条） ========== -->
     <section class="container section">
       <div class="section-head">
         <h2 class="section-title">猜你喜欢</h2>
@@ -67,7 +71,7 @@
       <div class="chip-row chip-row--wrap" id="guess-words"></div>
     </section>
 
-    <!-- ========== 模块 4：分类入口卡片 ========== -->
+    <!-- ========== 模块 6：分类入口卡片 ========== -->
     <section class="container section">
       <div class="section-head">
         <h2 class="section-title">内容分类</h2>
@@ -76,7 +80,7 @@
     </section>
   </main>
 
-  <!-- ========== 模块 5：页脚 ========== -->
+  <!-- ========== 模块 7：页脚 ========== -->
   <footer class="site-footer">
     <div class="container">影视猫 · 新站原型（深色影院氛围风） · 本站为入口引导页，内容跳转至影视猫主站</div>
   </footer>
