@@ -56,6 +56,22 @@ function getQueryParam(name) {
   return params.get(name) || "";
 }
 
+// 记录搜索词到本地（原型统计；真实持久化与限流归后端）
+function recordSearch(kw) {
+  if (!kw) return;
+  const KEY = "yscat_search_logs";
+  let logs;
+  try { logs = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { logs = {}; }
+  const now = new Date();
+  const pad = (n) => String(n).padStart(2, "0");
+  const time = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+  const item = logs[kw] || { count: 0, time: "" };
+  item.count += 1;
+  item.time = time;
+  logs[kw] = item;
+  localStorage.setItem(KEY, JSON.stringify(logs));
+}
+
 // ---------- 渲染模块 ----------
 function posterCardHTML(item) {
   const pic = item.pic
@@ -224,6 +240,7 @@ function initSearch() {
     e.preventDefault();
     const kw = sanitizeKeyword(input ? input.value : "");
     // 不回写 URL history，避免通过修改 URL 反复刷关键词
+    recordSearch(kw);
     doSearch(kw);
   });
 
