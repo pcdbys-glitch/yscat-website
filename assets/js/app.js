@@ -13,15 +13,6 @@ const RECENT_KEY = "yscat_recent_items";
 const RECENT_MAX = 10;
 const MAX_KEYWORD_LEN = 30;
 
-// 分类入口（链接保留指向 ysmao.cc）
-const CATEGORIES = [
-  { title: "电视剧", desc: "最新国产剧、港台剧、日韩剧、欧美剧", url: "https://ysmao.cc/vodtype/2.html" },
-  { title: "电影",   desc: "动作、喜剧、爱情、科幻、恐怖全类型",   url: "https://ysmao.cc/vodtype/1.html" },
-  { title: "动漫",   desc: "大陆动漫、日韩动漫、欧美动漫",         url: "https://ysmao.cc/vodtype/4.html" },
-  { title: "精品短剧", desc: "热门微短剧、竖屏剧、快节奏剧情",     url: "https://ysmao.cc/vodtype/29.html" },
-  { title: "综艺",   desc: "内地、日韩、港台、欧美热门综艺",       url: "https://ysmao.cc/vodtype/3.html" },
-];
-
 // 猜你喜欢词条（旧站词条，仅作入口跳转占位）
 const GUESS_WORDS = [
   "陷入我们的热恋", "烟火人家", "切尔诺贝利", "利刃出鞘", "迷失",
@@ -161,18 +152,6 @@ function renderChips(containerId, words) {
     .join("");
 }
 
-function renderCategories() {
-  const box = document.getElementById("category-list");
-  if (!box) return;
-  box.innerHTML = CATEGORIES.map(
-    (c) => `
-      <a class="category-card" href="${c.url}">
-        <div class="cat-title">${c.title}</div>
-        <div class="cat-desc">${c.desc}</div>
-      </a>`
-  ).join("");
-}
-
 // 委托记录点击
 function bindRecentTrack(containerId) {
   const box = document.getElementById(containerId);
@@ -189,7 +168,6 @@ function bindRecentTrack(containerId) {
 // ---------- 首页 ----------
 function initHome() {
   renderChips("guess-words", GUESS_WORDS);
-  renderCategories();
 
   const recent = loadRecent();
   const recentSection = document.getElementById("recent-section");
