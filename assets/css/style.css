@@ -160,14 +160,6 @@ button { font-family: inherit; cursor: pointer; }
 .hero-title-accent { color: var(--accent); }
 .hero-sub { color: var(--text-secondary); font-size: 15.5px; margin-bottom: 30px; }
 
-/* 站点静态介绍段落（SEO 可读正文） */
-.seo-intro p {
-  color: var(--text-secondary);
-  font-size: 14px;
-  line-height: 1.9;
-  max-width: 760px;
-}
-
 .search-box--hero {
   max-width: 600px;
   margin: 0 auto;
