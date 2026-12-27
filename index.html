@@ -41,29 +41,21 @@
           <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true">
             <path fill="currentColor" d="M10 2a8 8 0 1 0 4.9 14.3l5.4 5.4 1.4-1.4-5.4-5.4A8 8 0 0 0 10 2zm0 2a6 6 0 1 1 0 12 6 6 0 0 1 0-12z"/>
           </svg>
-          <input type="text" name="q" placeholder="输入剧名、演员直接搜" autocomplete="off" />
+          <input type="text" name="q" placeholder="输入剧名搜索" autocomplete="off" maxlength="30" />
           <button type="submit" class="search-btn">搜索</button>
         </form>
       </div>
     </section>
 
-    <!-- ========== 模块 3：热门封面墙（海报卡片） ========== -->
-    <section class="container section">
-      <div class="section-head">
-        <h2 class="section-title">热门影视</h2>
-      </div>
-      <div class="poster-grid" id="hot-posters"></div>
-    </section>
-
-    <!-- ========== 模块 4：最近浏览（用户点击记录，封面展示） ========== -->
+    <!-- ========== 模块 3：最近浏览（点击记录，横向封面墙） ========== -->
     <section class="container section" id="recent-section" style="display:none;">
       <div class="section-head">
         <h2 class="section-title">最近浏览</h2>
       </div>
-      <div class="poster-grid" id="recent-posters"></div>
+      <div class="row-scroll" id="recent-posters"></div>
     </section>
 
-    <!-- ========== 模块 5：猜你喜欢（词条） ========== -->
+    <!-- ========== 模块 4：猜你喜欢（词条） ========== -->
     <section class="container section">
       <div class="section-head">
         <h2 class="section-title">猜你喜欢</h2>
@@ -71,7 +63,7 @@
       <div class="chip-row chip-row--wrap" id="guess-words"></div>
     </section>
 
-    <!-- ========== 模块 6：分类入口卡片 ========== -->
+    <!-- ========== 模块 5：分类入口卡片 ========== -->
     <section class="container section">
       <div class="section-head">
         <h2 class="section-title">内容分类</h2>
@@ -80,7 +72,7 @@
     </section>
   </main>
 
-  <!-- ========== 模块 7：页脚 ========== -->
+  <!-- ========== 模块 6：页脚 ========== -->
   <footer class="site-footer">
     <div class="container">影视猫 · 新站原型（深色影院氛围风） · 本站为入口引导页，内容跳转至影视猫主站</div>
   </footer>

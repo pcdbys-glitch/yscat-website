@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>搜索 - 影视猫</title>
-  <meta name="description" content="搜索影视猫站内影视、演员" />
+  <meta name="description" content="按剧名搜索影视猫站内影视" />
   <link rel="stylesheet" href="assets/css/style.css" />
 </head>
 <body>
@@ -32,19 +32,19 @@
       <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true">
         <path fill="currentColor" d="M10 2a8 8 0 1 0 4.9 14.3l5.4 5.4 1.4-1.4-5.4-5.4A8 8 0 0 0 10 2zm0 2a6 6 0 1 1 0 12 6 6 0 0 1 0-12z"/>
       </svg>
-      <input type="text" id="search-input" name="q" placeholder="输入剧名、演员直接搜" autocomplete="off" />
+      <input type="text" id="search-input" name="q" placeholder="输入剧名搜索" autocomplete="off" maxlength="30" />
       <button type="submit" class="search-btn">搜索</button>
     </form>
 
     <div class="result-count" id="result-count"></div>
 
-    <!-- 结果海报网格 -->
-    <div class="poster-grid" id="result-grid"></div>
+    <!-- 结果封面墙（横向滑动） -->
+    <div class="row-scroll" id="result-grid"></div>
 
     <!-- 空状态 -->
     <div class="empty-state" id="empty-state" style="display:none;">
       <div class="empty-icon">🎬</div>
-      <div>没有找到相关内容，换个关键词试试</div>
+      <div id="empty-text">没有找到相关内容，换个剧名试试</div>
     </div>
   </main>
 
