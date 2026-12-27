@@ -27,7 +27,7 @@ const GUESS_WORDS = [
 
 // ---------- 浏览记录模块（localStorage） ----------
 function loadRecent() {
-  try { return JSON.parse(localStorage.getItem(RECENT_KEY)) || []; }
+  try { const data = JSON.parse(localStorage.getItem(RECENT_KEY)); return Array.isArray(data) ? data : []; }
   catch { return []; }
 }
 
@@ -35,7 +35,7 @@ function pushRecent(item) {
   if (!item || !item.id) return;
   const list = loadRecent().filter((it) => String(it.id) !== String(item.id));
   list.unshift(item);
-  localStorage.setItem(RECENT_KEY, JSON.stringify(list.slice(0, RECENT_MAX)));
+  try { localStorage.setItem(RECENT_KEY, JSON.stringify(list.slice(0, RECENT_MAX))); } catch {}
 }
 
 // ---------- 工具模块 ----------
@@ -423,17 +423,28 @@ async function initDetail() {
     emptyEl.style.display = "block";
     return;
   }
-  let item = loadRecent().find((it) => String(it.id) === String(id));
-  if (!item) {
-    try {
-      const response = await fetch("api/?route=detail&id=" + encodeURIComponent(id));
-      if (response.ok) item = (await response.json()).item;
-    } catch {}
-  }
+  let item = null;
+  let unavailable = false;
+  try {
+    const response = await fetch("api/?route=detail&id=" + encodeURIComponent(id), { cache: "no-store" });
+    if (response.ok) item = (await response.json()).item;
+    else if (response.status !== 404) unavailable = true;
+  } catch { unavailable = true; }
 
+  if (unavailable) {
+    const cached = loadRecent().find(it => String(it.id) === id);
+    if (cached) {
+      item = cached;
+      const notice = document.createElement("p");
+      notice.setAttribute("role", "status");
+      notice.textContent = "网络暂时不可用，当前显示的是本地缓存内容。";
+      root.before(notice);
+    }
+  }
   if (!item) {
     root.style.display = "none";
     emptyEl.style.display = "block";
+    if (unavailable) emptyEl.lastElementChild.textContent = "详情暂时无法加载，请稍后重试。";
     return;
   }
 
