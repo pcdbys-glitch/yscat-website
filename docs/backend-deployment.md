@@ -13,3 +13,7 @@ Do not use shell history or commit secrets. Back up SQLite with its backup API o
 API: GET session, POST login, POST logout, GET config, authenticated GET/PUT admin/config. Mutations require X-CSRF-Token obtained from session or login. Public config currently only exposes non-secret text fields.
 
 Remaining work: connect public pages to config, migrate captcha and content APIs, implement password rotation and session expiry, add automated and deployment integration tests. Do not use the old static admin script or publish this branch as a finished release.
+
+## Content detail proxy
+
+Set `YSCAT_CONTENT_API` to the exact trusted HTTPS AppleCMS API endpoint (without query string), e.g. `https://example.invalid/api.php/provide/vod/`. This is a deployment example, not the actual upstream. Enable PHP HTTPS stream access and verify TLS. The proxy requests detail by numeric ID, disables redirects, limits the response to 1 MiB and uses a five-second timeout. Test a known ID, nonexistent ID and invalid ID before release. This endpoint is read-only and does not provide search or captcha verification.
