@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <!-- 首页 -->
+  <url>
+    <loc>https://yscat.cc/</loc>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <!--
+    详情页在接入接口后由后端按影片 id 批量生成并加入本 sitemap，例如：
+    <url>
+      <loc>https://yscat.cc/xq.html?id=123</loc>
+      <changefreq>weekly</changefreq>
+      <priority>0.8</priority>
+    </url>
+    分类页如保留独立入口，也应在此补充。
+  -->
+</urlset>
