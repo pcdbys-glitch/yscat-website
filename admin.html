@@ -10,14 +10,11 @@
   <link rel="stylesheet" href="assets/css/style.css" />
 </head>
 <body>
-
-  <!-- ========== 登录视图 ========== -->
   <div class="admin-login" id="login-view">
     <form class="admin-login-card" id="login-form" autocomplete="off">
       <div class="admin-login-logo">▶</div>
       <h1 class="admin-login-title">影视猫后台</h1>
       <p class="admin-login-sub">站点管理控制台</p>
-
       <label class="admin-field">
         <span>用户名</span>
         <input type="text" id="login-user" autocomplete="username" />
@@ -26,14 +23,11 @@
         <span>密码</span>
         <input type="password" id="login-pass" autocomplete="current-password" />
       </label>
-
       <div class="admin-login-error" id="login-error"></div>
       <button class="admin-btn admin-btn--primary" type="submit">登录</button>
       <p class="admin-login-hint">原型默认账号 admin / admin123</p>
     </form>
   </div>
-
-  <!-- ========== 主控制台 ========== -->
   <div class="admin-shell" id="app-view" style="display:none;">
     <aside class="admin-side">
       <div class="admin-brand"><span class="logo-mark">▶</span> 影视猫后台</div>
@@ -45,47 +39,23 @@
       </nav>
       <button type="button" class="admin-logout" id="logout-btn">退出登录</button>
     </aside>
-
     <main class="admin-main">
       <header class="admin-topbar">
         <h2 class="admin-topbar-title" id="panel-title">概览</h2>
         <a class="admin-back" href="index.html">返回站点</a>
       </header>
-
-      <!-- 面板：概览 -->
       <section class="admin-panel" id="panel-dashboard">
         <div class="admin-stats">
-          <div class="admin-stat">
-            <div class="admin-stat-num" id="stat-recent">0</div>
-            <div class="admin-stat-label">最近浏览</div>
-          </div>
-          <div class="admin-stat">
-            <div class="admin-stat-num" id="stat-words">0</div>
-            <div class="admin-stat-label">猜你喜欢词条</div>
-          </div>
-          <div class="admin-stat">
-            <div class="admin-stat-num" id="stat-cats">0</div>
-            <div class="admin-stat-label">分类数</div>
-          </div>
-          <div class="admin-stat">
-            <div class="admin-stat-num" id="stat-searches">0</div>
-            <div class="admin-stat-label">记录搜索</div>
-          </div>
+          <div class="admin-stat"><div class="admin-stat-num" id="stat-recent">0</div><div class="admin-stat-label">最近浏览</div></div>
+          <div class="admin-stat"><div class="admin-stat-num" id="stat-words">0</div><div class="admin-stat-label">猜你喜欢词条</div></div>
+          <div class="admin-stat"><div class="admin-stat-num" id="stat-cats">0</div><div class="admin-stat-label">分类数</div></div>
+          <div class="admin-stat"><div class="admin-stat-num" id="stat-searches">0</div><div class="admin-stat-label">记录搜索</div></div>
         </div>
-
         <div class="admin-grid">
-          <div class="admin-card">
-            <h3 class="admin-card-title">最近浏览</h3>
-            <div class="admin-list" id="dash-recent"></div>
-          </div>
-          <div class="admin-card">
-            <h3 class="admin-card-title">热门搜索词</h3>
-            <div class="admin-list" id="dash-search"></div>
-          </div>
+          <div class="admin-card"><h3 class="admin-card-title">最近浏览</h3><div class="admin-list" id="dash-recent"></div></div>
+          <div class="admin-card"><h3 class="admin-card-title">热门搜索词</h3><div class="admin-list" id="dash-search"></div></div>
         </div>
       </section>
-
-      <!-- 面板：站点设置 -->
       <section class="admin-panel" id="panel-settings" style="display:none;">
         <form class="admin-form" id="settings-form">
           <label class="admin-field"><span>站点名称</span><input type="text" name="siteName" /></label>
@@ -94,25 +64,60 @@
           <label class="admin-field"><span>关键词 keywords</span><input type="text" name="keywords" /></label>
           <label class="admin-field"><span>备案号</span><input type="text" name="icp" /></label>
           <label class="admin-field"><span>页脚文案</span><textarea name="footer" rows="2"></textarea></label>
+          <div class="admin-card admin-captcha">
+            <h3 class="admin-card-title">搜索人机验证</h3>
+            <label class="admin-field admin-switch">
+              <span>启用搜索人机验证</span>
+              <input type="checkbox" name="captchaEnabled" />
+            </label>
+            <label class="admin-field">
+              <span>验证厂商</span>
+              <select name="captchaProvider" id="captcha-provider">
+                <option value="captchala">CaptchaLa</option>
+                <option value="vaptcha">VAPTCHA</option>
+              </select>
+            </label>
+            <div class="admin-captcha-block" id="block-captchala">
+              <label class="admin-field"><span>CaptchaLa App Key</span><input type="text" name="clAppKey" placeholder="pt_ 应用对应的前端标识" /></label>
+              <div class="admin-row">
+                <label class="admin-field"><span>展示模式 product</span>
+                  <select name="clProduct">
+                    <option value="bind">bind（绑定按钮）</option>
+                    <option value="popup">popup（弹窗）</option>
+                    <option value="embed">embed（内嵌）</option>
+                  </select>
+                </label>
+                <label class="admin-field"><span>业务场景 action</span><input type="text" name="clAction" placeholder="search" /></label>
+              </div>
+            </div>
+            <div class="admin-captcha-block" id="block-vaptcha" hidden>
+              <label class="admin-field"><span>VAPTCHA VID</span><input type="text" name="vpVid" /></label>
+              <div class="admin-row">
+                <label class="admin-field"><span>验证类型 type</span>
+                  <select name="vpType">
+                    <option value="invisible">invisible（隐藏式）</option>
+                    <option value="embed">embed（内嵌）</option>
+                  </select>
+                </label>
+                <label class="admin-field"><span>场景 scene</span><input type="number" name="vpScene" min="0" /></label>
+              </div>
+            </div>
+            <p class="admin-captcha-note">说明：前端仅填写 App Key / VID 等前端标识；AppSecret、服务端票据二次校验与限流拦截在后端配置，前端票据不可信。</p>
+          </div>
           <div class="admin-row">
             <button class="admin-btn admin-btn--primary" type="submit">保存设置</button>
           </div>
           <div class="admin-form-msg" id="settings-msg"></div>
         </form>
       </section>
-
-      <!-- 面板：分类与词条 -->
       <section class="admin-panel" id="panel-categories" style="display:none;">
         <div class="admin-card">
           <h3 class="admin-card-title">导航分类</h3>
           <table class="admin-table">
-            <thead>
-              <tr><th>名称</th><th>跳转地址</th><th>描述</th></tr>
-            </thead>
+            <thead><tr><th>名称</th><th>跳转地址</th><th>描述</th></tr></thead>
             <tbody id="cat-list"></tbody>
           </table>
         </div>
-
         <div class="admin-card">
           <h3 class="admin-card-title">猜你喜欢词条</h3>
           <textarea id="words-area" rows="8" placeholder="每行一个词条"></textarea>
@@ -123,8 +128,6 @@
           <div class="admin-form-msg" id="words-msg"></div>
         </div>
       </section>
-
-      <!-- 面板：账号与数据 -->
       <section class="admin-panel" id="panel-account" style="display:none;">
         <div class="admin-card">
           <h3 class="admin-card-title">管理员账号</h3>
@@ -137,20 +140,16 @@
             <div class="admin-form-msg" id="account-msg"></div>
           </form>
         </div>
-
         <div class="admin-card">
           <h3 class="admin-card-title">搜索词记录</h3>
           <table class="admin-table">
-            <thead>
-              <tr><th>关键词</th><th>次数</th><th>最近时间</th></tr>
-            </thead>
+            <thead><tr><th>关键词</th><th>次数</th><th>最近时间</th></tr></thead>
             <tbody id="search-log-list"></tbody>
           </table>
         </div>
       </section>
     </main>
   </div>
-
   <script src="assets/js/admin.js"></script>
 </body>
 </html>
