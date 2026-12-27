@@ -46,12 +46,12 @@ function sanitizeKeyword(raw) {
 
 // 自有详情页跳转：yscat 域内详情页 xq.html?id=xxx
 function detailUrl(item) {
-  return `xq.html?id=${item.id}`;
+  return `xq.html?id=${encodeURIComponent(item.id)}`;
 }
 
 // 主站详情页：详情页“进入播放”按钮跳转目标
 function mainSiteDetailUrl(item) {
-  return `https://ysmao.cc/xq/${item.id}.html`;
+  return `https://ysmao.cc/xq/${encodeURIComponent(item.id)}.html`;
 }
 
 // 从 URL 取查询参数
@@ -176,29 +176,36 @@ function recordSearch(kw) {
 }
 
 // ---------- 渲染模块 ----------
+function safeImageURL(value) {
+  try {
+    const url = new URL(value, location.href);
+    return ["http:", "https:"].includes(url.protocol) ? url.href : "";
+  } catch { return ""; }
+}
 function posterCardHTML(item) {
-  const pic = item.pic
-    ? `<img src="${item.pic}" alt="${item.title}" loading="lazy" />`
-    : `<span class="thumb-placeholder">海报占位</span>`;
-  const meta = item.cast || "";
+  const escape = value => String(value ?? "").replace(/[&<>"']/g, ch =>
+    ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[ch]);
+  const pic = safeImageURL(item.pic);
   return `
-    <a class="poster-card" href="${detailUrl(item)}" data-id="${item.id}">
+    <a class="poster-card" href="${escape(detailUrl(item))}" data-id="${escape(item.id)}">
       <div class="poster-thumb">
-        ${pic}
-        <span class="badge-rate">★ ${item.rate}</span>
+        ${pic ? `<img src="${escape(pic)}" alt="${escape(item.title)}" loading="lazy" />` : '<span class="thumb-placeholder">海报占位</span>'}
+        <span class="badge-rate">★ ${escape(item.rate)}</span>
       </div>
       <div class="poster-info">
-        <div class="title">${item.title}</div>
-        <div class="meta">${meta}</div>
+        <div class="title">${escape(item.title)}</div>
+        <div class="meta">${escape(item.cast)}</div>
       </div>
     </a>`;
 }
-
 function renderPosterRow(containerId, list) {
   const box = document.getElementById(containerId);
   if (!box) return;
   box.innerHTML = list.map(posterCardHTML).join("");
-  initAutoScroll(box);
+  if (!box._autoScrollInitialized) {
+    box._autoScrollInitialized = true;
+    initAutoScroll(box);
+  }
 }
 
 // ---------- 横向封面墙自动滚动模块 ----------
@@ -266,9 +273,12 @@ function initAutoScroll(box) {
 function renderChips(containerId, words) {
   const box = document.getElementById(containerId);
   if (!box) return;
-  box.innerHTML = words
-    .map((w) => `<a href="https://ysmao.cc/">${w}</a>`)
-    .join("");
+  box.replaceChildren(...words.map(w => {
+    const link = document.createElement("a");
+    link.href = "https://ysmao.cc/";
+    link.textContent = w;
+    return link;
+  }));
 }
 
 // 委托记录点击
@@ -401,25 +411,39 @@ function initSearch() {
 }
 
 // ---------- 自有详情页（无选集） ----------
-function initDetail() {
+async function initDetail() {
   const root = document.getElementById("detail-root");
   const emptyEl = document.getElementById("detail-empty");
   if (!root) return;
 
   const id = getQueryParam("id");
   // 原型阶段：优先用本地最近记录补全；接接口后可按 id 拉取详情
-  const item = loadRecent().find((it) => String(it.id) === String(id));
+  if (!/^[1-9]\d{0,15}$/.test(id)) {
+    root.style.display = "none";
+    emptyEl.style.display = "block";
+    return;
+  }
+  let item = loadRecent().find((it) => String(it.id) === String(id));
+  if (!item) {
+    try {
+      const response = await fetch("api/?route=detail&id=" + encodeURIComponent(id));
+      if (response.ok) item = (await response.json()).item;
+    } catch {}
+  }
 
-  if (!id || !item) {
+  if (!item) {
     root.style.display = "none";
     emptyEl.style.display = "block";
     return;
   }
 
   const poster = document.getElementById("detail-poster");
-  poster.innerHTML = item.pic
-    ? `<img src="${item.pic}" alt="${item.title}" />`
-    : `<span class="thumb-placeholder">海报占位</span>`;
+  const pic = safeImageURL(item.pic);
+  poster.replaceChildren();
+  const image = document.createElement(pic ? "img" : "span");
+  if (pic) { image.src = pic; image.alt = item.title; }
+  else { image.className = "thumb-placeholder"; image.textContent = "海报占位"; }
+  poster.append(image);
 
   document.getElementById("detail-title").textContent = item.title;
   document.getElementById("detail-rate").textContent = item.rate ? `★ ${item.rate}` : "暂无评分";
