@@ -47,8 +47,6 @@ function token(): string {
 
 try {
     $dbPath = envRequired('YSCAT_DB');
-    $adminUser = envRequired('YSCAT_ADMIN_USER');
-    $adminHash = envRequired('YSCAT_ADMIN_HASH');
     if (!str_starts_with($dbPath, DIRECTORY_SEPARATOR) || !is_dir(dirname($dbPath)) || !is_writable(dirname($dbPath)))
         reply(503, ['error' => 'invalid_storage']);
     if (!preg_match('/^\$(2[aby]|argon2id|argon2i)\$/', $adminHash)) reply(503, ['error' => 'invalid_password_hash']);
@@ -73,6 +71,9 @@ try {
     }
     if ($route === 'login') {
         requireMethod('POST'); csrf();
+        $adminUser = envRequired('YSCAT_ADMIN_USER');
+        $adminHash = envRequired('YSCAT_ADMIN_HASH');
+        if (!preg_match('/^\\$(2[aby]|argon2id|argon2i)\\$/', $adminHash)) reply(503, ['error' => 'invalid_password_hash']);
         $data = body();
         $user = $data['username'] ?? '';
         $pass = $data['password'] ?? '';
