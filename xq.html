@@ -3,9 +3,38 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>详情 - 影视猫</title>
-  <meta name="description" content="影视内容详情：海报、评分、演员与简介" />
+  <title>影视详情 - 影视猫</title>
+  <meta name="description" content="影视内容详情：海报、评分、主演与简介，影视猫聚合入口。" />
+  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1" />
+  <!-- canonical 由后端按影片 id 输出，如 https://yscat.cc/xq.html?id=123 -->
+  <link rel="canonical" href="https://yscat.cc/xq.html" />
   <link rel="stylesheet" href="assets/css/style.css" />
+
+  <!--
+    结构化数据占位：接入详情接口后，由后端按影片类型注入真实字段。
+    电视剧/综艺/短剧用 TVSeries，电影用 Movie；字段含 name / image / description /
+    aggregateRating / actor / datePublished。下方模板仅供原型占位，正式上线须替换为真实数据。
+  -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Movie",
+        "name": "影片名称",
+        "description": "影片简介，由后端按影片 id 注入。",
+        "inLanguage": "zh-CN"
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "首页", "item": "https://yscat.cc/" },
+          { "@type": "ListItem", "position": 2, "name": "详情" }
+        ]
+      }
+    ]
+  }
+  </script>
 </head>
 <body>
 
@@ -15,7 +44,7 @@
       <a class="brand" href="index.html">
         <span class="logo-mark">▶</span> 影视猫
       </a>
-      <nav class="main-nav">
+      <nav class="main-nav" aria-label="主导航">
         <a href="index.html">首页</a>
         <a href="https://ysmao.cc/vodtype/2.html">电视剧</a>
         <a href="https://ysmao.cc/vodtype/1.html">电影</a>
@@ -51,7 +80,7 @@
   </main>
 
   <footer class="site-footer">
-    <div class="container">影视猫 · 新站原型（深色影院氛围风） · 本站为入口引导页，内容跳转至影视猫主站</div>
+    <div class="container">影视猫 · 影视内容聚合入口 · 本站提供搜索与分类导航，详情与播放跳转至对应内容站点</div>
   </footer>
 
   <script src="assets/js/app.js"></script>

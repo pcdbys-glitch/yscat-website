@@ -4,7 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>搜索 - 影视猫</title>
-  <meta name="description" content="按剧名搜索影视猫站内影视" />
+  <meta name="description" content="按剧名搜索影视猫站内电视剧、电影、动漫、短剧与综艺。" />
+  <!-- 搜索结果页不参与收录：避免参数页/重复页被搜索引擎抓取，仅跟随页内链接 -->
+  <meta name="robots" content="noindex,follow" />
+  <link rel="canonical" href="https://yscat.cc/search.html" />
   <link rel="stylesheet" href="assets/css/style.css" />
 </head>
 <body>
@@ -15,7 +18,7 @@
       <a class="brand" href="index.html">
         <span class="logo-mark">▶</span> 影视猫
       </a>
-      <nav class="main-nav">
+      <nav class="main-nav" aria-label="主导航">
         <a href="index.html">首页</a>
         <a href="https://ysmao.cc/vodtype/2.html">电视剧</a>
         <a href="https://ysmao.cc/vodtype/1.html">电影</a>
@@ -49,7 +52,7 @@
   </main>
 
   <footer class="site-footer">
-    <div class="container">影视猫 · 新站原型（深色影院氛围风） · 本站为入口引导页，内容跳转至影视猫主站</div>
+    <div class="container">影视猫 · 影视内容聚合入口 · 本站提供搜索与分类导航，详情与播放跳转至对应内容站点</div>
   </footer>
 
   <script src="assets/js/app.js"></script>
