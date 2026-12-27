@@ -10,7 +10,7 @@
   <meta name="keywords" content="影视猫,电视剧,电影,动漫,短剧,综艺,在线观看,高清影视,影视大全" />
   <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
   <meta name="author" content="影视猫" />
-  <meta name="theme-color" content="#0b0d10" />
+  <meta name="theme-color" content="#0a0c11" />
 
   <!-- 正式域名 canonical（上线后替换为实际部署域名） -->
   <link rel="canonical" href="https://yscat.cc/" />
@@ -61,7 +61,7 @@
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="index.html">
-        <span class="logo-dot" aria-hidden="true"></span>影视猫
+        <span class="logo-mark">▶</span> 影视猫
       </a>
       <nav class="main-nav" aria-label="主导航">
         <a href="https://ysmao.cc/vodtype/2.html">电视剧</a>
@@ -74,14 +74,17 @@
   </header>
 
   <main>
-    <!-- ========== 模块 2：Hero 主视觉（极简，搜索为主） ========== -->
+    <!-- ========== 模块 2：Hero 主视觉 ========== -->
     <section class="hero">
+      <div class="hero-bg" aria-hidden="true">
+        <div class="glow glow--red"></div>
+      </div>
       <div class="container hero-inner">
-        <h1 class="hero-title">影视猫</h1>
-        <p class="hero-sub">电视剧 · 电影 · 动漫 · 短剧 · 综艺，按剧名搜索，分类直达</p>
+        <h1 class="hero-title">海量影视资源，<span class="hero-title-accent">一网打尽</span></h1>
+        <p class="hero-sub">最新最热的电视剧、电影、动漫、短剧、综艺，尽在影视猫</p>
 
         <!-- 主搜索框（跳搜索页） -->
-        <form class="search-box" id="hero-search" action="search.html" method="get">
+        <form class="search-box search-box--hero" id="hero-search" action="search.html" method="get">
           <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true">
             <path fill="currentColor" d="M10 2a8 8 0 1 0 4.9 14.3l5.4 5.4 1.4-1.4-5.4-5.4A8 8 0 0 0 10 2zm0 2a6 6 0 1 1 0 12 6 6 0 0 1 0-12z"/>
           </svg>
@@ -91,7 +94,16 @@
       </div>
     </section>
 
-    <!-- ========== 模块 3：最近浏览（点击记录，横向封面墙） ========== -->
+    <!-- ========== 模块 3：站点介绍（静态可读正文，利于收录） ========== -->
+    <section class="container section seo-intro">
+      <p>
+        影视猫是一个影视内容聚合入口，整理收录热门电视剧、热门电影、日韩与国产动漫、精品短剧以及内地、港台、日韩、欧美综艺。
+        你可以通过顶部搜索框按剧名直接检索，也可以在下方按分类浏览，进入详情后再跳转播放。本站持续更新最新与热门视听资源，
+        方便快速找到想看的影视内容。
+      </p>
+    </section>
+
+    <!-- ========== 模块 4：最近浏览（点击记录，横向封面墙） ========== -->
     <section class="container section" id="recent-section" style="display:none;">
       <div class="section-head">
         <h2 class="section-title">最近浏览</h2>
@@ -99,55 +111,61 @@
       <div class="row-scroll" id="recent-posters"></div>
     </section>
 
-    <!-- ========== 模块 4：热门搜索（词条文字链，带序号） ========== -->
+    <!-- ========== 模块 5：猜你喜欢（词条） ========== -->
     <section class="container section">
       <div class="section-head">
-        <h2 class="section-title">热门搜索</h2>
+        <h2 class="section-title">猜你喜欢</h2>
       </div>
-      <div class="hot-grid" id="guess-words"></div>
+      <div class="chip-row chip-row--wrap" id="guess-words"></div>
     </section>
 
-    <!-- ========== 模块 5：分类频道入口（简洁列表，静态可抓取内链） ========== -->
+    <!-- ========== 模块 6：分类入口卡片（静态可抓取内链） ========== -->
     <section class="container section" aria-label="内容分类">
       <div class="section-head">
-        <h2 class="section-title">浏览分类</h2>
+        <h2 class="section-title">内容分类</h2>
       </div>
-      <div class="channel-list" id="category-list">
-        <a class="channel-row" href="https://ysmao.cc/vodtype/2.html">
-          <span class="channel-name">电视剧</span>
-          <span class="channel-desc">最新国产剧、港台剧、日韩剧、欧美剧</span>
-          <span class="channel-arrow" aria-hidden="true">→</span>
+      <div class="category-grid" id="category-list">
+        <a class="category-card" href="https://ysmao.cc/vodtype/2.html">
+          <span class="cat-icon" style="--cat:#e50914" aria-hidden="true">📺</span>
+          <span class="cat-body">
+            <span class="cat-title">电视剧</span>
+            <span class="cat-desc">最新国产剧、港台剧、日韩剧、欧美剧</span>
+          </span>
+          <span class="cat-arrow" aria-hidden="true">›</span>
         </a>
-        <a class="channel-row" href="https://ysmao.cc/vodtype/1.html">
-          <span class="channel-name">电影</span>
-          <span class="channel-desc">动作、喜剧、爱情、科幻、恐怖全类型</span>
-          <span class="channel-arrow" aria-hidden="true">→</span>
+        <a class="category-card" href="https://ysmao.cc/vodtype/1.html">
+          <span class="cat-icon" style="--cat:#ff7a1a" aria-hidden="true">🎬</span>
+          <span class="cat-body">
+            <span class="cat-title">电影</span>
+            <span class="cat-desc">动作、喜剧、爱情、科幻、恐怖全类型</span>
+          </span>
+          <span class="cat-arrow" aria-hidden="true">›</span>
         </a>
-        <a class="channel-row" href="https://ysmao.cc/vodtype/4.html">
-          <span class="channel-name">动漫</span>
-          <span class="channel-desc">大陆动漫、日韩动漫、欧美动漫</span>
-          <span class="channel-arrow" aria-hidden="true">→</span>
+        <a class="category-card" href="https://ysmao.cc/vodtype/4.html">
+          <span class="cat-icon" style="--cat:#5b8cff" aria-hidden="true">🎨</span>
+          <span class="cat-body">
+            <span class="cat-title">动漫</span>
+            <span class="cat-desc">大陆动漫、日韩动漫、欧美动漫</span>
+          </span>
+          <span class="cat-arrow" aria-hidden="true">›</span>
         </a>
-        <a class="channel-row" href="https://ysmao.cc/vodtype/29.html">
-          <span class="channel-name">精品短剧</span>
-          <span class="channel-desc">热门微短剧、竖屏剧、快节奏剧情</span>
-          <span class="channel-arrow" aria-hidden="true">→</span>
+        <a class="category-card" href="https://ysmao.cc/vodtype/29.html">
+          <span class="cat-icon" style="--cat:#c05cff" aria-hidden="true">⚡</span>
+          <span class="cat-body">
+            <span class="cat-title">精品短剧</span>
+            <span class="cat-desc">热门微短剧、竖屏剧、快节奏剧情</span>
+          </span>
+          <span class="cat-arrow" aria-hidden="true">›</span>
         </a>
-        <a class="channel-row" href="https://ysmao.cc/vodtype/3.html">
-          <span class="channel-name">综艺</span>
-          <span class="channel-desc">内地、日韩、港台、欧美热门综艺</span>
-          <span class="channel-arrow" aria-hidden="true">→</span>
+        <a class="category-card" href="https://ysmao.cc/vodtype/3.html">
+          <span class="cat-icon" style="--cat:#22c1a3" aria-hidden="true">🎤</span>
+          <span class="cat-body">
+            <span class="cat-title">综艺</span>
+            <span class="cat-desc">内地、日韩、港台、欧美热门综艺</span>
+          </span>
+          <span class="cat-arrow" aria-hidden="true">›</span>
         </a>
       </div>
-    </section>
-
-    <!-- ========== 模块 6：站点介绍（静态可读正文，利于收录） ========== -->
-    <section class="container section seo-intro">
-      <p>
-        影视猫是一个影视内容聚合入口，整理收录热门电视剧、热门电影、日韩与国产动漫、精品短剧以及内地、港台、日韩、欧美综艺。
-        你可以通过顶部搜索框按剧名直接检索，也可以在下方按分类浏览，进入详情后再跳转播放。本站持续更新最新与热门视听资源，
-        方便快速找到想看的影视内容。
-      </p>
     </section>
   </main>
 
