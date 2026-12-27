@@ -194,7 +194,7 @@ button { font-family: inherit; cursor: pointer; }
 }
 
 /* ============================================================
-   模块 4：横向封面墙（可滑动 + 卡片交互）
+   模块 4：横向封面墙（可自动滚动 + 卡片交互）
    ============================================================ */
 .row-scroll {
   display: flex;
@@ -204,6 +204,7 @@ button { font-family: inherit; cursor: pointer; }
   scroll-snap-type: x mandatory;
   scrollbar-width: thin;
   scrollbar-color: var(--border-strong) transparent;
+  scroll-behavior: auto;
 }
 .row-scroll::-webkit-scrollbar { height: 6px; }
 .row-scroll::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }

@@ -77,6 +77,69 @@ function renderPosterRow(containerId, list) {
   const box = document.getElementById(containerId);
   if (!box) return;
   box.innerHTML = list.map(posterCardHTML).join("");
+  initAutoScroll(box);
+}
+
+// ---------- 横向封面墙自动滚动模块 ----------
+// 匀速滚动；鼠标悬停/触摸/手动拖拽时暂停；内容不够一屏时不滚动
+const AUTO_SCROLL_SPEED = 0.5; // 像素/帧
+function initAutoScroll(box) {
+  if (!box) return;
+  let paused = false;
+  let rafId = null;
+  let started = false;
+
+  function canScroll() {
+    return box.scrollWidth > box.clientWidth + 4;
+  }
+
+  function step() {
+    if (!paused && canScroll()) {
+      box.scrollLeft += AUTO_SCROLL_SPEED;
+      // 滚到右端后回到左端，循环衔接
+      if (box.scrollLeft + box.clientWidth >= box.scrollWidth - 1) {
+        box.scrollLeft = 0;
+      }
+    }
+    rafId = requestAnimationFrame(step);
+  }
+
+  function start() {
+    if (started) return;
+    started = true;
+    rafId = requestAnimationFrame(step);
+  }
+  function stop() {
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = null;
+    started = false;
+  }
+
+  // 悬停暂停
+  box.addEventListener("mouseenter", () => { paused = true; });
+  box.addEventListener("mouseleave", () => { paused = false; });
+  // 触摸滑动暂停
+  box.addEventListener("touchstart", () => { paused = true; }, { passive: true });
+  box.addEventListener("touchend", () => { paused = false; });
+  // 手动拖拽/滚轮后短暂暂停，避免打断操作
+  box.addEventListener("wheel", () => {
+    paused = true;
+    clearTimeout(box._wheelTimer);
+    box._wheelTimer = setTimeout(() => { paused = false; }, 1200);
+  }, { passive: true });
+
+  // 内容变化或窗口尺寸变化后再判断是否需要滚动
+  const resizeObserver = new ResizeObserver(() => {
+    if (!canScroll()) stop();
+    else start();
+  });
+  resizeObserver.observe(box);
+
+  start();
+  // 页面不可见时暂停，回到前台再恢复
+  document.addEventListener("visibilitychange", () => {
+    paused = document.hidden;
+  });
 }
 
 function renderChips(containerId, words) {
