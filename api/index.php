@@ -106,6 +106,39 @@ try {
         session_regenerate_id(true);
         reply(200, ['ok'=>true, 'csrf'=>token()]);
     }
+    if ($route === 'detail') {
+        requireMethod('GET');
+        $id = $_GET['id'] ?? '';
+        if (!is_string($id) || !preg_match('/^[1-9][0-9]{0,15}$/D', $id)) reply(400,['error'=>'invalid_id']);
+        $endpoint = getenv('YSCAT_CONTENT_API');
+        if (!$endpoint) reply(503,['error'=>'content_not_configured']);
+        $url = filter_var($endpoint, FILTER_VALIDATE_URL);
+        if (!$url || parse_url($url, PHP_URL_SCHEME) !== 'https' || parse_url($url, PHP_URL_USER) || parse_url($url, PHP_URL_PASS) || parse_url($url, PHP_URL_QUERY) || parse_url($url, PHP_URL_FRAGMENT))
+            reply(503,['error'=>'invalid_content_endpoint']);
+        $context = stream_context_create(['http'=>[
+            'timeout'=>5,'follow_location'=>0,'ignore_errors'=>true,
+            'header'=>"Accept: application/json\\r\\nConnection: close\\r\\n"
+        ]]);
+        $upstream = @file_get_contents($url.'?'.http_build_query(['ac'=>'detail','ids'=>$id]),false,$context,0,1048577);
+        if ($upstream === false || strlen($upstream)>1048576 || !preg_match('/^HTTP\\/\\S+ 200\\b/', $http_response_header[0] ?? ''))
+            reply(502,['error'=>'content_unavailable']);
+        $payload = json_decode($upstream,true);
+        if (!is_array($payload) || !isset($payload['list']) || !is_array($payload['list']))
+            reply(502,['error'=>'invalid_content_response']);
+        $vod = $payload['list'][0] ?? null;
+        if (!is_array($vod)) reply(404,['error'=>'not_found']);
+        if ((string)($vod['vod_id'] ?? '') !== $id) reply(502,['error'=>'invalid_content_response']);
+        $field = static function($value, int $limit): string {
+            return is_string($value) ? mb_substr(trim(strip_tags($value)),0,$limit) : '';
+        };
+        reply(200,['item'=>[
+            'id'=>$id,'title'=>$field($vod['vod_name']??'',200),
+            'pic'=>$field($vod['vod_pic']??'',2000),
+            'rate'=>$field($vod['vod_douban_score']??$vod['vod_score']??'',20),
+            'cast'=>$field($vod['vod_actor']??'',500),
+            'desc'=>$field($vod['vod_content']??$vod['vod_blurb']??'',3000)
+        ]]);
+    }
     $allowed = ['siteName'=>100,'title'=>200,'description'=>1000,'keywords'=>500,'icp'=>100,'footer'=>1000];
     if ($route === 'config') {
         requireMethod('GET');
