@@ -2,7 +2,8 @@
    影视猫 yscat.cc 新站原型 - 模块数据 / 渲染 / 浏览记录
    说明：
    - 原型阶段不内置影片数据，首页封面只由用户点击记录（localStorage）填充；
-   - 搜索结果由后端接口返回，前端只负责渲染 { id, title, pic, rate, ep, cast }；
+   - 搜索结果由后端接口返回，前端只负责渲染 { id, title, pic, rate, cast, desc }；
+   - 详情页为 yscat 自有页面，只做海报/评分/演员/简介 + 进入播放按钮，不做选集分集；
    - 搜索词不回写到 URL 历史，避免改 URL 刷关键词；
    - 页面为渐进增强：无 JS 时导航、分类链接仍可访问，利于蜘蛛收录。
    ============================================================ */
@@ -48,9 +49,20 @@ function sanitizeKeyword(raw) {
   return (raw || "").trim().slice(0, MAX_KEYWORD_LEN);
 }
 
-// 详情页跳转：原型阶段带 id 参数；后续接自有详情页再改
+// 自有详情页跳转：yscat 域内详情页 xq.html?id=xxx
 function detailUrl(item) {
   return `xq.html?id=${item.id}`;
+}
+
+// 主站详情页：详情页“进入播放”按钮跳转目标
+function mainSiteDetailUrl(item) {
+  return `https://ysmao.cc/xq/${item.id}.html`;
+}
+
+// 从 URL 取查询参数
+function getQueryParam(name) {
+  const params = new URLSearchParams(location.search);
+  return params.get(name) || "";
 }
 
 // ---------- 渲染模块 ----------
@@ -64,7 +76,6 @@ function posterCardHTML(item) {
       <div class="poster-thumb">
         ${pic}
         <span class="badge-rate">★ ${item.rate}</span>
-        <span class="badge-ep">${item.ep}</span>
       </div>
       <div class="poster-info">
         <div class="title">${item.title}</div>
@@ -192,7 +203,7 @@ function initHome() {
 // ---------- 搜索页 ----------
 // 原型占位：接口未接入前，用空数组模拟返回；接入后替换为 fetch 调用
 function fetchSearchResults(kw) {
-  // TODO: 替换为后端接口请求，返回 [{ id, title, pic, rate, ep, cast }]
+  // TODO: 替换为后端接口请求，返回 [{ id, title, pic, rate, cast, desc }]
   // 接口侧需做：关键词校验、限流、高频刷词拦截；前端不做可信安全边界
   return Promise.resolve([]);
 }
@@ -206,7 +217,10 @@ function initSearch() {
   const emptyText = document.getElementById("empty-text");
   if (!form || !grid) return;
 
+  let currentList = [];
+
   function renderResults(list, kw) {
+    currentList = list;
     const has = list.length > 0;
     emptyEl.style.display = has ? "none" : "block";
     grid.innerHTML = has ? list.map(posterCardHTML).join("") : "";
@@ -235,17 +249,54 @@ function initSearch() {
     doSearch(kw);
   });
 
-  // 点击结果记录到最近浏览（接入接口后在此 pushRecent 整条数据）
+  // 点击结果：记录整条到最近浏览，再跳自有详情页
   grid.addEventListener("click", (e) => {
     const card = e.target.closest(".poster-card");
     if (!card) return;
+    const id = card.dataset.id;
+    const item = currentList.find((it) => String(it.id) === String(id));
+    if (item) pushRecent(item);
   });
 
   // 首屏不自动执行搜索（URL 不带词，避免蜘蛛/刷词进入结果页）
   renderResults([], "");
 }
 
+// ---------- 自有详情页（无选集） ----------
+function initDetail() {
+  const root = document.getElementById("detail-root");
+  const emptyEl = document.getElementById("detail-empty");
+  if (!root) return;
+
+  const id = getQueryParam("id");
+  // 原型阶段：优先用本地最近记录补全；接接口后可按 id 拉取详情
+  const item = loadRecent().find((it) => String(it.id) === String(id));
+
+  if (!id || !item) {
+    root.style.display = "none";
+    emptyEl.style.display = "block";
+    return;
+  }
+
+  const poster = document.getElementById("detail-poster");
+  poster.innerHTML = item.pic
+    ? `<img src="${item.pic}" alt="${item.title}" />`
+    : `<span class="thumb-placeholder">海报占位</span>`;
+
+  document.getElementById("detail-title").textContent = item.title;
+  document.getElementById("detail-rate").textContent = item.rate ? `★ ${item.rate}` : "暂无评分";
+  document.getElementById("detail-cast").textContent = item.cast ? `主演：${item.cast}` : "";
+  document.getElementById("detail-desc").textContent = item.desc || "暂无简介。";
+
+  const playBtn = document.getElementById("detail-play");
+  playBtn.href = mainSiteDetailUrl(item);
+
+  // 进入详情页也记入最近浏览（置顶）
+  pushRecent(item);
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   if (document.getElementById("recent-posters")) initHome();
   if (document.getElementById("result-grid")) initSearch();
+  if (document.getElementById("detail-root")) initDetail();
 });
