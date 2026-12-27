@@ -14,19 +14,23 @@
 - [x] 搜索：只按剧名提示；空结果给出提示；关键词不回写 URL history
 - [x] yscat 自有详情页 `xq.html`：海报/评分/演员/简介 + 进入播放按钮跳主站，不做选集分集
 - [x] SEO：meta/canonical/OG/结构化数据/sitemap/robots 整套基础
+- [x] 后台管理原型 `admin.html`：登录占位 + 概览 / 站点设置 / 分类与词条 / 账号与数据，数据 localStorage 模拟（纯前端演示，未接后端）
 
 ## 目录结构
 
 ```
 yscat-website/
-├── index.html          # 落地页（静态介绍 + 最近浏览封面墙 + 猜你喜欢 + 分类）
+├── index.html          # 落地页（最近浏览封面墙 + 猜你喜欢 + 分类）
 ├── search.html         # 搜索结果页（noindex,follow，不参与收录）
 ├── xq.html             # 自有详情页（无选集，结构化数据占位）
+├── admin.html          # 后台管理原型（noindex,follow，登录占位 + 本地数据模拟）
 ├── robots.txt          # 爬虫抓取规则 + sitemap 指向
 ├── sitemap.xml         # 站点地图（详情页上线后由后端按 id 补全）
 ├── assets/
 │   ├── css/style.css   # 按模块分区的样式
-│   └── js/app.js       # 渲染 / 浏览记录 / 首页·搜索页·详情页逻辑
+│   └── js/
+│       ├── app.js      # 渲染 / 浏览记录 / 首页·搜索页·详情页逻辑
+│       └── admin.js    # 后台原型：本地存储 / 面板切换 / 表单与统计
 └── README.md
 ```
 
@@ -44,7 +48,7 @@ yscat-website/
 - **meta 标签**：每页独立 `title` / `description` / `keywords`，`canonical` 指向正式域名 `https://yscat.cc/`。
 - **结构化数据（JSON-LD）**：首页 `WebSite` + `Organization` + 站点内搜索动作；详情页 `Movie/TVSeries` + 面包屑 `BreadcrumbList`（接入接口后由后端注入真实字段）。
 - **语义化 HTML**：`header / nav / main / section / footer`，每页唯一 `h1`，板块用 `h2`，图片带 `alt`，固定分类为静态可抓取内链。
-- **静态正文**：首页含一段静态可读介绍，避免页面只有图片和 JS 注入内容。
+- **静态结构**：导航、分类链接为可直接抓取的静态内链，无 JS 时仍可访问；站点描述集中在 TDK 与结构化数据。
 - **抓取规则**：`robots.txt` 放行首页与详情页、屏蔽搜索页与 `?q=` 参数页；`sitemap.xml` 列出首页，详情页上线后补全。
 
 ### 上线前必须补齐（后端 / 部署侧）
