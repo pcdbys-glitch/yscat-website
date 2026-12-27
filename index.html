@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>影视猫 | 全球精品视听内容聚合平台</title>
+  <meta name="description" content="海量影视资源，一网打尽：最新最热的电视剧、电影、动漫、短剧、综艺，尽在影视猫" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+
+  <!-- 顶部导航 -->
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="index.html"><span class="logo-mark">●</span> 影视猫</a>
+      <nav class="main-nav">
+        <a href="index.html" class="active">首页</a>
+        <a href="vodtype.html?type=2">电视剧</a>
+        <a href="vodtype.html?type=1">电影</a>
+        <a href="vodtype.html?type=4">动漫</a>
+        <a href="vodtype.html?type=29">短剧</a>
+        <a href="vodtype.html?type=3">综艺</a>
+      </nav>
+      <form class="search-box" id="search-form" action="search.html" method="get">
+        <input type="text" id="search-input" name="q" placeholder="搜索影视、演员…" autocomplete="off" />
+        <button type="submit" class="search-btn" aria-label="搜索">🔍</button>
+      </form>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- Hero -->
+    <section class="hero">
+      <h1>海量影视资源，一网打尽</h1>
+      <p>最新最热的电视剧、电影、动漫、短剧、综艺，尽在影视猫</p>
+
+      <!-- 分类入口 -->
+      <div class="category-grid">
+        <a class="category-card" href="vodtype.html?type=2">
+          <div class="cat-title">电视剧</div>
+          <div class="cat-desc">最新国产剧、港台剧、日韩剧、欧美剧</div>
+        </a>
+        <a class="category-card" href="vodtype.html?type=1">
+          <div class="cat-title">电影</div>
+          <div class="cat-desc">动作、喜剧、爱情、科幻、恐怖全类型</div>
+        </a>
+        <a class="category-card" href="vodtype.html?type=4">
+          <div class="cat-title">动漫</div>
+          <div class="cat-desc">大陆动漫、日韩动漫、欧美动漫</div>
+        </a>
+        <a class="category-card" href="vodtype.html?type=29">
+          <div class="cat-title">精品短剧</div>
+          <div class="cat-desc">热门微短剧、竖屏剧、快节奏剧情</div>
+        </a>
+        <a class="category-card" href="vodtype.html?type=3">
+          <div class="cat-title">综艺</div>
+          <div class="cat-desc">内地、日韩、港台、欧美热门综艺</div>
+        </a>
+      </div>
+    </section>
+
+    <!-- 电视剧 -->
+    <section class="section">
+      <div class="section-head">
+        <div class="section-title">电视剧</div>
+        <a class="more-link" href="vodtype.html?type=2">更多 ›</a>
+      </div>
+      <div class="sub-tabs">
+        <a href="#" class="active">全部</a>
+        <a href="#">国产剧</a>
+        <a href="#">港台剧</a>
+        <a href="#">日韩剧</a>
+        <a href="#">欧美剧</a>
+      </div>
+      <div class="section-with-rank">
+        <div class="poster-grid" id="grid-tv"></div>
+        <div>
+          <div class="section-head" style="margin-bottom:12px;">
+            <div class="section-title">本周热播</div>
+            <a class="more-link" href="label/top.html">更多 ›</a>
+          </div>
+          <div class="rank-list" id="rank-tv"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 电影 -->
+    <section class="section">
+      <div class="section-head">
+        <div class="section-title">电影</div>
+        <a class="more-link" href="vodtype.html?type=1">更多 ›</a>
+      </div>
+      <div class="sub-tabs">
+        <a href="#" class="active">全部</a>
+        <a href="#">动作片</a>
+        <a href="#">喜剧片</a>
+        <a href="#">爱情片</a>
+        <a href="#">科幻片</a>
+        <a href="#">恐怖片</a>
+        <a href="#">剧情片</a>
+        <a href="#">战争片</a>
+      </div>
+      <div class="section-with-rank">
+        <div class="poster-grid" id="grid-movie"></div>
+        <div>
+          <div class="section-head" style="margin-bottom:12px;">
+            <div class="section-title">本周热播</div>
+            <a class="more-link" href="label/top.html">更多 ›</a>
+          </div>
+          <div class="rank-list" id="rank-movie"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 短剧 -->
+    <section class="section">
+      <div class="section-head">
+        <div class="section-title">短剧</div>
+        <a class="more-link" href="vodtype.html?type=29">更多 ›</a>
+      </div>
+      <div class="poster-grid" id="grid-short"></div>
+    </section>
+
+    <!-- 动漫 -->
+    <section class="section">
+      <div class="section-head">
+        <div class="section-title">动漫</div>
+        <a class="more-link" href="vodtype.html?type=4">更多 ›</a>
+      </div>
+      <div class="sub-tabs">
+        <a href="#" class="active">全部</a>
+        <a href="#">大陆动漫</a>
+        <a href="#">日韩动漫</a>
+        <a href="#">欧美动漫</a>
+      </div>
+      <div class="poster-grid" id="grid-anime"></div>
+    </section>
+
+    <!-- 综艺 -->
+    <section class="section">
+      <div class="section-head">
+        <div class="section-title">综艺</div>
+        <a class="more-link" href="vodtype.html?type=3">更多 ›</a>
+      </div>
+      <div class="sub-tabs">
+        <a href="#" class="active">全部</a>
+        <a href="#">内地综艺</a>
+        <a href="#">日韩综艺</a>
+        <a href="#">港台综艺</a>
+        <a href="#">欧美综艺</a>
+      </div>
+      <div class="poster-grid" id="grid-variety"></div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">影视猫 · 新站原型（深色影视风） · 本站仅为界面演示，数据为占位内容</div>
+  </footer>
+
+  <script src="assets/js/app.js"></script>
+</body>
+</html>

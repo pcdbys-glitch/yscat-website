@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>搜索 - 影视猫</title>
+  <meta name="description" content="搜索影视猫站内影视、演员" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="index.html"><span class="logo-mark">●</span> 影视猫</a>
+      <nav class="main-nav">
+        <a href="index.html">首页</a>
+        <a href="vodtype.html?type=2">电视剧</a>
+        <a href="vodtype.html?type=1">电影</a>
+        <a href="vodtype.html?type=4">动漫</a>
+        <a href="vodtype.html?type=29">短剧</a>
+        <a href="vodtype.html?type=3">综艺</a>
+      </nav>
+      <form class="search-box" id="search-form" action="search.html" method="get">
+        <input type="text" id="search-input" name="q" placeholder="搜索影视、演员…" autocomplete="off" />
+        <button type="submit" class="search-btn" aria-label="搜索">🔍</button>
+      </form>
+    </div>
+  </header>
+
+  <main class="container search-page">
+    <div class="search-top">
+      <form class="search-box" id="search-form-inline">
+        <input type="text" id="search-input-inline" placeholder="输入关键词搜索…" autocomplete="off" />
+        <button type="submit" class="search-btn" aria-label="搜索">🔍</button>
+      </form>
+      <span class="result-count" id="result-count"></span>
+    </div>
+
+    <div class="sub-tabs" id="filter-tabs">
+      <a href="#" class="active" data-filter="all">全部</a>
+      <a href="#" data-filter="tv">电视剧</a>
+      <a href="#" data-filter="movie">电影</a>
+      <a href="#" data-filter="anime">动漫</a>
+      <a href="#" data-filter="short">短剧</a>
+      <a href="#" data-filter="variety">综艺</a>
+    </div>
+
+    <div class="poster-grid" id="search-result-grid"></div>
+
+    <div class="empty-state" id="empty-state" style="display:none;">
+      <div class="empty-icon">🎬</div>
+      <div>没有找到相关内容，换个关键词试试</div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">影视猫 · 新站原型（深色影视风） · 本站仅为界面演示，数据为占位内容</div>
+  </footer>
+
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
