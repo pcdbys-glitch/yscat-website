@@ -12,6 +12,10 @@
 const RECENT_KEY = "yscat_recent_items";
 const RECENT_MAX = 10;
 const MAX_KEYWORD_LEN = 30;
+const SETTINGS_KEY = "yscat_admin_settings";
+// 人机验证官方 CDN（按需动态加载，不在首页常驻两家脚本）
+const CAPTCHALA_CDN = "https://cdn.captcha-cdn.net/captchala-loader.js";
+const VAPTCHA_CDN = "https://v-cn.vaptcha.com/v3.js";
 
 // 猜你喜欢词条（旧站词条，仅作入口跳转占位）
 const GUESS_WORDS = [
@@ -54,6 +58,105 @@ function mainSiteDetailUrl(item) {
 function getQueryParam(name) {
   const params = new URLSearchParams(location.search);
   return params.get(name) || "";
+}
+
+// ---------- 人机验证模块（前端编排；可信校验归后端） ----------
+// 配置与后台「站点设置」共用 localStorage 键；前端只负责按需加载 SDK、收集票据。
+function loadSiteSettings() {
+  try { return JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {}; }
+  catch { return {}; }
+}
+
+function loadCaptchaConfig() {
+  const s = loadSiteSettings();
+  const c = s.captcha || {};
+  const cl = c.captchala || {};
+  const vp = c.vaptcha || {};
+  return {
+    enabled: !!c.enabled,
+    provider: c.provider === "vaptcha" ? "vaptcha" : "captchala",
+    captchala: {
+      appKey: cl.appKey || "",
+      product: cl.product || "bind",
+      action: cl.action || "search",
+      lang: cl.lang || "zh-CN"
+    },
+    vaptcha: {
+      vid: vp.vid || "",
+      type: vp.type || "invisible",
+      scene: Number(vp.scene || 1),
+      lang: vp.lang || "zh-CN"
+    }
+  };
+}
+
+// 按需注入外部脚本，已存在则直接 resolve
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    if (document.querySelector('script[src="' + src + '"]')) { resolve(); return; }
+    const el = document.createElement("script");
+    el.src = src;
+    el.async = true;
+    el.onload = () => resolve();
+    el.onerror = () => reject(new Error("captcha_script_failed"));
+    document.head.appendChild(el);
+  });
+}
+
+// CaptchaLa：bind 模式绑定到提交按钮，通过后 onSuccess 返回 pt_ 票据
+function runCaptchaLa(cfg, btn) {
+  return new Promise((resolve, reject) => {
+    loadScript(CAPTCHALA_CDN).then(() => {
+      const loader = window.loadCaptchala;
+      if (typeof loader !== "function") { reject(new Error("captchala_unavailable")); return; }
+      loader(() => {
+        try {
+          const inst = window.Captchala.init({
+            appKey: cfg.appKey,
+            product: cfg.product || "bind",
+            action: cfg.action || "search",
+            lang: cfg.lang || "zh-CN"
+          });
+          inst.onSuccess((res) => {
+            resolve(res && res.token ? res.token : "");
+          });
+          inst.onError(() => reject(new Error("captchala_failed")));
+          if (btn && typeof inst.bindTo === "function") inst.bindTo(btn);
+        } catch (err) { reject(new Error("captchala_init_failed")); }
+      });
+    }).catch(() => reject(new Error("captchala_script_failed")));
+  });
+}
+
+// VAPTCHA：invisible 隐藏式，提交时主动 show，通过后返回 token / sessionId
+function runVaptcha(cfg) {
+  return new Promise((resolve, reject) => {
+    loadScript(VAPTCHA_CDN).then(() => {
+      const factory = window.vaptcha;
+      if (typeof factory !== "function") { reject(new Error("vaptcha_unavailable")); return; }
+      let v;
+      try { v = factory({ vid: cfg.vid, type: cfg.type, scene: cfg.scene, lang: cfg.lang }); }
+      catch (err) { reject(new Error("vaptcha_init_failed")); return; }
+      const done = (res) => {
+        if (res && res.valid !== false) resolve(res.token || res.sessionId || "");
+        else reject(new Error("vaptcha_failed"));
+      };
+      if (typeof v.show !== "function") { reject(new Error("vaptcha_unavailable")); return; }
+      const r = v.show(done);
+      if (r && typeof r.then === "function") r.then(done).catch(() => reject(new Error("vaptcha_failed")));
+    }).catch(() => reject(new Error("vaptcha_script_failed")));
+  });
+}
+
+// 统一入口：未启用验证时返回空票据；启用则按配置厂商过验证并返回 { provider, token }
+function requestCaptcha(btn) {
+  const cfg = loadCaptchaConfig();
+  if (!cfg.enabled) return Promise.resolve({ provider: "", token: "" });
+  const provider = cfg.provider;
+  const task = provider === "vaptcha"
+    ? runVaptcha(cfg.vaptcha)
+    : runCaptchaLa(cfg.captchala, btn);
+  return task.then((token) => ({ provider, token }));
 }
 
 // 记录搜索词到本地（原型统计；真实持久化与限流归后端）
@@ -195,11 +298,26 @@ function initHome() {
 }
 
 // ---------- 搜索页 ----------
-// 原型占位：接口未接入前，用空数组模拟返回；接入后替换为 fetch 调用
-function fetchSearchResults(kw) {
+// 原型占位：接口未接入前，用空数组模拟返回；接入后替换为 fetch 调用。
+// captcha：{ provider, token }，未启用验证时为空。
+// 上线后请求体需携带关键词与验证码票据；**后端必须向验证码厂商二次校验票据**，
+// 前端票据不可信；同时在后端做关键词校验、限流、高频刷词与敏感词拦截。
+function fetchSearchResults(kw, captcha) {
   // TODO: 替换为后端接口请求，返回 [{ id, title, pic, rate, cast, desc }]
-  // 接口侧需做：关键词校验、限流、高频刷词拦截；前端不做可信安全边界
+  // fetch("/api/search", { method:"POST", body: JSON.stringify({ q: kw, captcha }) })
   return Promise.resolve([]);
+}
+
+// 按钮忙碌态：禁用并替换文案，避免重复提交
+function setSubmitBusy(btn, busy, busyText) {
+  if (!btn) return;
+  btn.disabled = busy;
+  if (busy) {
+    btn.dataset.idleText = btn.textContent;
+    btn.textContent = busyText || "验证中…";
+  } else {
+    btn.textContent = btn.dataset.idleText || "搜索";
+  }
 }
 
 function initSearch() {
@@ -209,9 +327,14 @@ function initSearch() {
   const countEl = document.getElementById("result-count");
   const emptyEl = document.getElementById("empty-state");
   const emptyText = document.getElementById("empty-text");
+  const msgEl = document.getElementById("search-msg");
   if (!form || !grid) return;
 
   let currentList = [];
+
+  function setMsg(text) {
+    if (msgEl) msgEl.textContent = text || "";
+  }
 
   function renderResults(list, kw) {
     currentList = list;
@@ -230,18 +353,38 @@ function initSearch() {
     }
   }
 
-  async function doSearch(kw) {
+  async function doSearch(kw, captcha) {
     renderResults([], kw);
-    const list = await fetchSearchResults(kw);
+    const list = await fetchSearchResults(kw, captcha);
     renderResults(list, kw);
   }
 
-  form.addEventListener("submit", (e) => {
+  form.addEventListener("submit", async (e) => {
     e.preventDefault();
     const kw = sanitizeKeyword(input ? input.value : "");
-    // 不回写 URL history，避免通过修改 URL 反复刷关键词
-    recordSearch(kw);
-    doSearch(kw);
+    const btn = form.querySelector(".search-btn");
+
+    // 1. 空词拦截：不请求、不记日志
+    if (!kw) {
+      setMsg("请输入剧名后再搜索");
+      return;
+    }
+    setMsg("");
+
+    // 2. 若后台开启人机验证，先过验证拿到票据；未通过则不发请求
+    setSubmitBusy(btn, true);
+    try {
+      const captcha = await requestCaptcha(btn);
+      // 3. 验证通过（或未启用）：记录搜索词并请求接口
+      recordSearch(kw);
+      await doSearch(kw, captcha);
+    } catch (err) {
+      // 验证失败 / 关闭 / 脚本加载失败：提示后可重新提交，不放出请求
+      setMsg("人机验证未通过或已关闭，请重新完成验证后再搜索");
+      renderResults([], kw);
+    } finally {
+      setSubmitBusy(btn, false);
+    }
   });
 
   // 点击结果：记录整条到最近浏览，再跳自有详情页

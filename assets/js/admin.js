@@ -21,7 +21,13 @@ const DEFAULT_SETTINGS = {
   description: "影视猫是影视内容聚合入口，收录热门电视剧、电影、动漫、精品短剧与综艺，覆盖国产、港台、日韩、欧美等地区，支持按剧名搜索与分类浏览，详情一站直达，最新最热视听资源持续更新。",
   keywords: "影视猫,电视剧,电影,动漫,短剧,综艺,国产剧,港台剧,韩剧,日剧,欧美剧,精品短剧,在线观看,高清影视,影视大全",
   icp: "",
-  footer: "影视猫 · 影视内容聚合入口 · 本站提供搜索与分类导航，详情与播放跳转至对应内容站点"
+  footer: "影视猫 · 影视内容聚合入口 · 本站提供搜索与分类导航，详情与播放跳转至对应内容站点",
+  captcha: {
+    enabled: false,
+    provider: "captchala",
+    captchala: { appKey: "", product: "bind", action: "search", lang: "zh-CN" },
+    vaptcha: { vid: "", type: "invisible", scene: 1, lang: "zh-CN" }
+  }
 };
 const DEFAULT_CATS = [
   { name: "电视剧", url: "https://ysmao.cc/vodtype/2.html", desc: "国产 · 港台 · 日韩 · 欧美", color: "#e50914" },
@@ -49,7 +55,7 @@ function save(key, value) {
   localStorage.setItem(key, JSON.stringify(value));
 }
 function esc(s) {
-  return String(s == null ? "" : s).replace(/[&<>">']/g, (ch) => ({
+  return String(s == null ? "" : s).replace(/[&<>"']/g, (ch) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
   }[ch]));
 }
@@ -135,31 +141,74 @@ function renderDashboard() {
 }
 
 // ---------- 站点设置 ----------
+function syncCaptchaBlock(form) {
+  const prov = form.captchaProvider.value;
+  const clBlock = document.getElementById("block-captchala");
+  const vpBlock = document.getElementById("block-vaptcha");
+  if (clBlock) clBlock.hidden = prov !== "captchala";
+  if (vpBlock) vpBlock.hidden = prov !== "vaptcha";
+}
+
 function fillSettings() {
   const s = load(SETTINGS_KEY, DEFAULT_SETTINGS);
   const form = document.getElementById("settings-form");
+  const c = s.captcha || {};
+  const cl = c.captchala || {};
+  const vp = c.vaptcha || {};
   form.siteName.value = s.siteName || "";
   form.title.value = s.title || "";
   form.description.value = s.description || "";
   form.keywords.value = s.keywords || "";
   form.icp.value = s.icp || "";
   form.footer.value = s.footer || "";
+
+  form.captchaEnabled.checked = !!c.enabled;
+  form.captchaProvider.value = c.provider === "vaptcha" ? "vaptcha" : "captchala";
+  form.clAppKey.value = cl.appKey || "";
+  form.clProduct.value = cl.product || "bind";
+  form.clAction.value = cl.action || "search";
+  form.vpVid.value = vp.vid || "";
+  form.vpType.value = vp.type || "invisible";
+  form.vpScene.value = vp.scene != null ? vp.scene : 1;
+  syncCaptchaBlock(form);
 }
 
 document.getElementById("settings-form").addEventListener("submit", (e) => {
   e.preventDefault();
   const form = e.target;
+  const captcha = {
+    enabled: form.captchaEnabled.checked,
+    provider: form.captchaProvider.value,
+    captchala: {
+      appKey: form.clAppKey.value.trim(),
+      product: form.clProduct.value,
+      action: form.clAction.value.trim() || "search",
+      lang: "zh-CN"
+    },
+    vaptcha: {
+      vid: form.vpVid.value.trim(),
+      type: form.vpType.value,
+      scene: Number(form.vpScene.value || 1),
+      lang: "zh-CN"
+    }
+  };
   save(SETTINGS_KEY, {
     siteName: form.siteName.value.trim(),
     title: form.title.value.trim(),
     description: form.description.value.trim(),
     keywords: form.keywords.value.trim(),
     icp: form.icp.value.trim(),
-    footer: form.footer.value.trim()
+    footer: form.footer.value.trim(),
+    captcha
   });
   const msg = document.getElementById("settings-msg");
   msg.textContent = "已保存到本地（原型）";
   setTimeout(() => (msg.textContent = ""), 2000);
+});
+
+// 切换厂商时显隐对应参数字段
+document.getElementById("settings-form").addEventListener("change", (e) => {
+  if (e.target.name === "captchaProvider") syncCaptchaBlock(e.target.form);
 });
 
 // ---------- 分类与词条 ----------
