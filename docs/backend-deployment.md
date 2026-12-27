@@ -2,7 +2,7 @@
 
 This branch is not production-ready until deployed and tested on the actual host.
 
-Requirements: PHP 8.1+, PDO SQLite, mbstring, HTTPS. Configure PHP session storage outside the public web root. Set environment variables in the web server / PHP-FPM pool, not in committed files:
+Requirements: PHP 8.1+, PDO SQLite, mbstring, HTTPS. Configure PHP session storage outside the public web root. Set environment variables in the web server / PHP-FPM pool, not in committed files. `YSCAT_DB` is required for API access; `YSCAT_ADMIN_USER` and `YSCAT_ADMIN_HASH` are read only by the login route, so public config and detail requests do not depend on administrator credentials:
 
 - YSCAT_DB: absolute SQLite file path in a private writable directory outside document root.
 - YSCAT_ADMIN_USER: administrator username.
