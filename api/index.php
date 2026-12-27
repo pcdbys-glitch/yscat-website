@@ -134,7 +134,7 @@ try {
         reply(200,['item'=>[
             'id'=>$id,'title'=>$field($vod['vod_name']??'',200),
             'pic'=>$field($vod['vod_pic']??'',2000),
-            'rate'=>$field($vod['vod_douban_score']??$vod['vod_score']??'',20),
+            'rate'=>$field((string)(($vod['vod_douban_score']??'') ?: ($vod['vod_score']??'')),20),
             'cast'=>$field($vod['vod_actor']??'',500),
             'desc'=>$field($vod['vod_content']??$vod['vod_blurb']??'',3000)
         ]]);
