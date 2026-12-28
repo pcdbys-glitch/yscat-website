@@ -8,6 +8,8 @@ declare(strict_types=1);
  * with flock and committed using an atomic rename.
  */
 function yscat_store_paths(): array {
+    static $cachedPaths = null;
+    if ($cachedPaths !== null) return $cachedPaths;
     $dir = dirname(__DIR__, 2) . '/storage/data';
     if (!is_dir($dir) && !@mkdir($dir, 0700, true) && !is_dir($dir)) {
         throw new RuntimeException('Cannot create storage/data directory');
@@ -18,7 +20,8 @@ function yscat_store_paths(): array {
     $probe = @tempnam($dir, '.write-check-');
     if ($probe === false) throw new RuntimeException('PHP cannot create files in storage/data; check the directory owner and write permission');
     @unlink($probe);
-    return [$dir . '/state.php', $dir . '/state.lock'];
+    $cachedPaths = [$dir . '/state.php', $dir . '/state.lock'];
+    return $cachedPaths;
 }
 function yscat_store_read_unlocked(string $file): array {
     if (!is_file($file)) return [];
