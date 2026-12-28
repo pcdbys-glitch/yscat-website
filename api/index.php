@@ -258,6 +258,8 @@ try {
         requireMethod('GET');
         $id = $_GET['id'] ?? '';
         if (!is_string($id) || !preg_match('/^[1-9][0-9]{0,15}$/D', $id)) reply(400,['error'=>'invalid_id']);
+        $ip = hash('sha256', $_SERVER['REMOTE_ADDR'] ?? 'unknown');
+        if (!yscat_store_rate_limit('detail', $ip, 60, 30)) reply(429, ['error'=>'rate_limited']);
         $searchSettings = yscat_search_settings();
         $endpoint = trim((string)($searchSettings['contentApi'] ?? ''));
         if ($endpoint === '') reply(503,['error'=>'content_not_configured']);
