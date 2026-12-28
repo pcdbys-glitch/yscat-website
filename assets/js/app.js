@@ -144,7 +144,7 @@ function runCaptchaLa(cfg) {
       window.loadCaptchala(() => {
         try {
           if (!window.Captchala || typeof window.Captchala.init !== "function") throw new Error("sdk_unavailable");
-          inst = window.Captchala.init({appKey:cfg.appKey, product:"bind", action:"search", lang:cfg.lang});
+          inst = window.Captchala.init({appKey:cfg.appKey, product:"popup", action:"search", lang:cfg.lang});
           if (!inst || typeof inst.verify !== "function") throw new Error("instance_unavailable");
           inst.onSuccess(res => res && res.token ? finish(null,res.token) : finish(new Error("验证票据无效")));
           inst.onError(() => finish(new Error("验证失败，请重试")));
