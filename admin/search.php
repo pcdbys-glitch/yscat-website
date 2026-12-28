@@ -53,16 +53,20 @@ function yscat_test_content_api($endpoint, $keyword) {
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     checkCsrf();
-    $endpoint = trim((string)($_POST['contentApi'] ?? ''));
+    $postedEndpoint = $_POST['contentApi'] ?? '';
+    $endpoint = is_string($postedEndpoint) ? trim($postedEndpoint) : '';
     // Preserve non-secret submitted values when validation fails so the form
     // does not silently revert to the previously saved configuration.
     $settings['contentApi'] = $endpoint;
     $settings['captchaEnabled'] = isset($_POST['captchaEnabled']);
     $settings['captchaProvider'] = is_string($_POST['captchaProvider'] ?? null) ? $_POST['captchaProvider'] : 'captchala';
-    $settings['captchaAppKey'] = trim((string)($_POST['captchaAppKey'] ?? $settings['captchaAppKey']));
-    $settings['vaptchaVid'] = trim((string)($_POST['vaptchaVid'] ?? $settings['vaptchaVid']));
+    $postedAppKey = $_POST['captchaAppKey'] ?? $settings['captchaAppKey'];
+    $settings['captchaAppKey'] = is_string($postedAppKey) ? trim($postedAppKey) : (string)$settings['captchaAppKey'];
+    $postedVid = $_POST['vaptchaVid'] ?? $settings['vaptchaVid'];
+    $settings['vaptchaVid'] = is_string($postedVid) ? trim($postedVid) : (string)$settings['vaptchaVid'];
     if (($_POST['action'] ?? '') === 'test') {
-        $keyword = trim((string)($_POST['testKeyword'] ?? '庆余年'));
+        $postedKeyword = $_POST['testKeyword'] ?? '庆余年';
+        $keyword = is_string($postedKeyword) ? trim($postedKeyword) : '';
         if ($keyword === '' || mb_strlen($keyword) > 30) {
             $error = '测试关键词不能为空，且不能超过 30 个字符。';
         } else {
@@ -72,16 +76,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     } else {
     $provider = $_POST['captchaProvider'] ?? 'captchala';
+    if (!is_string($provider)) $provider = '';
     $enabled = isset($_POST['captchaEnabled']);
     if (!filter_var($endpoint, FILTER_VALIDATE_URL) || parse_url($endpoint, PHP_URL_SCHEME) !== 'https' || parse_url($endpoint, PHP_URL_USER) || parse_url($endpoint, PHP_URL_PASS) || parse_url($endpoint, PHP_URL_QUERY) || parse_url($endpoint, PHP_URL_FRAGMENT)) {
         $error = '内容接口地址必须是完整的 HTTPS 地址，且不能包含查询参数。';
     } elseif (!in_array($provider, ['captchala', 'vaptcha'], true)) {
         $error = '请选择有效的人机验证服务。';
     } else {
-        $appKey = trim((string)($_POST['captchaAppKey'] ?? ''));
-        $appSecret = trim((string)($_POST['captchaAppSecret'] ?? ''));
-        $vid = trim((string)($_POST['vaptchaVid'] ?? ''));
-        $vkey = trim((string)($_POST['vaptchaKey'] ?? ''));
+        $rawAppKey = $_POST['captchaAppKey'] ?? '';
+        $rawAppSecret = $_POST['captchaAppSecret'] ?? '';
+        $rawVid = $_POST['vaptchaVid'] ?? '';
+        $rawVkey = $_POST['vaptchaKey'] ?? '';
+        $appKey = is_string($rawAppKey) ? trim($rawAppKey) : '';
+        $appSecret = is_string($rawAppSecret) ? trim($rawAppSecret) : '';
+        $vid = is_string($rawVid) ? trim($rawVid) : '';
+        $vkey = is_string($rawVkey) ? trim($rawVkey) : '';
         if ($appKey === '') $appKey = (string)$settings['captchaAppKey'];
         if ($appSecret === '') $appSecret = (string)$settings['captchaAppSecret'];
         if ($vid === '') $vid = (string)$settings['vaptchaVid'];
