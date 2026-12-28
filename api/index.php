@@ -21,8 +21,8 @@ register_shutdown_function(static function (): void {
     echo '{"error":"internal_error"}';
 });
 
-// API entry point. Configure YSCAT_DB, YSCAT_ADMIN_USER and YSCAT_ADMIN_HASH
-// in the PHP environment. The password hash must be generated with password_hash().
+// API entry point. Persistent state is stored in storage/data/state.php.
+require_once __DIR__ . '/../admin/includes/file-store.php';
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
@@ -81,14 +81,7 @@ function verifySearchCaptcha(array $captcha): void {
         if (count($parts)!==3 || !ctype_digit($parts[0]) || !preg_match('/^[A-Za-z0-9_-]{1,128}$/D',$parts[1]) || !preg_match('/^[a-f0-9]{64}$/D',$parts[2])) reply(403,['error'=>'verification_failed']);
         $now=time(); $ts=(int)$parts[0];
         if (abs($now-$ts)>3 || !hash_equals(hash_hmac('sha256',$parts[0].'.'.$proof['ip'].'.'.$proof['dfu'].'.'.$proof['knock'],$vkey),$parts[2])) reply(403,['error'=>'verification_failed']);
-        global $db;
-        $db->exec('CREATE TABLE IF NOT EXISTS captcha_used (digest TEXT PRIMARY KEY, expires INTEGER NOT NULL)');
-        $db->beginTransaction();
-        $db->prepare('DELETE FROM captcha_used WHERE expires < ?')->execute([$now]);
-        $q=$db->prepare('INSERT OR IGNORE INTO captcha_used VALUES (?,?)');
-        $q->execute([hash('sha256',$proof['token']),$now+5]);
-        $fresh=$q->rowCount()===1; $db->commit();
-        if (!$fresh) reply(403,['error'=>'verification_failed']);
+        if (!yscat_store_consume_once('captcha',hash('sha256',$proof['token']),5)) reply(403,['error'=>'verification_failed']);
         return;
     }
     if ($provider !== 'captchala') reply(503, ['error'=>'verification_not_configured']);
@@ -117,38 +110,15 @@ function verifySearchCaptcha(array $captcha): void {
 try {
     $route = $_GET['route'] ?? '';
     if (!is_string($route)) reply(400, ['error'=>'invalid_route']);
-    if (PHP_VERSION_ID < 80100 || !extension_loaded('pdo_sqlite')) {
-        error_log('yscat api: PHP 8.1+ and pdo_sqlite are required');
-        reply(503, ['error'=>'database_driver_unavailable']);
-    }
-    $root = dirname(__DIR__);
-    $storage = $root . '/storage/database';
-    $configured = getenv('YSCAT_DB');
-    // Ignore stale database paths outside this site's open_basedir-safe storage directory.
-    $dbPath = (is_string($configured) && $configured !== '' && str_starts_with($configured, $storage . '/'))
-        ? $configured : $storage . '/yscat.sqlite';
-    if (!is_dir($storage) && !@mkdir($storage, 0700, true) && !is_dir($storage)) {
-        error_log('yscat api: cannot create SQLite directory: ' . $storage);
-        reply(503, ['error'=>'invalid_storage']);
-    }
-    if (!is_writable($storage)) {
-        error_log('yscat api: SQLite directory is not writable: ' . $storage);
-        reply(503, ['error'=>'invalid_storage']);
-    }
-    $db = new PDO('sqlite:' . $dbPath, null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
-    $db->exec('PRAGMA busy_timeout=5000');
-    $db->exec('CREATE TABLE IF NOT EXISTS settings (id INTEGER PRIMARY KEY CHECK(id=1), data TEXT NOT NULL)');
-    $db->exec('CREATE TABLE IF NOT EXISTS login_attempts (ip TEXT NOT NULL, attempted INTEGER NOT NULL)');
-    $db->exec('CREATE INDEX IF NOT EXISTS attempts_idx ON login_attempts(ip, attempted)');
-    $db->exec('CREATE TABLE IF NOT EXISTS admin_credentials (id INTEGER PRIMARY KEY CHECK(id=1), username TEXT NOT NULL, hash TEXT NOT NULL)');
-    if (is_file($dbPath) && (fileperms($dbPath) & 0077)) @chmod($dbPath, 0600);
+    if (PHP_VERSION_ID < 80100) reply(503, ['error'=>'php_version_unsupported']);
+    yscat_store_paths();
 
     $secure = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
     session_set_cookie_params(['lifetime'=>0,'path'=>'/','secure'=>$secure,'httponly'=>true,'samesite'=>'Strict']);
     session_start();
     if ($route === 'install/status') {
         requireMethod('GET');
-        $configured = (bool)$db->query('SELECT COUNT(*) FROM admin_credentials')->fetchColumn() || (getenv('YSCAT_ADMIN_USER') && getenv('YSCAT_ADMIN_HASH'));
+        $configured = (bool)yscat_store_credentials();
         reply(200,['installed'=>(bool)$configured,'csrf'=>token()]);
     }
     if ($route === 'install') {
@@ -158,13 +128,7 @@ try {
         if (!is_string($user) || !preg_match('/^[A-Za-z0-9_.-]{4,32}$/D',$user) || !is_string($pass) || strlen($pass)<12 || strlen($pass)>72)
             reply(422,['error'=>'invalid_install_credentials']);
         $hash=password_hash($pass,PASSWORD_DEFAULT);
-        $db->beginTransaction();
-        $exists=$db->query('SELECT COUNT(*) FROM admin_credentials')->fetchColumn();
-        if ($exists || (getenv('YSCAT_ADMIN_USER') && getenv('YSCAT_ADMIN_HASH'))) {
-            $db->rollBack(); reply(409,['error'=>'already_installed']);
-        }
-        $q=$db->prepare('INSERT INTO admin_credentials VALUES(1,?,?)');
-        $q->execute([$user,$hash]); $db->commit();
+        if (!yscat_store_install($user,$hash)) reply(409,['error'=>'already_installed']);
         unset($_SESSION['csrf']);
         reply(201,['installed'=>true,'csrf'=>token()]);
     }
@@ -187,13 +151,9 @@ try {
     }
     if ($route === 'login') {
         requireMethod('POST'); csrf();
-        $adminUser = getenv('YSCAT_ADMIN_USER');
-        $adminHash = getenv('YSCAT_ADMIN_HASH');
-        if (!$adminUser || !$adminHash) {
-            $credentials=$db->query('SELECT username,hash FROM admin_credentials WHERE id=1')->fetch(PDO::FETCH_ASSOC);
-            if (!$credentials) reply(503,['error'=>'not_configured']);
-            $adminUser=$credentials['username']; $adminHash=$credentials['hash'];
-        }
+        $credentials=yscat_store_credentials();
+        if (!$credentials) reply(503,['error'=>'not_configured']);
+        [$adminUser,$adminHash]=$credentials;
         if (!preg_match('/^\$(2[aby]|argon2id|argon2i)\$/', $adminHash)) reply(503, ['error'=>'invalid_password_hash']);
         $data = body();
         $user = $data['username'] ?? '';
@@ -202,16 +162,7 @@ try {
             reply(400, ['error'=>'invalid_input']);
         $ip = hash('sha256', $_SERVER['REMOTE_ADDR'] ?? 'unknown');
         $now = time();
-        $db->beginTransaction();
-        $db->prepare('DELETE FROM login_attempts WHERE attempted < ?')->execute([$now-900]);
-        $q = $db->prepare('SELECT COUNT(*) FROM login_attempts WHERE ip=? AND attempted>=?');
-        $q->execute([$ip,$now-900]);
-        if ((int)$q->fetchColumn() >= 5) {
-            $db->commit();
-            reply(429, ['error'=>'rate_limited']);
-        }
-        $db->prepare('INSERT INTO login_attempts VALUES (?,?)')->execute([$ip,$now]);
-        $db->commit();
+        if (!yscat_store_rate_limit('api-login',$ip,900,5)) reply(429,['error'=>'rate_limited']);
         if (!hash_equals($adminUser,$user) || !password_verify($pass,$adminHash)) {
             usleep(200000);
             reply(401, ['error'=>'invalid_credentials']);
@@ -237,15 +188,7 @@ try {
         if ($kw === '' || mb_strlen($kw) > 30) reply(400,['error'=>'invalid_keyword']);
         $ip = hash('sha256', $_SERVER['REMOTE_ADDR'] ?? 'unknown');
         $now = time();
-        $db->beginTransaction();
-        $db->exec('CREATE TABLE IF NOT EXISTS search_attempts (ip TEXT NOT NULL, attempted INTEGER NOT NULL)');
-        $db->exec('CREATE INDEX IF NOT EXISTS search_attempts_idx ON search_attempts(ip,attempted)');
-        $db->prepare('DELETE FROM search_attempts WHERE attempted < ?')->execute([$now-60]);
-        $q=$db->prepare('SELECT COUNT(*) FROM search_attempts WHERE ip=? AND attempted>=?');
-        $q->execute([$ip,$now-60]);
-        if ((int)$q->fetchColumn() >= 10) { $db->commit(); reply(429,['error'=>'rate_limited']); }
-        $db->prepare('INSERT INTO search_attempts VALUES (?,?)')->execute([$ip,$now]);
-        $db->commit();
+        if (!yscat_store_rate_limit('search',$ip,60,10)) reply(429,['error'=>'rate_limited']);
         // Search is closed unless an operator explicitly disables verification.
         // A browser-supplied token is not proof of verification.
         verifySearchCaptcha(is_array($data['captcha'] ?? null) ? $data['captcha'] : []);
@@ -305,15 +248,14 @@ try {
     $allowed = ['siteName'=>100,'title'=>200,'description'=>1000,'keywords'=>500,'icp'=>100,'footer'=>1000];
     if ($route === 'config') {
         requireMethod('GET');
-        $q=$db->query('SELECT data FROM settings WHERE id=1');
-        $saved=json_decode($q->fetchColumn() ?: '{}',true);
+        $saved=yscat_store_get('settings',[]);
         reply(200, ['config'=>is_array($saved)?$saved:[]]);
     }
     if ($route === 'admin/config') {
         auth();
         if ($_SERVER['REQUEST_METHOD']==='GET') {
-            $q=$db->query('SELECT data FROM settings WHERE id=1');
-            reply(200,['config'=>json_decode($q->fetchColumn() ?: '{}',true)]);
+            $saved=yscat_store_get('settings',[]);
+            reply(200,['config'=>is_array($saved)?$saved:[]]);
         }
         requireMethod('PUT'); csrf();
         $data=body(); $clean=[];
@@ -322,8 +264,7 @@ try {
             if (!is_string($value) || mb_strlen($value)>$limit) reply(422,['error'=>'invalid_field','field'=>$key]);
             $clean[$key]=trim($value);
         }
-        $q=$db->prepare('INSERT INTO settings(id,data) VALUES(1,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data');
-        $q->execute([json_encode($clean,JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR)]);
+        yscat_store_set('settings',$clean);
         reply(200,['config'=>$clean]);
     }
     reply(404,['error'=>'not_found']);
