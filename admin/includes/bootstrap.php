@@ -6,20 +6,26 @@ function esc(string $s): string { return htmlspecialchars($s, ENT_QUOTES|ENT_SUB
 function go(string $page): never { header('Location: '.$page, true, 303); exit; }
 function failPage(): never { http_response_code(503); exit('后台环境异常，请检查 PHP SQLite 扩展、数据库目录权限和服务器日志。'); }
 try {
-    $path=getenv('YSCAT_DB');
-    if (!$path) {
-        $dir=dirname(__DIR__,2).'/storage/database';
-        if (!is_dir($dir) && !@mkdir($dir,0700) && !is_dir($dir)) failPage();
-        $path=$dir.'/yscat.sqlite';
+    if (PHP_VERSION_ID < 80100 || !extension_loaded('pdo_sqlite')) {
+        throw new RuntimeException('PHP 8.1+ and pdo_sqlite are required');
     }
-    if (PHP_VERSION_ID < 80000 || !str_starts_with($path,DIRECTORY_SEPARATOR) || !is_writable(dirname($path))) failPage();
+    $root=dirname(__DIR__,2);
+    $dir=$root.'/storage/database';
+    $configured=getenv('YSCAT_DB');
+    // Ignore legacy paths outside this site's open_basedir-safe storage directory.
+    $path=(is_string($configured) && $configured!=='' && str_starts_with($configured,$dir.'/'))
+        ? $configured : $dir.'/yscat.sqlite';
+    if (!is_dir($dir) && !@mkdir($dir,0700,true) && !is_dir($dir)) {
+        throw new RuntimeException('Cannot create SQLite directory: '.$dir);
+    }
+    if (!is_writable($dir)) throw new RuntimeException('SQLite directory is not writable: '.$dir);
     $db=new PDO('sqlite:'.$path,null,null,[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);
     $db->exec('PRAGMA busy_timeout=5000');
     $db->exec('CREATE TABLE IF NOT EXISTS admin_credentials (id INTEGER PRIMARY KEY CHECK(id=1), username TEXT NOT NULL, hash TEXT NOT NULL)');
     $db->exec('CREATE TABLE IF NOT EXISTS settings (id INTEGER PRIMARY KEY CHECK(id=1), data TEXT NOT NULL)');
     $db->exec('CREATE TABLE IF NOT EXISTS login_attempts (ip TEXT NOT NULL, attempted INTEGER NOT NULL)');
     $db->exec('CREATE INDEX IF NOT EXISTS attempts_idx ON login_attempts(ip,attempted)');
-    if (fileperms($path)&0077) @chmod($path,0600);
+    if (is_file($path) && (fileperms($path)&0077)) @chmod($path,0600);
     $secure=!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS']!=='off';
     session_set_cookie_params(['lifetime'=>0,'path'=>'/','secure'=>$secure,'httponly'=>true,'samesite'=>'Strict']);
     session_start();
