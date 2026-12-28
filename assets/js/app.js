@@ -379,14 +379,25 @@ function initSearch() {
     }
   }
 
+  let searching = false;
+  function showSearchStatus(message) {
+    currentList = [];
+    grid.replaceChildren();
+    if (countEl) countEl.textContent = "";
+    if (emptyEl) emptyEl.style.display = "none";
+    setMsg(message);
+  }
+
   async function doSearch(kw, captcha) {
-    renderResults([], kw);
+    showSearchStatus("正在搜索…");
     const list = await fetchSearchResults(kw, captcha);
+    setMsg("");
     renderResults(list, kw);
   }
 
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
+    if (searching) return;
     const kw = sanitizeKeyword(input ? input.value : "");
     const btn = form.querySelector(".search-btn");
 
@@ -395,7 +406,8 @@ function initSearch() {
       setMsg("请输入剧名后再搜索");
       return;
     }
-    setMsg("");
+    searching = true;
+    showSearchStatus("正在准备搜索…");
 
     // 2. 若后台开启人机验证，先过验证拿到票据；未通过则不发请求
     setSubmitBusy(btn, true);
@@ -405,9 +417,9 @@ function initSearch() {
       await doSearch(kw, captcha);
     } catch (err) {
       // 验证失败 / 关闭 / 脚本加载失败：提示后可重新提交，不放出请求
-      setMsg(err.message || "搜索失败，请稍后再试");
-      renderResults([], kw);
+      showSearchStatus(err.message || "搜索失败，请稍后再试");
     } finally {
+      searching = false;
       setSubmitBusy(btn, false);
     }
   });
