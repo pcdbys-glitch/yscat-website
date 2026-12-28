@@ -39,13 +39,13 @@ function yscat_test_content_api($endpoint, $keyword) {
     $payload = json_decode($body, true);
     if (!is_array($payload)) return ['ok'=>false,'message'=>'接口已连接，但返回内容不是有效 JSON。','http'=>$status];
     if (!isset($payload['list']) || !is_array($payload['list'])) {
-        $providerMessage = isset($payload['msg']) && is_string($payload['msg']) ? mb_substr($payload['msg'],0,120) : '响应中没有 AppleCMS list 数组';
+        $providerMessage = isset($payload['msg']) && is_string($payload['msg']) ? mb_substr($payload['msg'],0,120,'UTF-8') : '响应中没有 AppleCMS list 数组';
         return ['ok'=>false,'message'=>'接口响应结构不符合 AppleCMS Provide API：'.$providerMessage,'http'=>$status];
     }
     $titles = [];
     foreach ($payload['list'] as $item) {
         if (is_array($item) && isset($item['vod_name']) && is_string($item['vod_name']) && trim($item['vod_name']) !== '') {
-            $titles[] = mb_substr(trim(strip_tags($item['vod_name'])),0,100);
+            $titles[] = mb_substr(trim(strip_tags($item['vod_name'])),0,100,'UTF-8');
         }
     }
     return ['ok'=>true,'http'=>$status,'count'=>count($payload['list']),'titles'=>array_slice($titles,0,5),'message'=>count($titles) ? '接口连通，搜索返回了有效影片。' : '接口连通，但该关键词没有返回有效影片。'];
@@ -67,7 +67,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (($_POST['action'] ?? '') === 'test') {
         $postedKeyword = $_POST['testKeyword'] ?? '庆余年';
         $keyword = is_string($postedKeyword) ? trim($postedKeyword) : '';
-        if ($keyword === '' || mb_strlen($keyword) > 30) {
+        if ($keyword === '' || mb_strlen($keyword, 'UTF-8') > 30) {
             $error = '测试关键词不能为空，且不能超过 30 个字符。';
         } else {
             $testResult = yscat_test_content_api($endpoint, $keyword);
