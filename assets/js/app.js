@@ -312,10 +312,26 @@ function initHome() {
 // captcha：{ provider, token }，未启用验证时为空。
 // 上线后请求体需携带关键词与验证码票据；**后端必须向验证码厂商二次校验票据**，
 // 前端票据不可信；同时在后端做关键词校验、限流、高频刷词与敏感词拦截。
-function fetchSearchResults(kw, captcha) {
-  // TODO: 替换为后端接口请求，返回 [{ id, title, pic, rate, cast, desc }]
-  // fetch("/api/search", { method:"POST", body: JSON.stringify({ q: kw, captcha }) })
-  return Promise.resolve([]);
+async function fetchSearchResults(kw, captcha) {
+  const response = await fetch("api/index.php?route=search", {
+    method: "POST", credentials: "same-origin",
+    headers: {"Content-Type": "application/json", "Accept": "application/json"},
+    body: JSON.stringify({q: kw, captcha})
+  });
+  const data = await response.json();
+  if (!response.ok) {
+    const messages = {
+      verification_not_configured: "搜索验证服务尚未配置，请稍后再试",
+      content_not_configured: "影片搜索服务尚未配置",
+      content_unavailable: "影片搜索服务暂时不可用，请稍后再试",
+      invalid_content_response: "影片搜索服务返回异常",
+      rate_limited: "搜索过于频繁，请稍后再试",
+      invalid_keyword: "请输入有效的剧名"
+    };
+    throw new Error(messages[data.error] || "搜索服务暂时不可用，请稍后再试");
+  }
+  if (!Array.isArray(data.items)) throw new Error("搜索结果格式异常");
+  return data.items;
 }
 
 // 按钮忙碌态：禁用并替换文案，避免重复提交
@@ -386,11 +402,10 @@ function initSearch() {
     try {
       const captcha = await requestCaptcha(btn);
       // 3. 验证通过（或未启用）：记录搜索词并请求接口
-      recordSearch(kw);
       await doSearch(kw, captcha);
     } catch (err) {
       // 验证失败 / 关闭 / 脚本加载失败：提示后可重新提交，不放出请求
-      setMsg("人机验证未通过或已关闭，请重新完成验证后再搜索");
+      setMsg(err.message || "搜索失败，请稍后再试");
       renderResults([], kw);
     } finally {
       setSubmitBusy(btn, false);
