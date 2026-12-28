@@ -149,8 +149,10 @@ function runVaptcha(cfg) {
 }
 
 // 统一入口：未启用验证时返回空票据；启用则按配置厂商过验证并返回 { provider, token }
-function requestCaptcha(btn) {
-  const cfg = loadCaptchaConfig();
+async function requestCaptcha(btn) {
+  const response = await fetch("api/index.php?route=search/config", {cache:"no-store"});
+  if (!response.ok) throw new Error("verification_unavailable");
+  const cfg = await response.json();
   if (!cfg.enabled) return Promise.resolve({ provider: "", token: "" });
   const provider = cfg.provider;
   const task = provider === "vaptcha"
