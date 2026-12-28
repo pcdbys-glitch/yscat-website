@@ -12,7 +12,9 @@ This branch uses a PHP file store. It does not require SQLite, MySQL, or PDO dat
 
 ## Storage and first setup
 
-The application stores administrator credentials and settings in `storage/data/state.php`. Open `/admin/install.php` once to create the first administrator. The password is stored using `password_hash()`. Do not make the whole site writable; only the storage directory needs write access.
+The application stores administrator credentials and settings in `storage/data/state.php`. First visit `/admin/install.php` once to create `storage/data/`, then place a random secret of at least 32 characters in `storage/data/install.key` (or set the PHP-FPM environment variable `YSCAT_INSTALL_KEY`). Refresh the installer and enter that one-time key to create the first administrator. A file-based key is deleted automatically after successful installation; remove the environment variable manually if you used one. The password is stored using `password_hash()`. Do not make the whole site writable; only the storage directory needs write access.
+
+The installer remains locked when no valid setup key exists. Public search does not require an admin account or an installation key.
 
 For Nginx (宝塔), deny direct requests to `/storage/` in the site's server block:
 
