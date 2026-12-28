@@ -51,7 +51,7 @@ function yscat_store_get(string $key, $default = null) {
         return $state[$key] ?? $default;
     } finally { fclose($lock); }
 }
-function yscat_store_set(string $key, mixed $value): void {
+function yscat_store_set(string $key, $value): void {
     yscat_store_update(static function (&$state) use ($key, $value): void { $state[$key] = $value; });
 }
 function yscat_store_rate_limit(string $bucket, string $identity, int $window, int $maximum): bool {
