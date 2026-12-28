@@ -23,6 +23,8 @@ jobs:
           extensions: mbstring
       - name: Frontend search handoff regression test
         run: node tests/search-flow.test.js
+      - name: Protected installer key regression test
+        run: php tests/install-key.test.php
       - name: Syntax checks
         run: |
           find . -type f -name '*.php' -not -path './storage/data/*' -print0 | xargs -0 -n1 php -l
