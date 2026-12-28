@@ -543,7 +543,7 @@ async function initDetail() {
 
   // Keep rendered metadata aligned with the actual movie ID and API record.
   const canonicalUrl = new URL(`xq.html?id=${encodeURIComponent(id)}`, location.href).href;
-  const description = String(item.desc || `${item.title} - 影视猫影片详情`).replace(/\\s+/g, " ").trim().slice(0, 180);
+  const description = String(item.desc || `${item.title} - 影视猫影片详情`).replace(/\s+/g, " ").trim().slice(0, 180);
   document.title = `${item.title} - 影视猫`;
   const descriptionMeta = document.querySelector('meta[name="description"]');
   if (descriptionMeta) descriptionMeta.content = description;
