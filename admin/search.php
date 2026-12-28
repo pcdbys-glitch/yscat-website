@@ -119,6 +119,8 @@ layout('搜索服务', function () use ($settings, $stats, $error, $testResult) 
     echo '<p class="admin-intro">搜索请求由本站服务器转发至 AppleCMS Provide API。先执行服务器端连接测试，确认当前主机能访问接口并拿到影片数据，再保存启用。验证码默认关闭。</p>';
     echo '<form class="admin-form" method="post">';
     hiddenToken();
+    // Make Enter in a field save settings by default, not run the API test.
+    echo '<button class="admin-default-submit" type="submit" name="action" value="save" tabindex="-1" aria-hidden="true">保存配置</button>';
     field('contentApi', '内容 API 地址', (string)$settings['contentApi'], 'url', true);
     echo '<div class="admin-section-title">真实接口连通性测试</div>';
     field('testKeyword', '测试关键词', (string)($settings['testKeyword'] ?? '庆余年'));
