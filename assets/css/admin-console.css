@@ -56,3 +56,6 @@ button, input, textarea, select { font: inherit; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; } }
 
 .admin-default-submit { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+
+.admin-main--auth { width: min(100% - 32px, 520px); align-content: center; }
+.admin-main--auth .admin-form { max-width: none; }
