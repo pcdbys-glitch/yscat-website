@@ -20,7 +20,7 @@ function yscat_store_read_unlocked(string $file): array {
     $value = require $file;
     return is_array($value) ? $value : [];
 }
-function yscat_store_update(callable $callback): mixed {
+function yscat_store_update(callable $callback) {
     [$file, $lockFile] = yscat_store_paths();
     $lock = @fopen($lockFile, 'c');
     if (!$lock) throw new RuntimeException('Cannot open storage lock');
@@ -41,7 +41,7 @@ function yscat_store_update(callable $callback): mixed {
         fclose($lock);
     }
 }
-function yscat_store_get(string $key, mixed $default = null): mixed {
+function yscat_store_get(string $key, $default = null) {
     [$file, $lockFile] = yscat_store_paths();
     $lock = @fopen($lockFile, 'c');
     if (!$lock) throw new RuntimeException('Cannot open storage lock');
@@ -59,7 +59,7 @@ function yscat_store_rate_limit(string $bucket, string $identity, int $window, i
     return yscat_store_update(static function (&$state) use ($bucket, $identity, $window, $maximum, $now): bool {
         $items = $state['limits'][$bucket] ?? [];
         if (!is_array($items)) $items = [];
-        $items = array_values(array_filter($items, static fn($t) => is_int($t) && $t >= $now - $window));
+        $items = array_values(array_filter($items, static function ($t) use ($now) { return is_int($t) && $t >= $now - $window; }));
         $allowed = count($items) < $maximum;
         if ($allowed) $items[] = $now;
         $state['limits'][$bucket][$identity] = $items;
