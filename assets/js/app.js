@@ -15,7 +15,7 @@ const MAX_KEYWORD_LEN = 30;
 const SETTINGS_KEY = "yscat_admin_settings";
 // 人机验证官方 CDN（按需动态加载，不在首页常驻两家脚本）
 const CAPTCHALA_CDN = "https://cdn.captcha-cdn.net/captchala-loader.js";
-const VAPTCHA_CDN = "https://v-cn.vaptcha.com/v3.js";
+const VAPTCHA_CDN = "https://c4.vaptcha.com/src/v4.js";
 
 // 猜你喜欢词条（旧站词条，仅作入口跳转占位）
 const GUESS_WORDS = [
@@ -104,63 +104,52 @@ function loadScript(src) {
 }
 
 // CaptchaLa：bind 模式绑定到提交按钮，通过后 onSuccess 返回 pt_ 票据
-function runCaptchaLa(cfg, btn) {
+function runCaptchaLa(cfg) {
   return new Promise((resolve, reject) => {
+    let inst;
+    const finish = (error, value) => {
+      clearTimeout(timer);
+      if (inst && typeof inst.destroy === "function") inst.destroy();
+      error ? reject(error) : resolve(value);
+    };
+    const timer = setTimeout(() => finish(new Error("验证超时，请重试")), 60000);
     loadScript(CAPTCHALA_CDN).then(() => {
-      const loader = window.loadCaptchala;
-      if (typeof loader !== "function") { reject(new Error("captchala_unavailable")); return; }
-      loader(() => {
+      window.loadCaptchala(() => {
         try {
-          const inst = window.Captchala.init({
-            appKey: cfg.appKey,
-            product: cfg.product || "bind",
-            action: cfg.action || "search",
-            lang: cfg.lang || "zh-CN"
-          });
-          inst.onSuccess((res) => {
-            resolve(res && res.token ? res.token : "");
-          });
-          inst.onError(() => reject(new Error("captchala_failed")));
-          if (typeof inst.show === "function") inst.show();
-          else if (typeof inst.open === "function") inst.open();
-          else reject(new Error("captchala_unavailable"));
-        } catch (err) { reject(new Error("captchala_init_failed")); }
+          inst = window.Captchala.init({appKey:cfg.appKey, product:"bind", action:"search", lang:cfg.lang});
+          inst.onSuccess(res => res && res.token ? finish(null,res.token) : finish(new Error("验证票据无效")));
+          inst.onError(() => finish(new Error("验证失败，请重试")));
+          inst.onClose(() => finish(new Error("已取消验证")));
+          inst.verify();
+        } catch (_) { finish(new Error("验证码初始化失败")); }
       });
-    }).catch(() => reject(new Error("captchala_script_failed")));
+    }).catch(() => finish(new Error("验证码加载失败")));
   });
 }
 
-// VAPTCHA：invisible 隐藏式，提交时主动 show，通过后返回 token / sessionId
-function runVaptcha(cfg) {
-  return new Promise((resolve, reject) => {
-    loadScript(VAPTCHA_CDN).then(() => {
-      const factory = window.vaptcha;
-      if (typeof factory !== "function") { reject(new Error("vaptcha_unavailable")); return; }
-      let v;
-      try { v = factory({ vid: cfg.vid, type: cfg.type, scene: cfg.scene, lang: cfg.lang }); }
-      catch (err) { reject(new Error("vaptcha_init_failed")); return; }
-      const done = (res) => {
-        if (res && res.valid !== false) resolve(res.token || res.sessionId || "");
-        else reject(new Error("vaptcha_failed"));
-      };
-      if (typeof v.show !== "function") { reject(new Error("vaptcha_unavailable")); return; }
-      const r = v.show(done);
-      if (r && typeof r.then === "function") r.then(done).catch(() => reject(new Error("vaptcha_failed")));
-    }).catch(() => reject(new Error("vaptcha_script_failed")));
-  });
+async function runVaptcha(cfg) {
+  await loadScript(VAPTCHA_CDN);
+  if (typeof window.vaptcha !== "function") throw new Error("验证码加载失败");
+  let anchor = document.getElementById("vaptcha-container");
+  if (!anchor) {
+    anchor = document.createElement("div");
+    anchor.id = "vaptcha-container";
+    document.body.appendChild(anchor);
+  }
+  const instance = await window.vaptcha({vid:cfg.vid,container:"#vaptcha-container",lang:cfg.lang});
+  const result = await instance.validate();
+  if (!result || !result.token || !result.knock || !result.ip || typeof result.dfu !== "string") throw new Error("验证未完成，请重试");
+  return {token:result.token,knock:result.knock,dfu:result.dfu,ip:result.ip};
 }
 
-// 统一入口：未启用验证时返回空票据；启用则按配置厂商过验证并返回 { provider, token }
-async function requestCaptcha(btn) {
+async function requestCaptcha() {
   const response = await fetch("api/index.php?route=search/config", {cache:"no-store"});
-  if (!response.ok) throw new Error("verification_unavailable");
+  if (!response.ok) throw new Error("验证服务暂时不可用");
   const cfg = await response.json();
-  if (!cfg.enabled) return Promise.resolve({ provider: "", token: "" });
-  const provider = cfg.provider;
-  const task = provider === "vaptcha"
-    ? runVaptcha(cfg.vaptcha)
-    : runCaptchaLa(cfg.captchala, btn);
-  return task.then((token) => ({ provider, token }));
+  if (!cfg.enabled) return {provider:"",token:""};
+  if (cfg.provider === "vaptcha") return {provider:"vaptcha",proof:await runVaptcha(cfg.vaptcha)};
+  if (cfg.provider === "captchala") return {provider:"captchala",token:await runCaptchaLa(cfg.captchala)};
+  throw new Error("验证服务配置错误");
 }
 
 // 记录搜索词到本地（原型统计；真实持久化与限流归后端）
