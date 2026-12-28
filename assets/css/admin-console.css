@@ -46,6 +46,7 @@ button, input, textarea, select { font: inherit; }
 .admin-table th { background: var(--surface-soft); color: #667085; font-size: 12px; font-weight: 700; }
 .admin-table tr:last-child td { border-bottom: 0; }
 .admin-error { padding: 12px 15px; border-radius: 9px; background: #fff1f0; color: #b42318; font-size: 14px; }
+.admin-card [role="alert"] { margin: 0 0 16px; padding: 12px 15px; border: 1px solid #fecdca; border-radius: 9px; background: #fff1f0; color: #b42318; font-size: 14px; }
 .admin-success { padding: 12px 15px; border-radius: 9px; background: #ecfdf3; color: #067647; font-size: 14px; }
 .admin-empty { color: var(--muted); padding: 16px 0; }
 #login-view { width: min(100%, 460px); justify-self: center; }
