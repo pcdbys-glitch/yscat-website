@@ -54,6 +54,13 @@ function yscat_test_content_api($endpoint, $keyword) {
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     checkCsrf();
     $endpoint = trim((string)($_POST['contentApi'] ?? ''));
+    // Preserve non-secret submitted values when validation fails so the form
+    // does not silently revert to the previously saved configuration.
+    $settings['contentApi'] = $endpoint;
+    $settings['captchaEnabled'] = isset($_POST['captchaEnabled']);
+    $settings['captchaProvider'] = is_string($_POST['captchaProvider'] ?? null) ? $_POST['captchaProvider'] : 'captchala';
+    $settings['captchaAppKey'] = trim((string)($_POST['captchaAppKey'] ?? $settings['captchaAppKey']));
+    $settings['vaptchaVid'] = trim((string)($_POST['vaptchaVid'] ?? $settings['vaptchaVid']));
     if (($_POST['action'] ?? '') === 'test') {
         $keyword = trim((string)($_POST['testKeyword'] ?? '庆余年'));
         if ($keyword === '' || mb_strlen($keyword) > 30) {
