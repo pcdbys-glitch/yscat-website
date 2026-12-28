@@ -315,7 +315,12 @@ async function fetchSearchResults(kw, captcha) {
     headers: {"Content-Type": "application/json", "Accept": "application/json"},
     body: JSON.stringify({q: kw, captcha})
   });
-  const data = await response.json();
+  let data;
+  try {
+    data = await response.json();
+  } catch (_) {
+    throw new Error("搜索接口返回了非 JSON 内容，请检查服务器 PHP 错误日志和 API 部署路径");
+  }
   if (!response.ok) {
     const messages = {
       verification_not_configured: "搜索验证服务尚未配置，请稍后再试",
