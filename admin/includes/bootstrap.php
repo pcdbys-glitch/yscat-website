@@ -12,7 +12,7 @@ try {
         if (!is_dir($dir) && !@mkdir($dir,0700) && !is_dir($dir)) failPage();
         $path=$dir.'/yscat.sqlite';
     }
-    if (!str_starts_with($path,DIRECTORY_SEPARATOR) || !is_writable(dirname($path))) failPage();
+    if (PHP_VERSION_ID < 80000 || !str_starts_with($path,DIRECTORY_SEPARATOR) || !is_writable(dirname($path))) failPage();
     $db=new PDO('sqlite:'.$path,null,null,[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);
     $db->exec('PRAGMA busy_timeout=5000');
     $db->exec('CREATE TABLE IF NOT EXISTS admin_credentials (id INTEGER PRIMARY KEY CHECK(id=1), username TEXT NOT NULL, hash TEXT NOT NULL)');
@@ -31,7 +31,7 @@ function credentials(): ?array {
     $v=$db->query('SELECT username,hash FROM admin_credentials WHERE id=1')->fetch(PDO::FETCH_ASSOC);
     return $v?[$v['username'],$v['hash']]:null;
 }
-function token(): string { return $_SESSION['csrf']??=bin2hex(random_bytes(32)); }
+function token(): string { if (!isset($_SESSION['csrf'])) $_SESSION['csrf']=bin2hex(random_bytes(32)); return $_SESSION['csrf']; }
 function checkCsrf(): void {
     $v=$_POST['csrf']??null;
     if (!is_string($v)||!hash_equals(token(),$v)) { http_response_code(403); exit('会话已失效，请刷新页面。'); }
