@@ -6,7 +6,7 @@ This branch uses a PHP file store. It does not require SQLite, MySQL, or PDO dat
 
 - PHP 7.2 or newer.
 - PHP-FPM/web-server user can create and write `storage/data/`.
-- PHP `mbstring` extension.
+- PHP `mbstring` extension (required for UTF-8 validation and content processing).
 - HTTPS for the site and content API.
 - PHP HTTPS stream access enabled.
 
