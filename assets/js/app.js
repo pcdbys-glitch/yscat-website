@@ -121,7 +121,9 @@ function runCaptchaLa(cfg, btn) {
             resolve(res && res.token ? res.token : "");
           });
           inst.onError(() => reject(new Error("captchala_failed")));
-          if (btn && typeof inst.bindTo === "function") inst.bindTo(btn);
+          if (typeof inst.show === "function") inst.show();
+          else if (typeof inst.open === "function") inst.open();
+          else reject(new Error("captchala_unavailable"));
         } catch (err) { reject(new Error("captchala_init_failed")); }
       });
     }).catch(() => reject(new Error("captchala_script_failed")));
@@ -310,10 +312,7 @@ function initHome() {
 }
 
 // ---------- 搜索页 ----------
-// 原型占位：接口未接入前，用空数组模拟返回；接入后替换为 fetch 调用。
-// captcha：{ provider, token }，未启用验证时为空。
-// 上线后请求体需携带关键词与验证码票据；**后端必须向验证码厂商二次校验票据**，
-// 前端票据不可信；同时在后端做关键词校验、限流、高频刷词与敏感词拦截。
+// 搜索使用 POST，验证码票据由后端二次校验。
 async function fetchSearchResults(kw, captcha) {
   const response = await fetch("api/index.php?route=search", {
     method: "POST", credentials: "same-origin",
@@ -324,6 +323,9 @@ async function fetchSearchResults(kw, captcha) {
   if (!response.ok) {
     const messages = {
       verification_not_configured: "搜索验证服务尚未配置，请稍后再试",
+      verification_required: "请先完成人机验证",
+      verification_failed: "人机验证未通过，请重新验证",
+      verification_unavailable: "人机验证服务暂时不可用，请稍后再试",
       content_not_configured: "影片搜索服务尚未配置",
       content_unavailable: "影片搜索服务暂时不可用，请稍后再试",
       invalid_content_response: "影片搜索服务返回异常",
