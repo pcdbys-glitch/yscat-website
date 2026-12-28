@@ -137,11 +137,16 @@ try {
     if ($route === 'install/status') {
         requireMethod('GET');
         $configured = (bool)yscat_store_credentials();
-        reply(200,['installed'=>(bool)$configured,'csrf'=>token()]);
+        reply(200,['installed'=>(bool)$configured,'installable'=>($configured ? false : yscat_install_key() !== ''),'csrf'=>token()]);
     }
     if ($route === 'install') {
         requireMethod('POST'); csrf();
         $data=body();
+        if (yscat_store_credentials()) reply(409,['error'=>'already_installed']);
+        $expectedKey=yscat_install_key();
+        if ($expectedKey === '') reply(503,['error'=>'install_locked']);
+        $providedKey=$data['installKey']??null;
+        if (!is_string($providedKey) || !hash_equals($expectedKey,$providedKey)) reply(403,['error'=>'install_key_invalid']);
         $user=$data['username']??null; $pass=$data['password']??null;
         if (!is_string($user) || !preg_match('/^[A-Za-z0-9_.-]{4,32}$/D',$user) || !is_string($pass) || strlen($pass)<12 || strlen($pass)>72)
             reply(422,['error'=>'invalid_install_credentials']);
