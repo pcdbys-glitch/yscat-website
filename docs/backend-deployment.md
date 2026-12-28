@@ -37,6 +37,8 @@ Human verification is disabled by default so a fresh installation can search imm
 
 Search statistics count only successful searches that return at least one valid result. Empty results and failed requests are not counted.
 
+Public search requests are limited to 10 per minute per `REMOTE_ADDR`; detail lookups are limited to 30 per minute. If the site is behind Cloudflare or another reverse proxy, configure the web server to set `REMOTE_ADDR` to the verified client IP using only trusted proxy ranges. Do not trust arbitrary `X-Forwarded-For` values.
+
 ## Automated checks
 
 GitHub Actions runs PHP syntax checks on PHP 7.2 and 8.2, JavaScript syntax checks, and API smoke tests. Automated tests do not prove that the production content provider is online or that the production server has correct DNS, TLS, and filesystem permissions. Test the configured endpoint from the live site after deployment.
