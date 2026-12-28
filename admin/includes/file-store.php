@@ -29,7 +29,7 @@ function yscat_store_update(callable $callback): mixed {
         $state = yscat_store_read_unlocked($file);
         $result = $callback($state);
         $source = "<?php\n// Private application state. Do not edit manually.\nreturn " . var_export($state, true) . ";\n";
-        $tmp = $file . '.' . bin2hex(random_bytes(6)) . '.tmp';
+        $tmp = $dir . '/.state-' . bin2hex(random_bytes(6)) . '.tmp.php';
         if (file_put_contents($tmp, $source, LOCK_EX) === false) throw new RuntimeException('Cannot write storage');
         @chmod($tmp, 0600);
         if (!@rename($tmp, $file)) { @unlink($tmp); throw new RuntimeException('Cannot commit storage'); }
