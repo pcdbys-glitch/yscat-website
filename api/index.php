@@ -117,22 +117,31 @@ function verifySearchCaptcha(array $captcha): void {
 try {
     $route = $_GET['route'] ?? '';
     if (!is_string($route)) reply(400, ['error'=>'invalid_route']);
-    $dbPath = getenv('YSCAT_DB');
-    if (!$dbPath) {
-        $storage = dirname(__DIR__) . '/storage/database';
-        if (!is_dir($storage) && !@mkdir($storage, 0700) && !is_dir($storage))
-            reply(503, ['error'=>'invalid_storage']);
-        $dbPath = $storage . '/yscat.sqlite';
+    if (PHP_VERSION_ID < 80100 || !extension_loaded('pdo_sqlite')) {
+        error_log('yscat api: PHP 8.1+ and pdo_sqlite are required');
+        reply(503, ['error'=>'database_driver_unavailable']);
     }
-    if (!str_starts_with($dbPath, DIRECTORY_SEPARATOR) || !is_dir(dirname($dbPath)) || !is_writable(dirname($dbPath)))
-        reply(503, ['error' => 'invalid_storage']);
+    $root = dirname(__DIR__);
+    $storage = $root . '/storage/database';
+    $configured = getenv('YSCAT_DB');
+    // Ignore stale database paths outside this site's open_basedir-safe storage directory.
+    $dbPath = (is_string($configured) && $configured !== '' && str_starts_with($configured, $storage . '/'))
+        ? $configured : $storage . '/yscat.sqlite';
+    if (!is_dir($storage) && !@mkdir($storage, 0700, true) && !is_dir($storage)) {
+        error_log('yscat api: cannot create SQLite directory: ' . $storage);
+        reply(503, ['error'=>'invalid_storage']);
+    }
+    if (!is_writable($storage)) {
+        error_log('yscat api: SQLite directory is not writable: ' . $storage);
+        reply(503, ['error'=>'invalid_storage']);
+    }
     $db = new PDO('sqlite:' . $dbPath, null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
     $db->exec('PRAGMA busy_timeout=5000');
     $db->exec('CREATE TABLE IF NOT EXISTS settings (id INTEGER PRIMARY KEY CHECK(id=1), data TEXT NOT NULL)');
     $db->exec('CREATE TABLE IF NOT EXISTS login_attempts (ip TEXT NOT NULL, attempted INTEGER NOT NULL)');
     $db->exec('CREATE INDEX IF NOT EXISTS attempts_idx ON login_attempts(ip, attempted)');
     $db->exec('CREATE TABLE IF NOT EXISTS admin_credentials (id INTEGER PRIMARY KEY CHECK(id=1), username TEXT NOT NULL, hash TEXT NOT NULL)');
-    if ((fileperms($dbPath) & 0077)) @chmod($dbPath, 0600);
+    if (is_file($dbPath) && (fileperms($dbPath) & 0077)) @chmod($dbPath, 0600);
 
     $secure = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
     session_set_cookie_params(['lifetime'=>0,'path'=>'/','secure'=>$secure,'httponly'=>true,'samesite'=>'Strict']);
