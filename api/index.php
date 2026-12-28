@@ -115,7 +115,15 @@ function verifySearchCaptcha(array $captcha): void {
 }
 
 try {
-    $dbPath = envRequired('YSCAT_DB');
+    $route = $_GET['route'] ?? '';
+    if (!is_string($route)) reply(400, ['error'=>'invalid_route']);
+    $dbPath = getenv('YSCAT_DB');
+    if (!$dbPath) {
+        $storage = dirname(__DIR__, 2) . '/yscat-private';
+        if (!is_dir($storage) && !@mkdir($storage, 0700) && !is_dir($storage))
+            reply(503, ['error'=>'invalid_storage']);
+        $dbPath = $storage . '/yscat.sqlite';
+    }
     if (!str_starts_with($dbPath, DIRECTORY_SEPARATOR) || !is_dir(dirname($dbPath)) || !is_writable(dirname($dbPath)))
         reply(503, ['error' => 'invalid_storage']);
     $db = new PDO('sqlite:' . $dbPath, null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
@@ -123,13 +131,34 @@ try {
     $db->exec('CREATE TABLE IF NOT EXISTS settings (id INTEGER PRIMARY KEY CHECK(id=1), data TEXT NOT NULL)');
     $db->exec('CREATE TABLE IF NOT EXISTS login_attempts (ip TEXT NOT NULL, attempted INTEGER NOT NULL)');
     $db->exec('CREATE INDEX IF NOT EXISTS attempts_idx ON login_attempts(ip, attempted)');
-    if (!is_file($dbPath) || (fileperms($dbPath) & 0077)) @chmod($dbPath, 0600);
+    $db->exec('CREATE TABLE IF NOT EXISTS admin_credentials (id INTEGER PRIMARY KEY CHECK(id=1), username TEXT NOT NULL, hash TEXT NOT NULL)');
+    if ((fileperms($dbPath) & 0077)) @chmod($dbPath, 0600);
 
     $secure = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
     session_set_cookie_params(['lifetime'=>0,'path'=>'/','secure'=>$secure,'httponly'=>true,'samesite'=>'Strict']);
     session_start();
-    $route = $_GET['route'] ?? '';
-    if (!is_string($route)) reply(400, ['error'=>'invalid_route']);
+    if ($route === 'install/status') {
+        requireMethod('GET');
+        $configured = (bool)$db->query('SELECT COUNT(*) FROM admin_credentials')->fetchColumn() || (getenv('YSCAT_ADMIN_USER') && getenv('YSCAT_ADMIN_HASH'));
+        reply(200,['installed'=>(bool)$configured,'csrf'=>token()]);
+    }
+    if ($route === 'install') {
+        requireMethod('POST'); csrf();
+        $data=body();
+        $user=$data['username']??null; $pass=$data['password']??null;
+        if (!is_string($user) || !preg_match('/^[A-Za-z0-9_.-]{4,32}$/D',$user) || !is_string($pass) || strlen($pass)<12 || strlen($pass)>72)
+            reply(422,['error'=>'invalid_install_credentials']);
+        $hash=password_hash($pass,PASSWORD_DEFAULT);
+        $db->beginTransaction();
+        $exists=$db->query('SELECT COUNT(*) FROM admin_credentials')->fetchColumn();
+        if ($exists || (getenv('YSCAT_ADMIN_USER') && getenv('YSCAT_ADMIN_HASH'))) {
+            $db->rollBack(); reply(409,['error'=>'already_installed']);
+        }
+        $q=$db->prepare('INSERT INTO admin_credentials VALUES(1,?,?)');
+        $q->execute([$user,$hash]); $db->commit();
+        unset($_SESSION['csrf']);
+        reply(201,['installed'=>true,'csrf'=>token()]);
+    }
     if ($route === 'search/config') {
         requireMethod('GET');
         $provider = getenv('YSCAT_SEARCH_VERIFICATION');
@@ -149,8 +178,13 @@ try {
     }
     if ($route === 'login') {
         requireMethod('POST'); csrf();
-        $adminUser = envRequired('YSCAT_ADMIN_USER');
-        $adminHash = envRequired('YSCAT_ADMIN_HASH');
+        $adminUser = getenv('YSCAT_ADMIN_USER');
+        $adminHash = getenv('YSCAT_ADMIN_HASH');
+        if (!$adminUser || !$adminHash) {
+            $credentials=$db->query('SELECT username,hash FROM admin_credentials WHERE id=1')->fetch(PDO::FETCH_ASSOC);
+            if (!$credentials) reply(503,['error'=>'not_configured']);
+            $adminUser=$credentials['username']; $adminHash=$credentials['hash'];
+        }
         if (!preg_match('/^\$(2[aby]|argon2id|argon2i)\$/', $adminHash)) reply(503, ['error'=>'invalid_password_hash']);
         $data = body();
         $user = $data['username'] ?? '';
