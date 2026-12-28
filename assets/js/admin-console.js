@@ -8,7 +8,14 @@ const messages = {invalid_credentials:'账号或密码错误',rate_limited:'尝�
 function message(value=''){status.textContent=messages[value]||value;}
 async function request(route, method='GET', data){
   const response=await fetch(api+encodeURIComponent(route),{method,credentials:'same-origin',headers:{'Accept':'application/json',...(data?{'Content-Type':'application/json','X-CSRF-Token':csrf}:{})},body:data?JSON.stringify(data):undefined});
-  const result=await response.json();
+  const raw=await response.text();
+  let result;
+  try { result=JSON.parse(raw); }
+  catch {
+    console.error('Admin API returned non-JSON response', {route,status:response.status});
+    throw new Error('接口返回异常（HTTP '+response.status+'），请检查服务器 PHP 错误日志及部署配置');
+  }
+  if (!result || typeof result !== 'object') throw new Error('接口返回格式异常');
   if(!response.ok) throw new Error(result.error||'请求失败');
   if(result.csrf) csrf=result.csrf;
   return result;
