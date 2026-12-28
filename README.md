@@ -1,76 +1,64 @@
-# 影视猫 yscat.cc 新站原型
+# 影视猫网站
 
-> 旧站 yscat.cc 准备弃用重做。本仓库只维护 **yscat.cc 自己的入口引导落地页**；ysmao.cc 主站不在改造范围内。
+影视猫是独立的影视搜索与导航站点，包含首页、搜索结果页、影片详情页和 PHP 管理后台。前台使用原生 HTML/CSS/JavaScript，后台与 API 使用 PHP 文件存储，不依赖 SQLite、MySQL 或 PDO 数据库。
 
-## 当前进度
+## 页面与请求流程
 
-- [x] 技术栈：静态 HTML / CSS / 原生 JS（无构建、无框架）
-- [x] 视觉风格：深色影院氛围风（暗色背景 + 红蓝氛围光晕 + 红色主色）
-- [x] 模块化拆分：头部导航 / Hero / 横向封面墙 / 词条标签 / 分类卡片 / 页脚
-- [x] 导航不带搜索框；搜索框只在 Hero 与搜索页
-- [x] 封面横向滑动排列，卡片悬停上浮 + 海报微缩放 + 阴影
-- [x] 封面墙自动匀速滚动，悬停/触摸/手动滚轮暂停，内容不足一屏不滚动
-- [x] 不内置影片数据：首页封面仅由用户点击记录（localStorage）填充
-- [x] 搜索：只按剧名提示；空结果给出提示；关键词不回写 URL history
-- [x] yscat 自有详情页 `xq.html`：海报/评分/演员/简介 + 进入播放按钮跳主站，不做选集分集
-- [x] SEO：meta/canonical/OG/结构化数据/sitemap/robots 整套基础
-- [x] 后台管理原型 `admin.html`：登录占位 + 概览 / 站点设置 / 分类与词条 / 账号与数据，数据 localStorage 模拟（纯前端演示，未接后端）
-- [x] 搜索人机验证：后台可开关、切换 CaptchaLa / VAPTCHA 并填前端标识；提交链路为「空词拦截 → 过验证取票据 → 带票据请求接口」，服务端二次校验归后端
+- `index.html`：首页搜索入口、最近浏览和分类导航。
+- `search.html`：搜索结果页。首页通过同源 `sessionStorage` 一次性传递关键词，不把关键词写入 URL；搜索页只消费这次传递，任意 `?q=` 参数不会自动触发搜索。
+- `xq.html?id=影片ID`：影片详情页，从本站 API 获取影片信息；播放按钮跳转到主站对应影片详情。
+- `admin/`：PHP 管理后台。首次访问进入安装页，创建管理员后可管理网站文字设置和搜索服务。
+- `api/index.php`：公开搜索/详情 API 与后台 JSON API。
+- `storage/data/state.php`：保存管理员凭据、网站设置、搜索设置和统计；目录由 PHP 首次请求时创建。
 
-## 目录结构
+搜索流程为：搜索页读取首页传入的关键词 → 请求 `api/index.php?route=search/config` → 若启用了人机验证则先获取票据 → POST `api/index.php?route=search` → PHP 服务端请求 AppleCMS Provide API → 返回清洗后的结果。新安装默认关闭人机验证，因此不需要先创建后台账号才能搜索；但 PHP 必须能写入 `storage/data/`，因为限流和统计使用文件存储。
 
-```
-yscat-website/
-├── index.html          # 落地页（最近浏览封面墙 + 猜你喜欢 + 分类）
-├── search.html         # 搜索结果页（noindex,follow，不参与收录）
-├── xq.html             # 自有详情页（无选集，结构化数据占位）
-├── admin.html          # 后台管理原型（noindex,follow，登录占位 + 本地数据模拟）
-├── robots.txt         # 爬虫抓取规则 + sitemap 指向
-├── sitemap.xml        # 站点地图（详情页上线后由后端按 id 补全）
-├── assets/
-│   ├── css/style.css   # 按模块分区的样式
-│   └── js/
-│       ├── app.js      # 渲染 / 浏览记录 / 首页·搜索页·详情页逻辑
-│       └── admin.js    # 后台原型：本地存储 / 面板切换 / 表单与统计
-└── README.md
-```
+默认内容 API：
 
-## 数据结构（对齐后续接口）
+`https://ysmao.cc/api.php/provide/vod/`
 
-```js
-{ id: Number, title: String, pic: String(海报地址), rate: String, cast: String, desc: String(简介) }
-```
+搜索使用 `ac=list&wd=关键词&pg=1&pagesize=30`，详情使用 `ac=detail&ids=影片ID`。可通过后台「搜索服务」修改，并使用服务器端连接测试确认生产主机能否访问该接口。
 
-## SEO 策略
+## 环境要求
 
-### 已落地（原型阶段）
+- PHP 7.2 或更新版本。
+- PHP `mbstring` 扩展。
+- PHP-FPM/Web 服务器用户能够创建并写入站点根目录下的 `storage/data/`。
+- PHP 启用了 HTTPS 出站访问。
+- 站点和内容 API 使用 HTTPS。
 
-- **可收录页面**：首页、详情页 `index / follow`；搜索结果页 `noindex,follow`，避免参数页/重复页被抓取。
-- **meta 标签**：每页独立 `title` / `description` / `keywords`，`canonical` 指向正式域名 `https://yscat.cc/`。
-- **结构化数据（JSON-LD）**：首页 `WebSite` + `Organization` + 站点内搜索动作；详情页 `Movie/TVSeries` + 面包屑 `BreadcrumbList`（接入接口后由后端注入真实字段）。
-- **语义化 HTML**：`header / nav / main / section / footer`，每页唯一 `h1`，板块用 `h2`，图片带 `alt`，固定分类为静态可抓取内链。
-- **静态结构**：导航、分类链接为可直接抓取的静态内链，无 JS 时仍可访问；站点描述集中在 TDK 与结构化数据。
-- **抓取规则**：`robots.txt` 放行首页与详情页、屏蔽搜索页与 `?q=` 参数页；`sitemap.xml` 列出首页，详情页上线后补全。
+不需要安装 SQLite、MySQL 或 PDO 数据库扩展。
 
-### 上线前必须补齐（后端 / 部署侧）
+## 部署
 
-- **详情页静态化 / SSR**：标题、简介、演员、海报必须在爬虫可读取的 HTML 中输出，不能只靠前端 JS 注入；每条详情对应独立、稳定的 URL。
-- **sitemap 补全**：后端按影片 id 批量把详情页加入 `sitemap.xml`，并提交到百度 / 谷歌站长平台。
-- **canonical 与绝对地址**：正式部署后把 `https://yscat.cc/` 替换为真实域名；详情页 canonical 带对应 `id`。
-- **图片可收录**：海报使用稳定可访问的图片地址并带 `alt`；避免用过期图床或 Base64 内嵌大图。
-- **内链与更新**：分类、相关推荐互相链接；内容持续更新，保证首页与详情页 `changefreq` 合理。
-- **站长平台**：在百度搜索资源平台、Google Search Console 验证站点并提交 sitemap，监测收录与索引量。
+1. 将仓库文件部署到站点根目录。
+2. 确认 PHP-FPM 用户能够写入 `storage/data/`；不要给整个站点开放写权限。
+3. 在宝塔 Nginx 的站点 `server { }` 配置中禁止访问存储目录：
 
-## 安全与收录说明（原型阶段）
+   ```nginx
+   location ^~ /storage/ {
+       deny all;
+       return 404;
+   }
+   ```
 
-- **前端不是安全边界**：关键词清洗、限流、高频刷词拦截必须在后端接口做；前端仅做输入限长与提示。
-- **人机验证**：前端按需加载 CaptchaLa / VAPTCHA SDK，收集通过票据随搜索请求上送；**后端必须向厂商服务端二次校验票据**，前端票据不可信。AppSecret、风控阈值、接口限流在后端配置，后台原型只填 App Key / VID 等前端标识。
-- **URL 不回写搜索词**：提交搜索只更新页面状态，不把关键词写入 `location`，避免改 URL 反复刷结果。
-- **蜘蛛友好（渐进增强）**：无 JS 时导航、分类链接仍可访问；搜索结果页不主动由 URL 关键词触发，避免蜘蛛抓取大量参数结果页。
-- 详情页数据原型阶段取自本地最近浏览记录；接入接口后按 `id` 拉取详情，「进入播放」跳转主站详情页。
+4. 重新加载 Nginx。
+5. 首次访问 `/admin/install.php` 创建管理员账号。
+6. 登录后台，在「搜索服务」中测试默认内容 API；确认可访问后再按需修改配置或启用人机验证。
 
-## 本地预览
+Apache 环境需允许 `storage/.htaccess` 生效。存储目录必须被 Web 服务器禁止直接访问。
 
-```bash
-python3 -m http.server 8080
-```
+## 人机验证
+
+人机验证默认关闭。启用前必须在后台配置对应服务的密钥：
+
+- CaptchaLa：前端只接收 App Key，App Secret 仅保存在 PHP 文件存储中；服务端向官方验证 API 校验一次性票据。
+- VAPTCHA：VID 用于前端初始化，VKEY 仅保存在服务端；服务端根据 SDK 返回的 `token/knock/dfu/ip` 与 VKEY 校验签名，并防止短时间重复使用。
+
+不要把任何服务端密钥写入前端 JavaScript、HTML 或公开配置接口。
+
+## 自动化检查
+
+GitHub Actions 对 PHP 7.2 和 8.2 执行 PHP 语法与 API 冒烟测试，执行 JavaScript 语法检查和首页到搜索页的关键词传递回归测试。CI 使用本地模拟内容 API；它能验证本站请求链路和数据处理，但不能证明生产服务器的 DNS、TLS、目录权限或真实内容 API 可用。
+
+生产内容 API 的连通性应通过后台「搜索服务」中的服务器端连接测试确认。
