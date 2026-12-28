@@ -104,7 +104,7 @@ async function bootPage(kind, initialStorage = null, search = "") {
   assert.equal(page.values.has("yscat_pending_search"), false);
   await page.form.pending;
   assert.equal(page.fetchCalls.length, 2);
-  assert.match(page.fetchCalls[0].url, /route=search\\/config/);
+  assert.ok(page.fetchCalls[0].url.endsWith("route=search/config"));
   assert.match(page.fetchCalls[1].url, /route=search$/);
   assert.equal(page.fetchCalls[1].options.method, "POST");
   assert.equal(JSON.parse(page.fetchCalls[1].options.body).q, "庆余年");
@@ -120,4 +120,4 @@ async function bootPage(kind, initialStorage = null, search = "") {
   assert.equal(page.fetchCalls.length, 0);
 }
 
-process.stdout.write("Search handoff tests passed.\\n");
+process.stdout.write("Search handoff tests passed.\n");
