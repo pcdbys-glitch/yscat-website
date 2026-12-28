@@ -279,7 +279,8 @@ try {
             reply(502,['error'=>'invalid_content_response']);
         $vod = $payload['list'][0] ?? null;
         if (!is_array($vod)) reply(404,['error'=>'not_found']);
-        if ((string)($vod['vod_id'] ?? '') !== $id) reply(502,['error'=>'invalid_content_response']);
+        if ((string)($vod['vod_id'] ?? '') !== $id || !is_string($vod['vod_name'] ?? null) || trim($vod['vod_name']) === '')
+            reply(502,['error'=>'invalid_content_response']);
         $field = static function($value, int $limit): string {
             return is_string($value) ? mb_substr(trim(strip_tags($value)),0,$limit) : '';
         };
