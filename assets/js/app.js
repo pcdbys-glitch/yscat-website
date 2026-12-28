@@ -504,7 +504,7 @@ async function initDetail() {
   let item = null;
   let unavailable = false;
   try {
-    const response = await fetch("api/?route=detail&id=" + encodeURIComponent(id), { cache: "no-store" });
+    const response = await fetch("api/index.php?route=detail&id=" + encodeURIComponent(id), { cache: "no-store" });
     if (response.ok) item = (await response.json()).item;
     else if (response.status !== 404) unavailable = true;
   } catch { unavailable = true; }
