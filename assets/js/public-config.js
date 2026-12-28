@@ -1,4 +1,6 @@
 // Public text settings only; never render configuration as HTML.
+// Run asynchronously without top-level await so this module cannot delay DOMContentLoaded.
+(async () => {
 try {
   const response = await fetch('api/index.php?route=config', {headers:{Accept:'application/json'}});
   if (response.ok) {
@@ -32,3 +34,4 @@ try {
 } catch (_) {
   // Keep static defaults if the API is unavailable.
 }
+})();
