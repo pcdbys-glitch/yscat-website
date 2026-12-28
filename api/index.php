@@ -22,7 +22,7 @@ register_shutdown_function(static function (): void {
 });
 
 // API entry point. Configure YSCAT_DB, YSCAT_ADMIN_USER and YSCAT_ADMIN_HASH
-// outside the web root. The password hash must be generated with password_hash().
+// in the PHP environment. The password hash must be generated with password_hash().
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
@@ -119,7 +119,7 @@ try {
     if (!is_string($route)) reply(400, ['error'=>'invalid_route']);
     $dbPath = getenv('YSCAT_DB');
     if (!$dbPath) {
-        $storage = dirname(__DIR__, 2) . '/yscat-private';
+        $storage = dirname(__DIR__) . '/storage/database';
         if (!is_dir($storage) && !@mkdir($storage, 0700) && !is_dir($storage))
             reply(503, ['error'=>'invalid_storage']);
         $dbPath = $storage . '/yscat.sqlite';
