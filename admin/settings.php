@@ -10,4 +10,5 @@ $saved=yscat_store_get('settings',[]);if(!is_array($saved))$saved=[];
 if($_SERVER['REQUEST_METHOD']==='POST'){
     foreach($allowed as $k=>$limit) if(isset($_POST[$k])&&is_string($_POST[$k])) $saved[$k]=$_POST[$k];
 }
-layout('网站设置',function()use($allowed,$saved,$error){notice($error);if(isset($_GET['saved']))echo '<p>设置已保存</p>';echo '<form class="admin-form" method="post">';hiddenToken();foreach($allowed as $k=>$limit)field($k,$k,(string)($saved[$k]??''));button('保存设置');echo '</form>';},true);
+$labels=['siteName'=>'站点名称','title'=>'首页 SEO 标题','description'=>'首页 SEO 描述','keywords'=>'首页 SEO 关键词','icp'=>'ICP备案号','footer'=>'页脚文字'];
+layout('网站设置',function()use($allowed,$saved,$error,$labels){notice($error);if(isset($_GET['saved']))echo '<p class="admin-success">设置已保存。</p>';echo '<form class="admin-form" method="post">';hiddenToken();foreach($allowed as $k=>$limit){$value=(string)($saved[$k]??'');if(in_array($k,['description','keywords','footer'],true))textareaField($k,$labels[$k],$value);else field($k,$labels[$k],$value);}button('保存设置');echo '</form>';},true);
