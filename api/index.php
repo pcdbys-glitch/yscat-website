@@ -70,7 +70,7 @@ function yscat_search_settings(): array {
     $saved = yscat_store_get('search', []);
     if (!is_array($saved)) $saved = [];
     return array_merge([
-        'contentApi' => 'https://ysmao.cc/api.php/provide/vod/',
+        'contentApi' => ((getenv('YSCAT_CONTENT_API') !== false && getenv('YSCAT_CONTENT_API') !== '') ? getenv('YSCAT_CONTENT_API') : 'https://ysmao.cc/api.php/provide/vod/'),
         'captchaEnabled' => false,
         'captchaProvider' => 'captchala',
         'captchaAppKey' => '',
@@ -213,7 +213,10 @@ try {
         $endpoint = trim((string)($searchSettings['contentApi'] ?? ''));
         if ($endpoint === '') reply(503,['error'=>'content_not_configured']);
         $url=filter_var($endpoint,FILTER_VALIDATE_URL);
-        if (!$url || parse_url($url,PHP_URL_SCHEME)!=='https' || parse_url($url,PHP_URL_USER) || parse_url($url,PHP_URL_PASS) || parse_url($url,PHP_URL_QUERY) || parse_url($url,PHP_URL_FRAGMENT)) reply(503,['error'=>'invalid_content_endpoint']);
+        $scheme = parse_url($url, PHP_URL_SCHEME);
+        $host = strtolower((string)parse_url($url, PHP_URL_HOST));
+        $localHttp = $scheme === 'http' && in_array($host, ['127.0.0.1','localhost','::1'], true);
+        if (!$url || ($scheme !== 'https' && !$localHttp) || parse_url($url,PHP_URL_USER) || parse_url($url,PHP_URL_PASS) || parse_url($url,PHP_URL_QUERY) || parse_url($url,PHP_URL_FRAGMENT)) reply(503,['error'=>'invalid_content_endpoint']);
         $context=stream_context_create(['http'=>['timeout'=>5,'follow_location'=>0,'ignore_errors'=>true,'header'=>"Accept: application/json\r\nConnection: close\r\n"]]);
         $upstream=@file_get_contents($url.'?'.http_build_query(['ac'=>'list','wd'=>$kw,'pg'=>1,'pagesize'=>30]),false,$context,0,1048577);
         if ($upstream===false || strlen($upstream)>1048576 || !preg_match('/^HTTP\\/\\S+ 200\\b/',$http_response_header[0]??'')) reply(502,['error'=>'content_unavailable']);
