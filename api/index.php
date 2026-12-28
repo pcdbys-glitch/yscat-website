@@ -57,7 +57,7 @@ function verifySearchCaptcha(array $captcha): void {
         if (!filter_var($proof['ip'],FILTER_VALIDATE_IP)) reply(403,['error'=>'verification_required']);
         $vid=envRequired('YSCAT_VAPTCHA_VID'); $vkey=envRequired('YSCAT_VAPTCHA_VKEY');
         $parts=explode('.',$proof['token']);
-        if (count($parts)!==3 || !ctype_digit($parts[0]) || !preg_match('/^[a-f0-9]{64}$/D',$parts[2])) reply(403,['error'=>'verification_failed']);
+        if (count($parts)!==3 || !ctype_digit($parts[0]) || !preg_match('/^[A-Za-z0-9_-]{1,128}$/D',$parts[1]) || !preg_match('/^[a-f0-9]{64}$/D',$parts[2])) reply(403,['error'=>'verification_failed']);
         $now=time(); $ts=(int)$parts[0];
         if (abs($now-$ts)>3 || !hash_equals(hash_hmac('sha256',$parts[0].'.'.$proof['ip'].'.'.$proof['dfu'].'.'.$proof['knock'],$vkey),$parts[2])) reply(403,['error'=>'verification_failed']);
         global $db;
@@ -85,11 +85,11 @@ function verifySearchCaptcha(array $captcha): void {
         'header'=>"Content-Type: application/json\r\nX-App-Key: ".$key."\r\nX-App-Secret: ".$secret."\r\nConnection: close\r\n",
         'content'=>$payload
     ]]);
-    $response = @file_get_contents('https://apiv1.captcha.la/v1/validate', false, $context, 0, 65537);
+    $response = @file_get_contents('https://verify.captcha.la/v1/validate', false, $context, 0, 65537);
     if ($response === false || strlen($response)>65536 || !preg_match('/^HTTP\/\S+ 200\b/', $http_response_header[0]??''))
         reply(503, ['error'=>'verification_unavailable']);
     $result = json_decode($response,true);
-    if (($result['code']??null)!==0 || ($result['data']['valid']??null)!==true || ($result['data']['action']??null)!=='search')
+    if (($result['code']??null)!==0 || ($result['data']['valid']??null)!==true || !empty($result['data']['test']) || ($result['data']['action']??null)!=='search')
         reply(403, ['error'=>'verification_failed']);
 }
 
