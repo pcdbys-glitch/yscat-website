@@ -42,7 +42,7 @@ jobs:
             sleep 1
           done
           if ! test -s "$RUNNER_TEMP/config.json"; then cat "$RUNNER_TEMP/php.log"; exit 1; fi
-          php -r '$v=json_decode(file_get_contents($argv[1]),true,512,JSON_THROW_ON_ERROR); if (!is_array($v["config"] ?? null)) exit(1);' "$RUNNER_TEMP/config.json"
+          php -r '$v=json_decode(file_get_contents($argv[1]),true); if (!is_array($v["config"] ?? null)) exit(1);' "$RUNNER_TEMP/config.json"
           curl -fsS -c "$RUNNER_TEMP/cookies" 'http://127.0.0.1:8099/api/?route=session' > "$RUNNER_TEMP/session.json"
           token=$(php -r '$v=json_decode(file_get_contents($argv[1]),true); echo $v["csrf"];' "$RUNNER_TEMP/session.json")
           curl -fsS -b "$RUNNER_TEMP/cookies" -c "$RUNNER_TEMP/cookies" -H "X-CSRF-Token: $token" -H 'Content-Type: application/json' --data '{"username":"test-admin","password":"test-password"}' 'http://127.0.0.1:8099/api/?route=login' > "$RUNNER_TEMP/login.json"
