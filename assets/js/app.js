@@ -133,7 +133,15 @@ async function runVaptcha(cfg) {
     anchor.id = "vaptcha-container";
     document.body.appendChild(anchor);
   }
-  const instance = await window.vaptcha({vid:cfg.vid,container:"#vaptcha-container",lang:cfg.lang});
+  let instance;
+  let initTimer;
+  try {
+    instance = await Promise.race([window.vaptcha({vid:cfg.vid,container:"#vaptcha-container",lang:cfg.lang}), new Promise((_,reject) => {
+      initTimer = setTimeout(() => reject(new Error("验证码初始化超时，请重试")), 15000);
+    })]);
+  } finally {
+    clearTimeout(initTimer);
+  }
   let timer;
   try {
     const result = await Promise.race([instance.validate(), new Promise((_,reject) => {
