@@ -33,11 +33,6 @@ function reply(int $status, array $body): void {
     echo json_encode($body, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
     exit;
 }
-function envRequired(string $key): string {
-    $value = getenv($key);
-    if ($value === false || $value === '') reply(503, ['error' => 'not_configured']);
-    return $value;
-}
 function body(): array {
     if ((int)($_SERVER['CONTENT_LENGTH'] ?? 0) > 32768) reply(413, ['error' => 'too_large']);
     $raw = file_get_contents('php://input', false, null, 0, 32769);
