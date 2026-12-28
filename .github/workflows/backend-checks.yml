@@ -55,6 +55,8 @@ jobs:
           token=$(php -r '$v=json_decode(file_get_contents($argv[1]),true); echo $v["csrf"];' "$RUNNER_TEMP/login.json")
           curl -fsS -b "$RUNNER_TEMP/cookies" -H 'Content-Type: application/json' --data '{"q":"测试影片","captcha":{}}' 'http://127.0.0.1:8099/api/?route=search' > "$RUNNER_TEMP/search.json"
           php -r '$v=json_decode(file_get_contents($argv[1]),true); if (($v["items"][0]["id"] ?? null) !== "123" || ($v["items"][0]["title"] ?? null) !== "测试影片") exit(1);' "$RUNNER_TEMP/search.json"
+          curl -fsS 'http://127.0.0.1:8099/api/?route=detail&id=123' > "$RUNNER_TEMP/detail.json"
+          php -r '$v=json_decode(file_get_contents($argv[1]),true); if (($v["item"]["id"] ?? null) !== "123" || ($v["item"]["title"] ?? null) !== "测试影片") exit(1);' "$RUNNER_TEMP/detail.json"
           curl -fsS -b "$RUNNER_TEMP/cookies" 'http://127.0.0.1:8099/api/?route=admin/search' > "$RUNNER_TEMP/search-admin.json"
           php -r '$v=json_decode(file_get_contents($argv[1]),true); if (($v["stats"]["测试影片"]["count"] ?? 0) !== 1) exit(1);' "$RUNNER_TEMP/search-admin.json"
           curl -fsS -b "$RUNNER_TEMP/cookies" -X PUT -H "X-CSRF-Token: $token" -H 'Content-Type: application/json' --data '{"siteName":"test"}' 'http://127.0.0.1:8099/api/?route=admin/config' > /dev/null
