@@ -248,8 +248,9 @@ try {
         requireMethod('GET');
         $id = $_GET['id'] ?? '';
         if (!is_string($id) || !preg_match('/^[1-9][0-9]{0,15}$/D', $id)) reply(400,['error'=>'invalid_id']);
-        $endpoint = getenv('YSCAT_CONTENT_API');
-        if (!$endpoint) reply(503,['error'=>'content_not_configured']);
+        $searchSettings = yscat_search_settings();
+        $endpoint = trim((string)($searchSettings['contentApi'] ?? ''));
+        if ($endpoint === '') reply(503,['error'=>'content_not_configured']);
         $url = filter_var($endpoint, FILTER_VALIDATE_URL);
         if (!$url || parse_url($url, PHP_URL_SCHEME) !== 'https' || parse_url($url, PHP_URL_USER) || parse_url($url, PHP_URL_PASS) || parse_url($url, PHP_URL_QUERY) || parse_url($url, PHP_URL_FRAGMENT))
             reply(503,['error'=>'invalid_content_endpoint']);
