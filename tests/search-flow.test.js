@@ -4,7 +4,7 @@ const vm = require("node:vm");
 
 const source = fs.readFileSync("assets/js/app.js", "utf8");
 
-function bootPage(kind, initialStorage = null, search = "") {
+async function bootPage(kind, initialStorage = null, search = "") {
   const handlers = {};
   const values = new Map();
   if (initialStorage !== null) values.set("yscat_pending_search", initialStorage);
@@ -29,7 +29,10 @@ function bootPage(kind, initialStorage = null, search = "") {
       if (selector === 'input[name="q"]') return input;
       return null;
     },
-    requestSubmit() { this.submitted = true; }
+    requestSubmit() {
+      this.submitted = true;
+      this.pending = this.listeners.submit({preventDefault() {}});
+    }
   };
   const grid = {addEventListener() {}, innerHTML: "", replaceChildren() {}};
   const empty = {style: {}};
@@ -60,22 +63,32 @@ function bootPage(kind, initialStorage = null, search = "") {
     },
     querySelector() { return null; }
   };
+  const fetchCalls = [];
   const context = {
     document, location, sessionStorage: session,
     localStorage: {getItem() { return null; }, setItem() {}},
     URL, URLSearchParams, console, setTimeout, clearTimeout,
     requestAnimationFrame() { return 1; }, cancelAnimationFrame() {},
     ResizeObserver: class { observe() {} },
-    fetch: async () => { throw new Error("unexpected fetch in handoff test"); }
+    fetch: async (url, options = {}) => {
+      fetchCalls.push({url, options});
+      if (String(url).includes("route=search/config")) {
+        return {ok:true,status:200,json:async () => ({enabled:false})};
+      }
+      if (String(url).includes("route=search")) {
+        return {ok:true,status:200,json:async () => ({items:[{id:"123",title:"测试影片",pic:"",rate:"8.1",cast:"",desc:""}]})};
+      }
+      throw new Error("unexpected fetch in handoff test: " + url);
+    }
   };
   vm.runInNewContext(source, context, {filename: "app.js"});
   handlers.DOMContentLoaded();
-  return {form, input, location, session, values};
+  return {form, input, location, session, values, fetchCalls, grid, count};
 }
 
 // Homepage submission stores a cleaned keyword and navigates without a query string.
 {
-  const page = bootPage("home");
+  const page = await bootPage("home");
   let prevented = false;
   page.form.listeners.submit({preventDefault() { prevented = true; }});
   assert.equal(prevented, true);
@@ -85,17 +98,26 @@ function bootPage(kind, initialStorage = null, search = "") {
 
 // Search page consumes the one-time value and triggers its normal submit handler.
 {
-  const page = bootPage("search", "庆余年");
+  const page = await bootPage("search", "庆余年");
   assert.equal(page.input.value, "庆余年");
   assert.equal(page.form.submitted, true);
   assert.equal(page.values.has("yscat_pending_search"), false);
+  await page.form.pending;
+  assert.equal(page.fetchCalls.length, 2);
+  assert.match(page.fetchCalls[0].url, /route=search\\/config/);
+  assert.match(page.fetchCalls[1].url, /route=search$/);
+  assert.equal(page.fetchCalls[1].options.method, "POST");
+  assert.equal(JSON.parse(page.fetchCalls[1].options.body).q, "庆余年");
+  assert.match(page.grid.innerHTML, /测试影片/);
+  assert.match(page.count.textContent, /1 条/);
 }
 
 // An arbitrary URL query parameter is ignored and cannot trigger a search.
 {
-  const page = bootPage("search", null, "?q=任意关键词");
+  const page = await bootPage("search", null, "?q=任意关键词");
   assert.equal(page.form.submitted, undefined);
   assert.equal(page.input.value, "");
+  assert.equal(page.fetchCalls.length, 0);
 }
 
 process.stdout.write("Search handoff tests passed.\\n");
