@@ -72,6 +72,7 @@ try {
         requireMethod('POST'); csrf();
         $adminUser = envRequired('YSCAT_ADMIN_USER');
         $adminHash = envRequired('YSCAT_ADMIN_HASH');
+        if (!preg_match('/^\$(2[aby]|argon2id|argon2i)\$/', $adminHash)) reply(503, ['error'=>'invalid_password_hash']);
         $data = body();
         $user = $data['username'] ?? '';
         $pass = $data['password'] ?? '';
