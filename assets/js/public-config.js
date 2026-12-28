@@ -3,10 +3,15 @@ try {
   const response = await fetch('api/index.php?route=config', {headers:{Accept:'application/json'}});
   if (response.ok) {
     const {config={}} = await response.json();
-    if (config.title) document.title=config.title;
-    for (const key of ['description','keywords']) {
-      const node=document.querySelector('meta[name="'+key+'"]');
-      if(node && config[key]) node.content=config[key];
+    const path = location.pathname;
+    const isHomePage = path.endsWith("/") || path.endsWith("/index.html");
+    // Global SEO fields describe the homepage; keep search/detail metadata page-specific.
+    if (isHomePage) {
+      if (config.title) document.title=config.title;
+      for (const key of ['description','keywords']) {
+        const node=document.querySelector('meta[name="'+key+'"]');
+        if(node && config[key]) node.content=config[key];
+      }
     }
     if(config.siteName) {
       for(const brand of document.querySelectorAll('.brand')) {
