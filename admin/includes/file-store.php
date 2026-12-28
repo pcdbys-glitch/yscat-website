@@ -1,0 +1,95 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * Small, dependency-free persistent store.
+ * Data is stored as a PHP return file so direct HTTP requests execute an empty
+ * return instead of exposing credentials/settings. All mutations are serialized
+ * with flock and committed using an atomic rename.
+ */
+function yscat_store_paths(): array {
+    $dir = dirname(__DIR__, 2) . '/storage/data';
+    if (!is_dir($dir) && !@mkdir($dir, 0700, true) && !is_dir($dir)) {
+        throw new RuntimeException('Cannot create storage/data directory');
+    }
+    if (!is_writable($dir)) throw new RuntimeException('Storage directory is not writable');
+    return [$dir . '/state.php', $dir . '/state.lock'];
+}
+function yscat_store_read_unlocked(string $file): array {
+    if (!is_file($file)) return [];
+    $value = require $file;
+    return is_array($value) ? $value : [];
+}
+function yscat_store_update(callable $callback): mixed {
+    [$file, $lockFile] = yscat_store_paths();
+    $lock = @fopen($lockFile, 'c');
+    if (!$lock) throw new RuntimeException('Cannot open storage lock');
+    try {
+        if (!flock($lock, LOCK_EX)) throw new RuntimeException('Cannot lock storage');
+        $state = yscat_store_read_unlocked($file);
+        $result = $callback($state);
+        $source = "<?php\n// Private application state. Do not edit manually.\nreturn " . var_export($state, true) . ";\n";
+        $tmp = $file . '.' . bin2hex(random_bytes(6)) . '.tmp';
+        if (file_put_contents($tmp, $source, LOCK_EX) === false) throw new RuntimeException('Cannot write storage');
+        @chmod($tmp, 0600);
+        if (!@rename($tmp, $file)) { @unlink($tmp); throw new RuntimeException('Cannot commit storage'); }
+        @chmod($file, 0600);
+        flock($lock, LOCK_UN);
+        return $result;
+    } finally {
+        fclose($lock);
+    }
+}
+function yscat_store_get(string $key, mixed $default = null): mixed {
+    [$file, $lockFile] = yscat_store_paths();
+    $lock = @fopen($lockFile, 'c');
+    if (!$lock) throw new RuntimeException('Cannot open storage lock');
+    try {
+        if (!flock($lock, LOCK_SH)) throw new RuntimeException('Cannot lock storage');
+        $state = yscat_store_read_unlocked($file);
+        return $state[$key] ?? $default;
+    } finally { fclose($lock); }
+}
+function yscat_store_set(string $key, mixed $value): void {
+    yscat_store_update(static function (&$state) use ($key, $value): void { $state[$key] = $value; });
+}
+function yscat_store_rate_limit(string $bucket, string $identity, int $window, int $maximum): bool {
+    $now = time();
+    return yscat_store_update(static function (&$state) use ($bucket, $identity, $window, $maximum, $now): bool {
+        $items = $state['limits'][$bucket] ?? [];
+        if (!is_array($items)) $items = [];
+        $items = array_values(array_filter($items, static fn($t) => is_int($t) && $t >= $now - $window));
+        $allowed = count($items) < $maximum;
+        if ($allowed) $items[] = $now;
+        $state['limits'][$bucket][$identity] = $items;
+        // Bound the number of retained identities to avoid unbounded growth.
+        if (count($state['limits'][$bucket]) > 5000) $state['limits'][$bucket] = array_slice($state['limits'][$bucket], -4000, null, true);
+        return $allowed;
+    });
+}
+function yscat_store_consume_once(string $bucket, string $digest, int $ttl): bool {
+    $now = time();
+    return yscat_store_update(static function (&$state) use ($bucket, $digest, $ttl, $now): bool {
+        $items = $state['once'][$bucket] ?? [];
+        if (!is_array($items)) $items = [];
+        foreach ($items as $key => $expires) if (!is_int($expires) || $expires < $now) unset($items[$key]);
+        if (isset($items[$digest])) { $state['once'][$bucket] = $items; return false; }
+        $items[$digest] = $now + $ttl;
+        if (count($items) > 10000) $items = array_slice($items, -8000, null, true);
+        $state['once'][$bucket] = $items;
+        return true;
+    });
+}
+function yscat_store_credentials(): ?array {
+    $user = getenv('YSCAT_ADMIN_USER'); $hash = getenv('YSCAT_ADMIN_HASH');
+    if (is_string($user) && $user !== '' && is_string($hash) && $hash !== '') return [$user, $hash];
+    $value = yscat_store_get('admin_credentials');
+    return is_array($value) && isset($value['username'], $value['hash']) ? [$value['username'], $value['hash']] : null;
+}
+function yscat_store_install(string $username, string $hash): bool {
+    return yscat_store_update(static function (&$state) use ($username, $hash): bool {
+        if (!empty($state['admin_credentials']) || (getenv('YSCAT_ADMIN_USER') && getenv('YSCAT_ADMIN_HASH'))) return false;
+        $state['admin_credentials'] = ['username'=>$username, 'hash'=>$hash, 'created_at'=>time()];
+        return true;
+    });
+}
