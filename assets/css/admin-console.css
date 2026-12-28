@@ -1,0 +1,28 @@
+/* Admin console overrides; shared tokens and reset come from style.css. */
+.admin-console { min-height: 100vh; }
+.admin-console .admin-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  gap: 18px;
+  width: min(100%, 760px);
+  max-width: none;
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 32px 24px;
+}
+.admin-console .admin-card[hidden] { display: none; }
+.admin-console #login-view { width: min(100%, 400px); justify-self: center; padding: 32px; }
+.admin-console .admin-card h1 { font-size: 24px; letter-spacing: -.02em; }
+.admin-console .admin-form { width: 100%; max-width: none; }
+.admin-console .admin-field { color: var(--text-secondary); font-size: 14px; }
+.admin-console .admin-field input, .admin-console .admin-field textarea { min-width: 0; min-height: 44px; }
+.admin-console .admin-field :is(input, textarea):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.admin-console .admin-btn { min-height: 44px; }
+.admin-console .admin-btn:disabled { opacity: .6; cursor: wait; }
+.admin-console #status { width: min(100%, 400px); justify-self: center; color: var(--text-secondary); }
+.admin-console #status:empty { display: none; }
+@media (max-width: 560px) {
+  .admin-console .admin-main { padding: 20px 16px; }
+  .admin-console #login-view, .admin-console .admin-card { padding: 20px; }
+}
