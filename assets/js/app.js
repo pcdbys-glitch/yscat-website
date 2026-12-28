@@ -12,7 +12,6 @@
 const RECENT_KEY = "yscat_recent_items";
 const RECENT_MAX = 10;
 const MAX_KEYWORD_LEN = 30;
-const SETTINGS_KEY = "yscat_admin_settings";
 const SEARCH_HANDOFF_KEY = "yscat_pending_search";
 // 人机验证官方 CDN（按需动态加载，不在首页常驻两家脚本）
 const CAPTCHALA_CDN = "https://cdn.captcha-cdn.net/captchala-loader.js";
@@ -61,36 +60,7 @@ function getQueryParam(name) {
   return params.get(name) || "";
 }
 
-// ---------- 人机验证模块（前端编排；可信校验归后端） ----------
-// 配置与后台「站点设置」共用 localStorage 键；前端只负责按需加载 SDK、收集票据。
-function loadSiteSettings() {
-  try { return JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {}; }
-  catch { return {}; }
-}
-
-function loadCaptchaConfig() {
-  const s = loadSiteSettings();
-  const c = s.captcha || {};
-  const cl = c.captchala || {};
-  const vp = c.vaptcha || {};
-  return {
-    enabled: !!c.enabled,
-    provider: c.provider === "vaptcha" ? "vaptcha" : "captchala",
-    captchala: {
-      appKey: cl.appKey || "",
-      product: cl.product || "bind",
-      action: cl.action || "search",
-      lang: cl.lang || "zh-CN"
-    },
-    vaptcha: {
-      vid: vp.vid || "",
-      type: vp.type || "invisible",
-      scene: Number(vp.scene || 1),
-      lang: vp.lang || "zh-CN"
-    }
-  };
-}
-
+// ---------- 人机验证模块（配置由后端提供；可信校验归后端） ----------
 // 按需注入外部脚本；区分加载中、成功和失败，避免失败脚本被误判为已加载。
 function loadScript(src) {
   return new Promise((resolve, reject) => {
@@ -208,22 +178,6 @@ async function requestCaptcha() {
   if (cfg.provider === "vaptcha") return {provider:"vaptcha",proof:await runVaptcha(cfg.vaptcha)};
   if (cfg.provider === "captchala") return {provider:"captchala",token:await runCaptchaLa(cfg.captchala)};
   throw new Error("搜索验证配置不受支持");
-}
-
-// 记录搜索词到本地（原型统计；真实持久化与限流归后端）
-function recordSearch(kw) {
-  if (!kw) return;
-  const KEY = "yscat_search_logs";
-  let logs;
-  try { logs = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { logs = {}; }
-  const now = new Date();
-  const pad = (n) => String(n).padStart(2, "0");
-  const time = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
-  const item = logs[kw] || { count: 0, time: "" };
-  item.count += 1;
-  item.time = time;
-  logs[kw] = item;
-  localStorage.setItem(KEY, JSON.stringify(logs));
 }
 
 // ---------- 渲染模块 ----------
