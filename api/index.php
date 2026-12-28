@@ -207,7 +207,7 @@ try {
         $kw = $data['q'] ?? '';
         if (!is_string($kw)) reply(400,['error'=>'invalid_keyword']);
         $kw = trim(preg_replace('/[\\x00-\\x1F\\x7F]/u','',$kw) ?? '');
-        if ($kw === '' || mb_strlen($kw) > 30) reply(400,['error'=>'invalid_keyword']);
+        if ($kw === '' || mb_strlen($kw, 'UTF-8') > 30) reply(400,['error'=>'invalid_keyword']);
         $ip = hash('sha256', $_SERVER['REMOTE_ADDR'] ?? 'unknown');
         $now = time();
         if (!yscat_store_rate_limit('search',$ip,60,10)) reply(429,['error'=>'rate_limited']);
