@@ -171,9 +171,6 @@ try {
         if (!is_string($kw)) reply(400,['error'=>'invalid_keyword']);
         $kw = trim(preg_replace('/[\\x00-\\x1F\\x7F]/u','',$kw) ?? '');
         if ($kw === '' || mb_strlen($kw) > 30) reply(400,['error'=>'invalid_keyword']);
-        // Search is closed unless an operator explicitly disables verification.
-        // A browser-supplied token is not proof of verification.
-        verifySearchCaptcha(is_array($data['captcha'] ?? null) ? $data['captcha'] : []);
         $ip = hash('sha256', $_SERVER['REMOTE_ADDR'] ?? 'unknown');
         $now = time();
         $db->beginTransaction();
@@ -185,6 +182,9 @@ try {
         if ((int)$q->fetchColumn() >= 10) { $db->commit(); reply(429,['error'=>'rate_limited']); }
         $db->prepare('INSERT INTO search_attempts VALUES (?,?)')->execute([$ip,$now]);
         $db->commit();
+        // Search is closed unless an operator explicitly disables verification.
+        // A browser-supplied token is not proof of verification.
+        verifySearchCaptcha(is_array($data['captcha'] ?? null) ? $data['captcha'] : []);
         $endpoint=getenv('YSCAT_CONTENT_API');
         if (!$endpoint) reply(503,['error'=>'content_not_configured']);
         $url=filter_var($endpoint,FILTER_VALIDATE_URL);
