@@ -1,0 +1,4 @@
+<?php
+require __DIR__.'/includes/bootstrap.php';
+requireAdmin();
+layout('后台概览',function(){ echo '<p>影视猫网站管理中心</p><a href="settings.php">管理网站设置</a>'; },true);
