@@ -342,11 +342,16 @@ function initHome() {
 // ---------- 搜索页 ----------
 // 搜索使用 POST，验证码票据由后端二次校验。
 async function fetchSearchResults(kw, captcha) {
-  const response = await fetch("api/index.php?route=search", {
-    method: "POST", credentials: "same-origin",
-    headers: {"Content-Type": "application/json", "Accept": "application/json"},
-    body: JSON.stringify({q: kw, captcha})
-  });
+  let response;
+  try {
+    response = await fetch("api/index.php?route=search", {
+      method: "POST", credentials: "same-origin",
+      headers: {"Content-Type": "application/json", "Accept": "application/json"},
+      body: JSON.stringify({q: kw, captcha})
+    });
+  } catch (_) {
+    throw new Error("无法连接本站搜索接口，请检查网络或 PHP API 服务");
+  }
   let data;
   try {
     data = await response.json();
