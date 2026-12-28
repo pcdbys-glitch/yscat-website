@@ -225,7 +225,11 @@ function initAutoScroll(box) {
   }
 
   function step() {
-    if (!paused && canScroll()) {
+    if (!canScroll()) {
+      stop();
+      return;
+    }
+    if (!paused) {
       box.scrollLeft += AUTO_SCROLL_SPEED;
       // 滚到右端后回到左端，循环衔接
       if (box.scrollLeft + box.clientWidth >= box.scrollWidth - 1) {
@@ -236,7 +240,7 @@ function initAutoScroll(box) {
   }
 
   function start() {
-    if (started) return;
+    if (started || !canScroll()) return;
     started = true;
     rafId = requestAnimationFrame(step);
   }
