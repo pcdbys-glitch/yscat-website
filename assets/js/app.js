@@ -13,6 +13,7 @@ const RECENT_KEY = "yscat_recent_items";
 const RECENT_MAX = 10;
 const MAX_KEYWORD_LEN = 30;
 const SETTINGS_KEY = "yscat_admin_settings";
+const SEARCH_HANDOFF_KEY = "yscat_pending_search";
 // 人机验证官方 CDN（按需动态加载，不在首页常驻两家脚本）
 const CAPTCHALA_CDN = "https://cdn.captcha-cdn.net/captchala-loader.js";
 const VAPTCHA_CDN = "https://c4.vaptcha.com/src/v4.js";
@@ -298,6 +299,31 @@ function bindRecentTrack(containerId) {
 function initHome() {
   renderChips("guess-words", GUESS_WORDS.slice(0, 12));
 
+  // One-time handoff avoids putting search terms in URLs or triggering searches
+  // from arbitrary query strings.
+  const homeForm = document.getElementById("hero-search");
+  if (homeForm) {
+    homeForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const input = homeForm.querySelector('input[name="q"]');
+      const keyword = sanitizeKeyword(input ? input.value : "");
+      if (!keyword) {
+        if (input) input.focus();
+        return;
+      }
+      try {
+        sessionStorage.setItem(SEARCH_HANDOFF_KEY, keyword);
+        location.assign("search.html");
+      } catch (_) {
+        if (input) {
+          input.setCustomValidity("当前浏览器无法暂存搜索词，请检查隐私或存储设置后重试。");
+          input.reportValidity();
+          input.addEventListener("input", () => input.setCustomValidity(""), {once:true});
+        }
+      }
+    });
+  }
+
   const recent = loadRecent();
   const recentSection = document.getElementById("recent-section");
   if (recent.length && recentSection) {
@@ -438,8 +464,19 @@ function initSearch() {
     if (item) pushRecent(item);
   });
 
-  // 首屏不自动执行搜索（URL 不带词，避免蜘蛛/刷词进入结果页）
+  // Consume only the one-time homepage handoff. URL parameters never trigger
+  // a search, preventing arbitrary query-string requests.
   renderResults([], "");
+  try {
+    const pendingKeyword = sanitizeKeyword(sessionStorage.getItem(SEARCH_HANDOFF_KEY) || "");
+    sessionStorage.removeItem(SEARCH_HANDOFF_KEY);
+    if (pendingKeyword && input) {
+      input.value = pendingKeyword;
+      form.requestSubmit();
+    }
+  } catch (_) {
+    // Manual search remains available when browser storage is restricted.
+  }
 }
 
 // ---------- 自有详情页（无选集） ----------
