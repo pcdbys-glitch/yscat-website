@@ -585,3 +585,22 @@ align-items: center;
 .admin-switch input[type="checkbox"]::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--text-secondary); transition: transform 0.15s, background 0.15s; }
 .admin-switch input[type="checkbox"]:checked { background: var(--accent-soft); border-color: var(--accent); }
 .admin-switch input[type="checkbox"]:checked::after { transform: translateX(18px); background: var(--accent); }
+
+
+/* Search results are a catalogue, not a horizontal carousel. */
+.search-results-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 18px;
+  padding: 4px 0 20px;
+}
+.search-results-grid .poster-card { min-width: 0; }
+.search-page { min-height: 65vh; }
+.search-page .search-box input { min-width: 0; }
+.search-page .search-btn:disabled { opacity: .65; cursor: wait; }
+@media (max-width: 560px) {
+  .search-results-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .header-inner { gap: 12px; }
+  .main-nav { min-width: 0; overflow-x: auto; gap: 14px; scrollbar-width: none; }
+  .main-nav a { white-space: nowrap; }
+}
