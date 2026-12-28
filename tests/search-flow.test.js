@@ -86,6 +86,7 @@ async function bootPage(kind, initialStorage = null, search = "") {
   return {form, input, location, session, values, fetchCalls, grid, count};
 }
 
+(async () => {
 // Homepage submission stores a cleaned keyword and navigates without a query string.
 {
   const page = await bootPage("home");
@@ -121,3 +122,4 @@ async function bootPage(kind, initialStorage = null, search = "") {
 }
 
 process.stdout.write("Search handoff tests passed.\n");
+})().catch(error => { console.error(error); process.exitCode = 1; });
