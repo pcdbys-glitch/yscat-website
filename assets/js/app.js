@@ -542,19 +542,22 @@ async function initDetail() {
   document.getElementById("detail-desc").textContent = item.desc || "暂无简介。";
 
   // Keep rendered metadata aligned with the actual movie ID and API record.
-  const canonicalUrl = new URL(`xq.html?id=${encodeURIComponent(id)}`, location.href).href;
+  const canonicalMeta = document.querySelector('link[rel="canonical"]');
+  const canonicalUrl = new URL(canonicalMeta ? canonicalMeta.href : location.href);
+  canonicalUrl.search = "";
+  canonicalUrl.searchParams.set("id", id);
+  const canonicalHref = canonicalUrl.href;
   const description = String(item.desc || `${item.title} - 影视猫影片详情`).replace(/\s+/g, " ").trim().slice(0, 180);
   document.title = `${item.title} - 影视猫`;
   const descriptionMeta = document.querySelector('meta[name="description"]');
   if (descriptionMeta) descriptionMeta.content = description;
-  const canonicalMeta = document.querySelector('link[rel="canonical"]');
-  if (canonicalMeta) canonicalMeta.href = canonicalUrl;
+  if (canonicalMeta) canonicalMeta.href = canonicalHref;
   const ogTitle = document.querySelector('meta[property="og:title"]');
   if (ogTitle) ogTitle.content = document.title;
   const ogDescription = document.querySelector('meta[property="og:description"]');
   if (ogDescription) ogDescription.content = description;
   const ogUrl = document.querySelector('meta[property="og:url"]');
-  if (ogUrl) ogUrl.content = canonicalUrl;
+  if (ogUrl) ogUrl.content = canonicalHref;
   if (pic) {
     let ogImage = document.querySelector('meta[property="og:image"]');
     if (!ogImage) {
@@ -571,7 +574,7 @@ async function initDetail() {
     structuredData.type = "application/ld+json";
     document.head.appendChild(structuredData);
   }
-  const schema = {"@context":"https://schema.org","@type":"CreativeWork","name":item.title,"description":description,"url":canonicalUrl,"inLanguage":"zh-CN"};
+  const schema = {"@context":"https://schema.org","@type":"CreativeWork","name":item.title,"description":description,"url":canonicalHref,"inLanguage":"zh-CN"};
   if (pic) schema.image = pic;
   structuredData.textContent = JSON.stringify(schema);
 
