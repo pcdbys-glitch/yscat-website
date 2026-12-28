@@ -151,13 +151,34 @@ async function runVaptcha(cfg) {
 }
 
 async function requestCaptcha() {
-  const response = await fetch("api/index.php?route=search/config", {cache:"no-store"});
-  if (!response.ok) throw new Error("验证服务暂时不可用");
-  const cfg = await response.json();
+  let response;
+  try {
+    response = await fetch("api/index.php?route=search/config", {
+      cache:"no-store",
+      headers:{"Accept":"application/json"}
+    });
+  } catch (_) {
+    throw new Error("无法连接本站搜索服务，请检查网站 API 是否正常运行");
+  }
+  let cfg;
+  try {
+    cfg = await response.json();
+  } catch (_) {
+    throw new Error("本站搜索配置接口返回了非 JSON 内容，请检查 PHP/API 部署");
+  }
+  if (!response.ok) {
+    const messages = {
+      verification_not_configured:"后台已启用人机验证，但验证服务凭据尚未配置",
+      invalid_captcha_config:"人机验证配置无效，请联系站点管理员",
+      internal_error:"本站后端发生异常，请检查 PHP 错误日志",
+      php_version_unsupported:"服务器 PHP 版本过低，无法运行搜索服务"
+    };
+    throw new Error(messages[cfg.error] || "本站搜索配置接口异常（HTTP " + response.status + "）");
+  }
   if (!cfg.enabled) return {provider:"",token:""};
   if (cfg.provider === "vaptcha") return {provider:"vaptcha",proof:await runVaptcha(cfg.vaptcha)};
   if (cfg.provider === "captchala") return {provider:"captchala",token:await runCaptchaLa(cfg.captchala)};
-  throw new Error("验证服务配置错误");
+  throw new Error("搜索验证配置不受支持");
 }
 
 // 记录搜索词到本地（原型统计；真实持久化与限流归后端）
