@@ -124,7 +124,12 @@ try {
     $route = $_GET['route'] ?? '';
     if (!is_string($route)) reply(400, ['error'=>'invalid_route']);
     if (PHP_VERSION_ID < 70200) reply(503, ['error'=>'php_version_unsupported']);
-    yscat_store_paths();
+    try {
+        yscat_store_paths();
+    } catch (Throwable $storageError) {
+        error_log('yscat storage unavailable: ' . $storageError->getMessage());
+        reply(503, ['error'=>'storage_unavailable']);
+    }
 
     // Public routes do not use a PHP session. Avoid holding a session lock
     // while a search/detail request waits for the upstream content provider.
