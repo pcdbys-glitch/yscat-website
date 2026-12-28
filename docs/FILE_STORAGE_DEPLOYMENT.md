@@ -1,0 +1,41 @@
+# PHP file storage deployment
+
+This revision does not use SQLite, MySQL, or another database. The admin UI and API share one store at `storage/data/state.php`.
+
+## Requirements
+
+- PHP 8.1 or newer.
+- PHP-FPM/web-server user can create and write `storage/data/`.
+- The `mbstring` extension is recommended for UTF-8 length validation.
+- No PDO SQLite extension is required.
+
+## Permissions
+
+The application creates `storage/data/` on first request with restrictive permissions and writes the state file with mode 0600 where the host permits it. The PHP-FPM user must own the directory or have write permission. Do not make the whole site writable.
+
+If the directory cannot be created automatically, create `storage/data` in the site root and grant write access to that directory only.
+
+## Nginx (宝塔)
+
+Add this rule inside the site's `server { }` block, then reload Nginx:
+
+```nginx
+location ^~ /storage/ {
+    deny all;
+    return 404;
+}
+```
+
+Keep the existing PHP-FPM handler for the rest of the site. The rule prevents HTTP access to state files, lock files, and temporary files. The PHP state file itself also returns an empty PHP value rather than printing its contents when executed.
+
+## Apache
+
+The repository includes `storage/.htaccess` with `Require all denied`. Ensure Apache allows overrides for this directory.
+
+## First login
+
+Open `/admin/install.php` and create the administrator account. If an earlier SQLite installation was never completed, no account is migrated: the new file store starts fresh. Existing SQLite files are not read or deleted by this version; back them up before removing them manually.
+
+## Troubleshooting
+
+If the admin reports that storage is unavailable, check the PHP-FPM error log and confirm that the PHP-FPM user can write to `storage/data/`. Database extensions and database credentials are not involved.
