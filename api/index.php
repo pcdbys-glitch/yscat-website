@@ -126,9 +126,14 @@ try {
     if (PHP_VERSION_ID < 70200) reply(503, ['error'=>'php_version_unsupported']);
     yscat_store_paths();
 
-    $secure = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
-    session_set_cookie_params(0, '/; samesite=Strict', '', $secure, true);
-    session_start();
+    // Public routes do not use a PHP session. Avoid holding a session lock
+    // while a search/detail request waits for the upstream content provider.
+    $sessionRoutes = ['install/status','install','session','login','logout','admin/search','admin/config'];
+    if (in_array($route, $sessionRoutes, true)) {
+        $secure = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
+        session_set_cookie_params(0, '/; samesite=Strict', '', $secure, true);
+        session_start();
+    }
     if ($route === 'install/status') {
         requireMethod('GET');
         $configured = (bool)yscat_store_credentials();
@@ -206,7 +211,7 @@ try {
         $ip = hash('sha256', $_SERVER['REMOTE_ADDR'] ?? 'unknown');
         $now = time();
         if (!yscat_store_rate_limit('search',$ip,60,10)) reply(429,['error'=>'rate_limited']);
-        // Search is closed unless an operator explicitly disables verification.
+        // Verification is optional by default and enforced server-side when enabled.
         // A browser-supplied token is not proof of verification.
         verifySearchCaptcha(is_array($data['captcha'] ?? null) ? $data['captcha'] : []);
         $searchSettings = yscat_search_settings();
