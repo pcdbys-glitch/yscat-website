@@ -73,7 +73,7 @@ layout('搜索服务', function () use ($settings, $stats, $error) {
     echo '<div class="admin-section-title">人机验证</div>';
     echo '<label class="admin-check"><input type="checkbox" name="captchaEnabled" value="1"'.(!empty($settings['captchaEnabled'])?' checked':'').'> 启用搜索人机验证</label>';
     echo '<label class="admin-field">验证服务<select name="captchaProvider"><option value="captchala"'.($settings['captchaProvider']==='captchala'?' selected':'').'>CaptchaLa</option><option value="vaptcha"'.($settings['captchaProvider']==='vaptcha'?' selected':'').'>VAPTCHA</option></select></label>';
-    field('captchaAppKey', 'CaptchaLa App Key', '', 'text');
+    field('captchaAppKey', 'CaptchaLa App Key', (string)$settings['captchaAppKey'], 'text');
     echo '<p class="admin-hint">'.(!empty($settings['captchaAppSecret'])?'App Secret 已保存；留空则保持原值。':'尚未配置 App Secret。').'</p>';
     field('captchaAppSecret', 'CaptchaLa App Secret（留空不修改）', '', 'password');
     field('vaptchaVid', 'VAPTCHA VID', (string)$settings['vaptchaVid']);
