@@ -1,6 +1,26 @@
 <?php
 declare(strict_types=1);
 
+// Keep PHP warnings and partial output out of JSON responses.
+ob_start();
+ini_set('display_errors', '0');
+ini_set('log_errors', '1');
+set_error_handler(static function (int $severity, string $message, string $file, int $line): bool {
+    if (!(error_reporting() & $severity)) return false;
+    throw new ErrorException($message, 0, $severity, $file, $line);
+});
+register_shutdown_function(static function (): void {
+    $error = error_get_last();
+    if ($error === null || !in_array($error['type'], [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR, E_USER_ERROR], true)) return;
+    error_log('yscat fatal: ' . $error['message']);
+    if (ob_get_level()) ob_clean();
+    if (!headers_sent()) {
+        http_response_code(500);
+        header('Content-Type: application/json; charset=utf-8');
+    }
+    echo '{"error":"internal_error"}';
+});
+
 // API entry point. Configure YSCAT_DB, YSCAT_ADMIN_USER and YSCAT_ADMIN_HASH
 // outside the web root. The password hash must be generated with password_hash().
 header('Content-Type: application/json; charset=utf-8');
@@ -8,6 +28,7 @@ header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
 
 function reply(int $status, array $body): never {
+    if (ob_get_level()) ob_clean();
     http_response_code($status);
     echo json_encode($body, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
     exit;
