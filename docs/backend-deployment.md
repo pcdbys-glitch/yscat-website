@@ -1,23 +1,42 @@
-# Backend deployment (first phase)
+# Backend deployment
 
-This branch is not production-ready until deployed and tested on the actual host.
+This branch uses a PHP file store. It does not require SQLite, MySQL, or PDO database drivers.
 
-Requirements: PHP 8.1+, PDO SQLite, mbstring, HTTPS. Configure PHP session storage outside the public web root. Set environment variables in the web server / PHP-FPM pool, not in committed files. `YSCAT_DB` is required for API access; `YSCAT_ADMIN_USER` and `YSCAT_ADMIN_HASH` are read only by the login route, so public config and detail requests do not depend on administrator credentials:
+## Requirements
 
-- YSCAT_DB: absolute SQLite file path in a private writable directory outside document root.
-- YSCAT_ADMIN_USER: administrator username.
-- YSCAT_ADMIN_HASH: output of password_hash() (e.g. php -r 'echo password_hash(readline("Password: "), PASSWORD_DEFAULT);').
+- PHP 7.2 or newer.
+- PHP-FPM/web-server user can create and write `storage/data/`.
+- PHP `mbstring` extension.
+- HTTPS for the site and content API.
+- PHP HTTPS stream access enabled.
 
-Do not use shell history or commit secrets. Back up SQLite with its backup API or a consistent snapshot. Restrict the database and its directory to the PHP service account. Verify the database path cannot be served by the web server. Enable HTTPS; the application does not trust forwarded HTTPS headers automatically, so configure the reverse proxy and PHP-FPM correctly. Set session.use_strict_mode=1, session.use_only_cookies=1 and a private session save path. Login limiting uses REMOTE_ADDR; shared reverse-proxy addresses may cause shared limits. Configure the web server to supply a trustworthy client address, never trust user-provided forwarding headers directly.
+## Storage and first setup
 
-API: GET session, POST login, POST logout, GET config, authenticated GET/PUT admin/config. Mutations require X-CSRF-Token obtained from session or login. Public config currently only exposes non-secret text fields.
+The application stores administrator credentials and settings in `storage/data/state.php`. Open `/admin/install.php` once to create the first administrator. The password is stored using `password_hash()`. Do not make the whole site writable; only the storage directory needs write access.
 
-Remaining work: connect public pages to config, migrate captcha and content APIs, implement password rotation and session expiry, add automated and deployment integration tests. Do not use the old static admin script or publish this branch as a finished release.
+For Nginx (宝塔), deny direct requests to `/storage/` in the site's server block:
 
-## Content detail proxy
+```nginx
+location ^~ /storage/ {
+    deny all;
+    return 404;
+}
+```
 
-Set `YSCAT_CONTENT_API` to the exact trusted HTTPS AppleCMS API endpoint (without query string), e.g. `https://example.invalid/api.php/provide/vod/`. This is a deployment example, not the actual upstream. Enable PHP HTTPS stream access and verify TLS. The proxy requests detail by numeric ID, disables redirects, limits the response to 1 MiB and uses a five-second timeout. Test a known ID, nonexistent ID and invalid ID before release. This endpoint is read-only and does not provide search or captcha verification.
+The PHP state file returns a PHP array and does not print its contents when requested directly, but the web-server deny rule is still required.
+
+## Search service
+
+The search proxy uses the AppleCMS Provide API. The default endpoint is:
+
+`https://ysmao.cc/api.php/provide/vod/`
+
+Search uses `ac=list&wd=关键词&pg=1&pagesize=30`; detail lookup uses `ac=detail&ids=影片ID`. Configure or change the endpoint in **后台 → 搜索服务**. The endpoint must be HTTPS and must not include a query string.
+
+Human verification is disabled by default so a fresh installation can search immediately. Enable CaptchaLa or VAPTCHA only after entering the corresponding credentials in the search service settings. Secret keys are stored only in the private PHP file store and are never included in public configuration responses.
+
+Search statistics count only successful searches that return at least one valid result. Empty results and failed requests are not counted.
 
 ## Automated checks
 
-The backend maintenance branch runs `.github/workflows/backend-checks.yml` on push. It checks PHP and JavaScript syntax, public configuration, login/CSRF, settings persistence, invalid detail IDs and unauthorized writes. These smoke tests use a temporary SQLite database and do not contact the real content provider. A passing workflow does not verify production proxy routing, captcha, or the live AppleCMS response.
+GitHub Actions runs PHP syntax checks on PHP 7.2 and 8.2, JavaScript syntax checks, and API smoke tests. Automated tests do not prove that the production content provider is online or that the production server has correct DNS, TLS, and filesystem permissions. Test the configured endpoint from the live site after deployment.
