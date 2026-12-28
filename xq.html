@@ -5,36 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>影视详情 - 影视猫</title>
   <meta name="description" content="影视内容详情：海报、评分、主演与简介，影视猫聚合入口。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="影视猫" />
+  <meta property="og:title" content="影视详情 - 影视猫" />
+  <meta property="og:description" content="影视内容详情：海报、评分、主演与简介，影视猫聚合入口。" />
+  <meta property="og:url" content="https://yscat.cc/xq.html" />
   <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1" />
   <!-- canonical 由后端按影片 id 输出，如 https://yscat.cc/xq.html?id=123 -->
   <link rel="canonical" href="https://yscat.cc/xq.html" />
   <link rel="stylesheet" href="assets/css/style.css" />
 
-  <!--
-    结构化数据占位：接入详情接口后，由后端按影片类型注入真实字段。
-    电视剧/综艺/短剧用 TVSeries，电影用 Movie；字段含 name / image / description /
-    aggregateRating / actor / datePublished。下方模板仅供原型占位，正式上线须替换为真实数据。
-  -->
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "Movie",
-        "name": "影片名称",
-        "description": "影片简介，由后端按影片 id 注入。",
-        "inLanguage": "zh-CN"
-      },
-      {
-        "@type": "BreadcrumbList",
-        "itemListElement": [
-          { "@type": "ListItem", "position": 1, "name": "首页", "item": "https://yscat.cc/" },
-          { "@type": "ListItem", "position": 2, "name": "详情" }
-        ]
-      }
-    ]
-  }
-  </script>
+  <!-- 影片结构化数据由 app.js 在成功取得真实详情后生成。 -->
+
 </head>
 <body>
 
