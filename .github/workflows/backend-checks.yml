@@ -32,7 +32,7 @@ jobs:
           export YSCAT_ADMIN_HASH="$(php -r 'echo password_hash("test-password", PASSWORD_DEFAULT);')"
           php -S 127.0.0.1:8099 -t . > "$RUNNER_TEMP/php.log" 2>&1 &
           server=$!
-          trap 'kill "$server" 2>/dev/null || true' EXIT
+          trap 'kill "$server" 2>/dev/null || true; cat "$RUNNER_TEMP/php.log"' EXIT
           for i in {1..30}; do
             if curl -fsS 'http://127.0.0.1:8099/api/?route=config' > "$RUNNER_TEMP/config.json"; then break; fi
             sleep 1
