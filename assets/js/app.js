@@ -91,16 +91,38 @@ function loadCaptchaConfig() {
   };
 }
 
-// 按需注入外部脚本，已存在则直接 resolve
+// 按需注入外部脚本；区分加载中、成功和失败，避免失败脚本被误判为已加载。
 function loadScript(src) {
   return new Promise((resolve, reject) => {
-    if (document.querySelector('script[src="' + src + '"]')) { resolve(); return; }
-    const el = document.createElement("script");
-    el.src = src;
-    el.async = true;
-    el.onload = () => resolve();
-    el.onerror = () => reject(new Error("captcha_script_failed"));
-    document.head.appendChild(el);
+    let el = document.querySelector('script[src="' + src + '"]');
+    if (el && el.dataset.loadState === "loaded") { resolve(); return; }
+    if (el && el.dataset.loadState === "failed") {
+      el.remove();
+      el = null;
+    }
+    const finish = (error) => {
+      clearTimeout(timer);
+      if (error) {
+        if (el) el.dataset.loadState = "failed";
+        reject(error);
+      } else {
+        el.dataset.loadState = "loaded";
+        resolve();
+      }
+    };
+    const timer = setTimeout(() => finish(new Error("captcha_script_timeout")), 15000);
+    if (!el) {
+      el = document.createElement("script");
+      el.src = src;
+      el.async = true;
+      el.dataset.loadState = "loading";
+      el.addEventListener("load", () => finish(), {once:true});
+      el.addEventListener("error", () => finish(new Error("captcha_script_failed")), {once:true});
+      document.head.appendChild(el);
+    } else {
+      el.addEventListener("load", () => finish(), {once:true});
+      el.addEventListener("error", () => finish(new Error("captcha_script_failed")), {once:true});
+    }
   });
 }
 
@@ -115,9 +137,15 @@ function runCaptchaLa(cfg) {
     };
     const timer = setTimeout(() => finish(new Error("验证超时，请重试")), 60000);
     loadScript(CAPTCHALA_CDN).then(() => {
+      if (typeof window.loadCaptchala !== "function") {
+        finish(new Error("验证码 SDK 初始化入口不存在"));
+        return;
+      }
       window.loadCaptchala(() => {
         try {
+          if (!window.Captchala || typeof window.Captchala.init !== "function") throw new Error("sdk_unavailable");
           inst = window.Captchala.init({appKey:cfg.appKey, product:"bind", action:"search", lang:cfg.lang});
+          if (!inst || typeof inst.verify !== "function") throw new Error("instance_unavailable");
           inst.onSuccess(res => res && res.token ? finish(null,res.token) : finish(new Error("验证票据无效")));
           inst.onError(() => finish(new Error("验证失败，请重试")));
           inst.onClose(() => finish(new Error("已取消验证")));
