@@ -17,10 +17,10 @@ button, input, textarea, select { font: inherit; }
 .admin-main { width: min(100% - 56px, 1120px); min-height: 100vh; margin: auto; display: grid; align-content: start; gap: 18px; padding: 42px 0 64px; }
 .admin-card { padding: clamp(24px, 4vw, 40px); border: 1px solid var(--line); border-radius: 18px; background: var(--surface); box-shadow: 0 8px 30px rgba(20,32,56,.045); }
 .admin-card h1 { margin: 0 0 22px; font-size: clamp(27px, 3vw, 36px); line-height: 1.25; letter-spacing: -.035em; font-weight: 720; }
-.admin-card nav { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; padding: 16px 22px; }
-.admin-card nav a { color: #475467; text-decoration: none; font-size: 14px; font-weight: 600; }
-.admin-card nav a:hover { color: var(--accent); }
-.admin-card nav form { margin-left: auto; }
+.admin-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; padding: 16px 22px; }
+.admin-nav a { color: #475467; text-decoration: none; font-size: 14px; font-weight: 600; }
+.admin-nav a:hover { color: var(--accent); }
+.admin-nav form { margin-left: auto; }
 .admin-form { display: grid; gap: 18px; max-width: 760px; }
 .admin-field { display: grid; gap: 7px; color: #475467; font-size: 14px; font-weight: 620; }
 .admin-field input, .admin-field textarea, .admin-field select { width: 100%; min-width: 0; min-height: 48px; padding: 11px 14px; color: var(--text); background: #fff; border: 1px solid #d8dee8; border-radius: 10px; outline: none; }
@@ -51,5 +51,5 @@ button, input, textarea, select { font: inherit; }
 #login-view { width: min(100%, 460px); justify-self: center; }
 #status { justify-self: center; color: var(--muted); }
 #status:empty { display: none; }
-@media (max-width: 640px) { .admin-main { width: calc(100% - 28px); padding: 18px 0 36px; } .admin-card { padding: 22px; border-radius: 14px; } .admin-card nav { gap: 12px 16px; } .admin-card nav form { width: 100%; margin-left: 0; } .admin-card h1 { font-size: 28px; } }
+@media (max-width: 640px) { .admin-main { width: calc(100% - 28px); padding: 18px 0 36px; } .admin-card { padding: 22px; border-radius: 14px; } .admin-nav { gap: 12px 16px; } .admin-nav form { width: 100%; margin-left: 0; } .admin-card h1 { font-size: 28px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; } }
