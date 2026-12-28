@@ -146,7 +146,6 @@ async function runVaptcha(cfg) {
     return {token:result.token,knock:result.knock,dfu:result.dfu,ip:result.ip};
   } finally {
     clearTimeout(timer);
-    if (typeof instance.reset === "function") instance.reset();
   }
 }
 
