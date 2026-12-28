@@ -114,7 +114,7 @@ try {
     yscat_store_paths();
 
     $secure = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
-    session_set_cookie_params(['lifetime'=>0,'path'=>'/','secure'=>$secure,'httponly'=>true,'samesite'=>'Strict']);
+    session_set_cookie_params(0, '/; samesite=Strict', '', $secure, true);
     session_start();
     if ($route === 'install/status') {
         requireMethod('GET');
