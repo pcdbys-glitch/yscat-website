@@ -13,16 +13,21 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.2'
-          extensions: pdo_sqlite, mbstring
+          extensions: mbstring
       - name: Syntax checks
         run: |
           php -l api/index.php
+          php -l admin/includes/file-store.php
+          php -l admin/includes/bootstrap.php
+          php -l admin/install.php
+          php -l admin/login.php
+          php -l admin/logout.php
+          php -l admin/settings.php
           for file in assets/js/*.js; do node --check "$file"; done
       - name: API smoke test
         shell: bash
         run: |
           set -euo pipefail
-          export YSCAT_DB="$RUNNER_TEMP/yscat.sqlite"
           export YSCAT_ADMIN_USER="test-admin"
           export YSCAT_ADMIN_HASH="$(php -r 'echo password_hash("test-password", PASSWORD_DEFAULT);')"
           php -S 127.0.0.1:8099 -t . > "$RUNNER_TEMP/php.log" 2>&1 &
