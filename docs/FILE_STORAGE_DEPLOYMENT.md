@@ -34,7 +34,9 @@ The repository includes `storage/.htaccess` with `Require all denied`. Ensure Ap
 
 ## First login
 
-Open `/admin/install.php` and create the administrator account. If an earlier SQLite installation was never completed, no account is migrated: the new file store starts fresh. Existing SQLite files are not read or deleted by this version; back them up before removing them manually.
+Open `/admin/install.php` once to create `storage/data/`, then create `storage/data/install.key` containing a random string of at least 32 characters. Refresh the installer and enter this key to create the administrator account. The file-based key is deleted after a successful install. Alternatively, set `YSCAT_INSTALL_KEY` in the PHP-FPM environment and remove it after installation. Without a valid key the installer stays locked; public search remains available without installing the admin backend.
+
+If an earlier SQLite installation was never completed, no account is migrated: the new file store starts fresh. Existing SQLite files are not read or deleted by this version; back them up before removing them manually.
 
 ## Troubleshooting
 
