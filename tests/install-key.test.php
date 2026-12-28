@@ -24,4 +24,4 @@ if (yscat_install_key() !== $envKey) {
 }
 
 putenv('YSCAT_INSTALL_KEY' . ($originalEnv === false ? '' : '=' . $originalEnv));
-fwrite(STDOUT, "Install key tests passed.\\n");
+fwrite(STDOUT, "Install key tests passed.\n");
