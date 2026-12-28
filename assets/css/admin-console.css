@@ -54,3 +54,5 @@ button, input, textarea, select { font: inherit; }
 #status:empty { display: none; }
 @media (max-width: 640px) { .admin-main { width: calc(100% - 28px); padding: 18px 0 36px; } .admin-card { padding: 22px; border-radius: 14px; } .admin-nav { gap: 12px 16px; } .admin-nav form { width: 100%; margin-left: 0; } .admin-card h1 { font-size: 28px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; } }
+
+.admin-default-submit { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
