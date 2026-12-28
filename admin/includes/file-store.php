@@ -101,10 +101,26 @@ function yscat_store_credentials(): ?array {
     $value = yscat_store_get('admin_credentials');
     return is_array($value) && isset($value['username'], $value['hash']) ? [$value['username'], $value['hash']] : null;
 }
+function yscat_install_key(): string {
+    $environmentKey = getenv('YSCAT_INSTALL_KEY');
+    if (is_string($environmentKey) && strlen($environmentKey) >= 32 && strlen($environmentKey) <= 1024) return $environmentKey;
+    $paths = yscat_store_paths();
+    $keyFile = dirname($paths[0]) . '/install.key';
+    if (!is_file($keyFile) || !is_readable($keyFile)) return '';
+    $contents = @file_get_contents($keyFile, false, null, 0, 1025);
+    if (!is_string($contents)) return '';
+    $key = trim($contents);
+    return strlen($key) >= 32 && strlen($key) <= 1024 ? $key : '';
+}
 function yscat_store_install(string $username, string $hash): bool {
-    return yscat_store_update(static function (&$state) use ($username, $hash): bool {
+    $installed = yscat_store_update(static function (&$state) use ($username, $hash): bool {
         if (!empty($state['admin_credentials']) || (getenv('YSCAT_ADMIN_USER') && getenv('YSCAT_ADMIN_HASH'))) return false;
         $state['admin_credentials'] = ['username'=>$username, 'hash'=>$hash, 'created_at'=>time()];
         return true;
     });
+    if ($installed) {
+        $paths = yscat_store_paths();
+        @unlink(dirname($paths[0]) . '/install.key');
+    }
+    return $installed;
 }
