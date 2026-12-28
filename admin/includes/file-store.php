@@ -34,6 +34,7 @@ function yscat_store_update(callable $callback): mixed {
         @chmod($tmp, 0600);
         if (!@rename($tmp, $file)) { @unlink($tmp); throw new RuntimeException('Cannot commit storage'); }
         @chmod($file, 0600);
+        if (function_exists('opcache_invalidate')) @opcache_invalidate($file, true);
         flock($lock, LOCK_UN);
         return $result;
     } finally {
