@@ -37,4 +37,7 @@ function notice(string $s): void { if ($s!=='') echo '<p role="alert">'.esc($s).
 function field(string $name,string $label,string $value='',string $type='text',bool $required=false): void {
     echo '<label class="admin-field">'.esc($label).'<input name="'.esc($name).'" type="'.esc($type).'" value="'.esc($value).'"'.($required?' required':'').'></label>';
 }
+function textareaField(string $name,string $label,string $value='',int $rows=4): void {
+    echo '<label class="admin-field">'.esc($label).'<textarea name="'.esc($name).'" rows="'.max(2,min(10,$rows)).'">'.esc($value).'</textarea></label>';
+}
 function button(string $s): void { echo '<button class="admin-btn admin-btn--primary">'.esc($s).'</button>'; }
