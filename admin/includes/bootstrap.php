@@ -4,7 +4,7 @@ require_once __DIR__ . '/file-store.php';
 header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
 try {
-    if (PHP_VERSION_ID < 80100) throw new RuntimeException('PHP 8.1 or newer is required');
+    if (PHP_VERSION_ID < 70200) throw new RuntimeException('PHP 7.2 or newer is required');
     yscat_store_paths();
     $secure = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
     session_set_cookie_params(['lifetime'=>0,'path'=>'/','secure'=>$secure,'httponly'=>true,'samesite'=>'Strict']);
