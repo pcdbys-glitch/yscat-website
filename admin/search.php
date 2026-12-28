@@ -3,7 +3,7 @@ require __DIR__.'/includes/bootstrap.php';
 requireAdmin();
 
 $defaults = [
-    'contentApi' => 'https://ysmao.cc/api.php/provide/vod/',
+    'contentApi' => ((getenv('YSCAT_CONTENT_API') !== false && getenv('YSCAT_CONTENT_API') !== '') ? getenv('YSCAT_CONTENT_API') : 'https://ysmao.cc/api.php/provide/vod/'),
     'captchaEnabled' => false,
     'captchaProvider' => 'captchala',
     'captchaAppKey' => '',
