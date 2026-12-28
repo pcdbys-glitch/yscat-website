@@ -137,9 +137,17 @@ async function runVaptcha(cfg) {
     document.body.appendChild(anchor);
   }
   const instance = await window.vaptcha({vid:cfg.vid,container:"#vaptcha-container",lang:cfg.lang});
-  const result = await instance.validate();
-  if (!result || !result.token || !result.knock || !result.ip || typeof result.dfu !== "string") throw new Error("验证未完成，请重试");
-  return {token:result.token,knock:result.knock,dfu:result.dfu,ip:result.ip};
+  let timer;
+  try {
+    const result = await Promise.race([instance.validate(), new Promise((_,reject) => {
+      timer = setTimeout(() => reject(new Error("验证超时，请重试")), 60000);
+    })]);
+    if (!result || !result.token || !result.knock || !result.ip || typeof result.dfu !== "string") throw new Error("验证未完成，请重试");
+    return {token:result.token,knock:result.knock,dfu:result.dfu,ip:result.ip};
+  } finally {
+    clearTimeout(timer);
+    if (typeof instance.reset === "function") instance.reset();
+  }
 }
 
 async function requestCaptcha() {
