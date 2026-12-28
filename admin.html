@@ -7,7 +7,17 @@
 </head>
 <body class="admin-console">
 <main class="admin-main">
-<section class="admin-card" id="login-view" aria-labelledby="login-title">
+<section class="admin-card" id="install-view" hidden>
+<h1>安装影视猫后台</h1>
+<p>首次使用请创建管理员账号。安装完成后将自动锁定。</p>
+<form id="install-form" class="admin-form">
+<label class="admin-field">管理员用户名<input name="username" autocomplete="username" pattern="[A-Za-z0-9_.-]{4,32}" required></label>
+<label class="admin-field">管理员密码<input name="password" type="password" autocomplete="new-password" minlength="12" maxlength="72" required></label>
+<label class="admin-field">确认密码<input name="confirm" type="password" autocomplete="new-password" required></label>
+<button class="admin-btn admin-btn--primary">完成安装</button>
+</form>
+</section>
+<section class="admin-card" id="login-view" hidden aria-labelledby="login-title">
 <h1 id="login-title">影视猫后台</h1>
 <form id="login-form" class="admin-form">
 <label class="admin-field">用户名<input name="username" autocomplete="username" required></label>
