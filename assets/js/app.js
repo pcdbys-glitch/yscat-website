@@ -96,7 +96,7 @@ function loadScript(src) {
   });
 }
 
-// CaptchaLa：bind 模式绑定到提交按钮，通过后 onSuccess 返回 pt_ 票据
+// CaptchaLa：点击搜索后打开验证弹窗，通过后 onSuccess 返回 pt_ 票据
 function runCaptchaLa(cfg) {
   return new Promise((resolve, reject) => {
     let inst;
@@ -358,6 +358,9 @@ async function fetchSearchResults(kw, captcha) {
       verification_failed: "人机验证未通过，请重新验证",
       verification_unavailable: "人机验证服务暂时不可用，请稍后再试",
       content_not_configured: "影片搜索服务尚未配置",
+      storage_unavailable: "本站文件存储目录不可用，请联系站点管理员",
+      internal_error: "本站后端发生异常，请稍后再试",
+      php_version_unsupported: "服务器 PHP 版本过低，无法运行搜索服务",
       content_unavailable: "影片搜索服务暂时不可用，请稍后再试",
       invalid_content_response: "影片搜索服务返回异常",
       rate_limited: "搜索过于频繁，请稍后再试",
