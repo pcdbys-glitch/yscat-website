@@ -18,7 +18,10 @@ function yscat_store_paths(): array {
     // which can be inaccurate with ACLs and cached stat results.
     clearstatcache(true, $dir);
     $probe = @tempnam($dir, '.write-check-');
-    if ($probe === false) throw new RuntimeException('PHP cannot create files in storage/data; check the directory owner and write permission');
+    if ($probe === false || realpath(dirname($probe)) !== realpath($dir)) {
+        if ($probe !== false) @unlink($probe);
+        throw new RuntimeException('PHP cannot create files in storage/data; check the directory owner and write permission');
+    }
     @unlink($probe);
     $cachedPaths = [$dir . '/state.php', $dir . '/state.lock'];
     return $cachedPaths;
