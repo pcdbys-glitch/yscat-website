@@ -49,7 +49,6 @@ try {
     $dbPath = envRequired('YSCAT_DB');
     if (!str_starts_with($dbPath, DIRECTORY_SEPARATOR) || !is_dir(dirname($dbPath)) || !is_writable(dirname($dbPath)))
         reply(503, ['error' => 'invalid_storage']);
-    if (!preg_match('/^\$(2[aby]|argon2id|argon2i)\$/', $adminHash)) reply(503, ['error' => 'invalid_password_hash']);
     $db = new PDO('sqlite:' . $dbPath, null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
     $db->exec('PRAGMA busy_timeout=5000');
     $db->exec('CREATE TABLE IF NOT EXISTS settings (id INTEGER PRIMARY KEY CHECK(id=1), data TEXT NOT NULL)');
@@ -73,7 +72,6 @@ try {
         requireMethod('POST'); csrf();
         $adminUser = envRequired('YSCAT_ADMIN_USER');
         $adminHash = envRequired('YSCAT_ADMIN_HASH');
-        if (!preg_match('/^\\$(2[aby]|argon2id|argon2i)\\$/', $adminHash)) reply(503, ['error' => 'invalid_password_hash']);
         $data = body();
         $user = $data['username'] ?? '';
         $pass = $data['password'] ?? '';
@@ -106,6 +104,47 @@ try {
         $_SESSION = [];
         session_regenerate_id(true);
         reply(200, ['ok'=>true, 'csrf'=>token()]);
+    }
+    if ($route === 'search') {
+        requireMethod('POST');
+        $data = body();
+        $kw = $data['q'] ?? '';
+        if (!is_string($kw)) reply(400,['error'=>'invalid_keyword']);
+        $kw = trim(preg_replace('/[\\x00-\\x1F\\x7F]/u','',$kw) ?? '');
+        if ($kw === '' || mb_strlen($kw) > 30) reply(400,['error'=>'invalid_keyword']);
+        // Search is closed unless an operator explicitly disables verification.
+        // A browser-supplied token is not proof of verification.
+        if (getenv('YSCAT_SEARCH_VERIFICATION') !== 'disabled') reply(503,['error'=>'verification_not_configured']);
+        $ip = hash('sha256', $_SERVER['REMOTE_ADDR'] ?? 'unknown');
+        $now = time();
+        $db->beginTransaction();
+        $db->exec('CREATE TABLE IF NOT EXISTS search_attempts (ip TEXT NOT NULL, attempted INTEGER NOT NULL)');
+        $db->exec('CREATE INDEX IF NOT EXISTS search_attempts_idx ON search_attempts(ip,attempted)');
+        $db->prepare('DELETE FROM search_attempts WHERE attempted < ?')->execute([$now-60]);
+        $q=$db->prepare('SELECT COUNT(*) FROM search_attempts WHERE ip=? AND attempted>=?');
+        $q->execute([$ip,$now-60]);
+        if ((int)$q->fetchColumn() >= 10) { $db->commit(); reply(429,['error'=>'rate_limited']); }
+        $db->prepare('INSERT INTO search_attempts VALUES (?,?)')->execute([$ip,$now]);
+        $db->commit();
+        $endpoint=getenv('YSCAT_CONTENT_API');
+        if (!$endpoint) reply(503,['error'=>'content_not_configured']);
+        $url=filter_var($endpoint,FILTER_VALIDATE_URL);
+        if (!$url || parse_url($url,PHP_URL_SCHEME)!=='https' || parse_url($url,PHP_URL_USER) || parse_url($url,PHP_URL_PASS) || parse_url($url,PHP_URL_QUERY) || parse_url($url,PHP_URL_FRAGMENT)) reply(503,['error'=>'invalid_content_endpoint']);
+        $context=stream_context_create(['http'=>['timeout'=>5,'follow_location'=>0,'ignore_errors'=>true,'header'=>"Accept: application/json\\r\\nConnection: close\\r\\n"]]);
+        $upstream=@file_get_contents($url.'?'.http_build_query(['ac'=>'detail','wd'=>$kw,'pg'=>1]),false,$context,0,1048577);
+        if ($upstream===false || strlen($upstream)>1048576 || !preg_match('/^HTTP\\/\\S+ 200\\b/',$http_response_header[0]??'')) reply(502,['error'=>'content_unavailable']);
+        $payload=json_decode($upstream,true);
+        if (!is_array($payload) || !isset($payload['list']) || !is_array($payload['list'])) reply(502,['error'=>'invalid_content_response']);
+        $items=[];
+        foreach (array_slice($payload['list'],0,30) as $vod) {
+            if (!is_array($vod)) continue;
+            $id=(string)($vod['vod_id']??'');
+            $title=$vod['vod_name']??'';
+            if (!preg_match('/^[1-9][0-9]{0,15}$/D',$id) || !is_string($title) || trim($title)==='') continue;
+            $clean=static fn($v,$limit)=>is_string($v)?mb_substr(trim(strip_tags($v)),0,$limit):'';
+            $items[]=['id'=>$id,'title'=>$clean($title,200),'pic'=>$clean($vod['vod_pic']??'',2000),'rate'=>$clean((string)(($vod['vod_douban_score']??'')?:($vod['vod_score']??'')),20),'cast'=>$clean($vod['vod_actor']??'',500),'desc'=>$clean($vod['vod_content']??$vod['vod_blurb']??'',3000)];
+        }
+        reply(200,['items'=>$items]);
     }
     if ($route === 'detail') {
         requireMethod('GET');
