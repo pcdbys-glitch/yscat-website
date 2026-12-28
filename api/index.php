@@ -252,7 +252,10 @@ try {
         $endpoint = trim((string)($searchSettings['contentApi'] ?? ''));
         if ($endpoint === '') reply(503,['error'=>'content_not_configured']);
         $url = filter_var($endpoint, FILTER_VALIDATE_URL);
-        if (!$url || parse_url($url, PHP_URL_SCHEME) !== 'https' || parse_url($url, PHP_URL_USER) || parse_url($url, PHP_URL_PASS) || parse_url($url, PHP_URL_QUERY) || parse_url($url, PHP_URL_FRAGMENT))
+        $scheme = $url ? parse_url($url, PHP_URL_SCHEME) : '';
+        $host = $url ? strtolower((string)parse_url($url, PHP_URL_HOST)) : '';
+        $localHttp = $scheme === 'http' && in_array($host, ['127.0.0.1','localhost','::1'], true);
+        if (!$url || ($scheme !== 'https' && !$localHttp) || parse_url($url, PHP_URL_USER) || parse_url($url, PHP_URL_PASS) || parse_url($url, PHP_URL_QUERY) || parse_url($url, PHP_URL_FRAGMENT))
             reply(503,['error'=>'invalid_content_endpoint']);
         $context = stream_context_create(['http'=>[
             'timeout'=>5,'follow_location'=>0,'ignore_errors'=>true,
