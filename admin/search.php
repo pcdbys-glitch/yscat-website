@@ -27,7 +27,7 @@ function yscat_test_content_api($endpoint, $keyword) {
     $url = $endpoint . '?' . http_build_query(['ac'=>'list','wd'=>$keyword,'pg'=>1,'pagesize'=>5]);
     $context = stream_context_create(['http'=>[
         'timeout'=>8,'follow_location'=>0,'ignore_errors'=>true,
-        'header'=>"Accept: application/json\\r\\nConnection: close\\r\\n"
+        'header'=>"Accept: application/json\r\nConnection: close\r\n"
     ]]);
     $body = @file_get_contents($url, false, $context, 0, 1048577);
     $statusLine = isset($http_response_header[0]) ? $http_response_header[0] : '';
