@@ -27,7 +27,7 @@ header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
 
-function reply(int $status, array $body): never {
+function reply(int $status, array $body): void {
     if (ob_get_level()) ob_clean();
     http_response_code($status);
     echo json_encode($body, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
@@ -42,8 +42,8 @@ function body(): array {
     if ((int)($_SERVER['CONTENT_LENGTH'] ?? 0) > 32768) reply(413, ['error' => 'too_large']);
     $raw = file_get_contents('php://input', false, null, 0, 32769);
     if (strlen($raw) > 32768) reply(413, ['error' => 'too_large']);
-    try { $data = json_decode($raw, true, 16, JSON_THROW_ON_ERROR); }
-    catch (JsonException) { reply(400, ['error' => 'invalid_json']); }
+    try { $data = json_decode($raw, true, 16); }
+    catch (JsonException $e) { reply(400, ['error' => 'invalid_json']); }
     if (!is_array($data)) reply(400, ['error' => 'invalid_json']);
     return $data;
 }
@@ -63,7 +63,7 @@ function auth(): void {
     $_SESSION['last_seen'] = time();
 }
 function token(): string {
-    return $_SESSION['csrf'] ??= bin2hex(random_bytes(32));
+    if (empty($_SESSION['csrf'])) $_SESSION['csrf'] = bin2hex(random_bytes(32)); return $_SESSION['csrf'];
 }
 
 function verifySearchCaptcha(array $captcha): void {
@@ -91,9 +91,9 @@ function verifySearchCaptcha(array $captcha): void {
         reply(403, ['error'=>'verification_required']);
     $key = envRequired('YSCAT_CAPTCHA_APP_KEY');
     $secret = envRequired('YSCAT_CAPTCHA_APP_SECRET');
-    if (str_contains($key, "\r") || str_contains($key, "\n") || str_contains($secret, "\r") || str_contains($secret, "\n"))
+    if (strpos($key, "\r") !== false || strpos($key, "\n") !== false || strpos($secret, "\r") !== false || strpos($secret, "\n") !== false)
         reply(503, ['error'=>'invalid_captcha_config']);
-    $payload = json_encode(['pass_token'=>$ticket, 'expected_action'=>'search'], JSON_THROW_ON_ERROR);
+    $payload = json_encode(['pass_token'=>$ticket, 'expected_action'=>'search']);
     $context = stream_context_create(['http'=>[
         'method'=>'POST','timeout'=>5,'follow_location'=>0,'ignore_errors'=>true,
         'header'=>"Content-Type: application/json\r\nX-App-Key: ".$key."\r\nX-App-Secret: ".$secret."\r\nConnection: close\r\n",
@@ -110,7 +110,7 @@ function verifySearchCaptcha(array $captcha): void {
 try {
     $route = $_GET['route'] ?? '';
     if (!is_string($route)) reply(400, ['error'=>'invalid_route']);
-    if (PHP_VERSION_ID < 80100) reply(503, ['error'=>'php_version_unsupported']);
+    if (PHP_VERSION_ID < 70200) reply(503, ['error'=>'php_version_unsupported']);
     yscat_store_paths();
 
     $secure = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
@@ -207,7 +207,7 @@ try {
             $id=(string)($vod['vod_id']??'');
             $title=$vod['vod_name']??'';
             if (!preg_match('/^[1-9][0-9]{0,15}$/D',$id) || !is_string($title) || trim($title)==='') continue;
-            $clean=static fn($v,$limit)=>is_string($v)?mb_substr(trim(strip_tags($v)),0,$limit):'';
+            $clean=static function($v,$limit) { return is_string($v) ? mb_substr(trim(strip_tags($v)),0,$limit) : ''; };
             $items[]=['id'=>$id,'title'=>$clean($title,200),'pic'=>$clean($vod['vod_pic']??'',2000),'rate'=>$clean((string)(($vod['vod_douban_score']??'')?:($vod['vod_score']??'')),20),'cast'=>$clean($vod['vod_actor']??'',500),'desc'=>$clean($vod['vod_content']??$vod['vod_blurb']??'',3000)];
         }
         reply(200,['items'=>$items]);
