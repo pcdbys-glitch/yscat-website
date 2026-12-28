@@ -272,11 +272,18 @@ function initAutoScroll(box) {
   }, { passive: true });
 
   // 内容变化或窗口尺寸变化后再判断是否需要滚动
-  const resizeObserver = new ResizeObserver(() => {
-    if (!canScroll()) stop();
-    else start();
-  });
-  resizeObserver.observe(box);
+  if (typeof ResizeObserver !== "undefined") {
+    const resizeObserver = new ResizeObserver(() => {
+      if (!canScroll()) stop();
+      else start();
+    });
+    resizeObserver.observe(box);
+  } else {
+    window.addEventListener("resize", () => {
+      if (!canScroll()) stop();
+      else start();
+    }, {passive:true});
+  }
 
   start();
   // 页面不可见时暂停，回到前台再恢复
@@ -508,7 +515,7 @@ async function initDetail() {
   if (!root) return;
 
   const id = getQueryParam("id");
-  // 原型阶段：优先用本地最近记录补全；接接口后可按 id 拉取详情
+  // 先按 ID 请求服务端详情；仅在网络故障时回退到本地最近浏览缓存
   if (!/^[1-9]\d{0,15}$/.test(id)) {
     root.style.display = "none";
     emptyEl.style.display = "block";
