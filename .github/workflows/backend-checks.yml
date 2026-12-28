@@ -45,6 +45,8 @@ jobs:
           curl -fsS -b "$RUNNER_TEMP/cookies" -X PUT -H "X-CSRF-Token: $token" -H 'Content-Type: application/json' --data '{"siteName":"test"}' 'http://127.0.0.1:8099/api/?route=admin/config' > /dev/null
           curl -fsS 'http://127.0.0.1:8099/api/?route=config' > "$RUNNER_TEMP/config.json"
           php -r '$v=json_decode(file_get_contents($argv[1]),true); if (($v["config"]["siteName"] ?? null) !== "test") exit(1);' "$RUNNER_TEMP/config.json"
+          curl -fsS 'http://127.0.0.1:8099/storage/data/state.php' > "$RUNNER_TEMP/state-response.txt"
+          test ! -s "$RUNNER_TEMP/state-response.txt"
           code=$(curl -sS -o /dev/null -w '%{http_code}' 'http://127.0.0.1:8099/api/?route=detail&id=abc')
           test "$code" = 400
           code=$(curl -sS -o /dev/null -w '%{http_code}' -X PUT -H 'Content-Type: application/json' --data '{}' 'http://127.0.0.1:8099/api/?route=admin/config')
