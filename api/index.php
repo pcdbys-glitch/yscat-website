@@ -45,6 +45,32 @@ function token(): string {
     return $_SESSION['csrf'] ??= bin2hex(random_bytes(32));
 }
 
+function verifySearchCaptcha(array $captcha): void {
+    $provider = getenv('YSCAT_SEARCH_VERIFICATION');
+    if ($provider === 'disabled') return;
+    if ($provider !== 'captchala') reply(503, ['error'=>'verification_not_configured']);
+    if (($captcha['provider'] ?? '') !== 'captchala') reply(403, ['error'=>'verification_required']);
+    $ticket = $captcha['token'] ?? '';
+    if (!is_string($ticket) || !preg_match('/^pt_[A-Za-z0-9_-]{8,2045}$/D', $ticket))
+        reply(403, ['error'=>'verification_required']);
+    $key = envRequired('YSCAT_CAPTCHA_APP_KEY');
+    $secret = envRequired('YSCAT_CAPTCHA_APP_SECRET');
+    if (str_contains($key, "\r") || str_contains($key, "\n") || str_contains($secret, "\r") || str_contains($secret, "\n"))
+        reply(503, ['error'=>'invalid_captcha_config']);
+    $payload = json_encode(['pass_token'=>$ticket, 'expected_action'=>'search'], JSON_THROW_ON_ERROR);
+    $context = stream_context_create(['http'=>[
+        'method'=>'POST','timeout'=>5,'follow_location'=>0,'ignore_errors'=>true,
+        'header'=>"Content-Type: application/json\r\nX-App-Key: ".$key."\r\nX-App-Secret: ".$secret."\r\nConnection: close\r\n",
+        'content'=>$payload
+    ]]);
+    $response = @file_get_contents('https://verify.captcha.la/v1/validate', false, $context, 0, 65537);
+    if ($response === false || strlen($response)>65536 || !preg_match('/^HTTP\/\S+ 200\b/', $http_response_header[0]??''))
+        reply(503, ['error'=>'verification_unavailable']);
+    $result = json_decode($response,true);
+    if (($result['code']??null)!==0 || ($result['data']['valid']??null)!==true || ($result['data']['action']??null)!=='search')
+        reply(403, ['error'=>'verification_failed']);
+}
+
 try {
     $dbPath = envRequired('YSCAT_DB');
     if (!str_starts_with($dbPath, DIRECTORY_SEPARATOR) || !is_dir(dirname($dbPath)) || !is_writable(dirname($dbPath)))
@@ -61,6 +87,15 @@ try {
     session_start();
     $route = $_GET['route'] ?? '';
     if (!is_string($route)) reply(400, ['error'=>'invalid_route']);
+    if ($route === 'search/config') {
+        requireMethod('GET');
+        $provider = getenv('YSCAT_SEARCH_VERIFICATION');
+        if ($provider === 'disabled') reply(200,['enabled'=>false]);
+        if ($provider !== 'captchala') reply(503,['error'=>'verification_not_configured']);
+        reply(200,['enabled'=>true,'provider'=>'captchala','captchala'=>[
+            'appKey'=>envRequired('YSCAT_CAPTCHA_APP_KEY'),'product'=>'bind','action'=>'search','lang'=>'zh-CN'
+        ]]);
+    }
     if ($route === 'session') {
         requireMethod('GET');
         if (!empty($_SESSION['admin']) && time() - (int)($_SESSION['last_seen'] ?? 0) > 1800) {
@@ -115,7 +150,7 @@ try {
         if ($kw === '' || mb_strlen($kw) > 30) reply(400,['error'=>'invalid_keyword']);
         // Search is closed unless an operator explicitly disables verification.
         // A browser-supplied token is not proof of verification.
-        if (getenv('YSCAT_SEARCH_VERIFICATION') !== 'disabled') reply(503,['error'=>'verification_not_configured']);
+        verifySearchCaptcha(is_array($data['captcha'] ?? null) ? $data['captcha'] : []);
         $ip = hash('sha256', $_SERVER['REMOTE_ADDR'] ?? 'unknown');
         $now = time();
         $db->beginTransaction();
