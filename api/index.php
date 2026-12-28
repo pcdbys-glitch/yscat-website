@@ -233,7 +233,7 @@ try {
             $id=(string)($vod['vod_id']??'');
             $title=$vod['vod_name']??'';
             if (!preg_match('/^[1-9][0-9]{0,15}$/D',$id) || !is_string($title) || trim($title)==='') continue;
-            $clean=static function($v,$limit) { return is_string($v) ? mb_substr(trim(strip_tags($v)),0,$limit) : ''; };
+            $clean=static function($v,$limit) { return is_string($v) ? mb_substr(trim(strip_tags($v)),0,$limit,'UTF-8') : ''; };
             $items[]=['id'=>$id,'title'=>$clean($title,200),'pic'=>$clean($vod['vod_pic']??'',2000),'rate'=>$clean((string)(($vod['vod_douban_score']??'')?:($vod['vod_score']??'')),20),'cast'=>$clean($vod['vod_actor']??'',500),'desc'=>$clean($vod['vod_content']??$vod['vod_blurb']??'',3000)];
         }
         if (count($items) > 0) {
@@ -279,7 +279,7 @@ try {
         if ((string)($vod['vod_id'] ?? '') !== $id || !is_string($vod['vod_name'] ?? null) || trim($vod['vod_name']) === '')
             reply(502,['error'=>'invalid_content_response']);
         $field = static function($value, int $limit): string {
-            return is_string($value) ? mb_substr(trim(strip_tags($value)),0,$limit) : '';
+            return is_string($value) ? mb_substr(trim(strip_tags($value)),0,$limit,'UTF-8') : '';
         };
         reply(200,['item'=>[
             'id'=>$id,'title'=>$field($vod['vod_name']??'',200),
@@ -339,7 +339,7 @@ try {
         $data=body(); $clean=[];
         foreach ($allowed as $key=>$limit) {
             $value=$data[$key]??'';
-            if (!is_string($value) || mb_strlen($value)>$limit) reply(422,['error'=>'invalid_field','field'=>$key]);
+            if (!is_string($value) || mb_strlen($value,'UTF-8')>$limit) reply(422,['error'=>'invalid_field','field'=>$key]);
             $clean[$key]=trim($value);
         }
         yscat_store_set('settings',$clean);
