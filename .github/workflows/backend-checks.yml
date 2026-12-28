@@ -22,15 +22,8 @@ jobs:
         run: node tests/search-flow.test.js
       - name: Syntax checks
         run: |
-          php -l api/index.php
-          php -l admin/includes/file-store.php
-          php -l admin/includes/bootstrap.php
-          php -l admin/install.php
-          php -l admin/login.php
-          php -l admin/logout.php
-          php -l admin/settings.php
-          php -l admin/search.php
-          for file in assets/js/*.js; do node --check "$file"; done
+          find . -type f -name '*.php' -not -path './storage/data/*' -print0 | xargs -0 -n1 php -l
+          for file in assets/js/*.js tests/*.js; do node --check "$file"; done
       - name: API smoke test
         shell: bash
         run: |
