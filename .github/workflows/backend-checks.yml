@@ -18,6 +18,8 @@ jobs:
         with:
           php-version: ${{ matrix.php-version }}
           extensions: mbstring
+      - name: Frontend search handoff regression test
+        run: node tests/search-flow.test.js
       - name: Syntax checks
         run: |
           php -l api/index.php
