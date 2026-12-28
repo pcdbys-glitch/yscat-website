@@ -4,9 +4,9 @@ This revision does not use SQLite, MySQL, or another database. The admin UI and 
 
 ## Requirements
 
-- PHP 8.1 or newer.
+- PHP 7.2 or newer (the CI matrix checks PHP 7.2 and 8.2).
+- The `mbstring` extension is required for UTF-8 validation and content-field processing.
 - PHP-FPM/web-server user can create and write `storage/data/`.
-- The `mbstring` extension is recommended for UTF-8 length validation.
 - No PDO SQLite extension is required.
 
 ## Permissions
