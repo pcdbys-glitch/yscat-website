@@ -8,7 +8,7 @@ function failPage(): never { http_response_code(503); exit('后台环境异常�
 try {
     $path=getenv('YSCAT_DB');
     if (!$path) {
-        $dir=dirname(__DIR__,3).'/yscat-private';
+        $dir=dirname(__DIR__,2).'/storage/database';
         if (!is_dir($dir) && !@mkdir($dir,0700) && !is_dir($dir)) failPage();
         $path=$dir.'/yscat.sqlite';
     }
