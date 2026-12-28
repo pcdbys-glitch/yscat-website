@@ -48,6 +48,28 @@ function token(): string {
 function verifySearchCaptcha(array $captcha): void {
     $provider = getenv('YSCAT_SEARCH_VERIFICATION');
     if ($provider === 'disabled') return;
+    if ($provider === 'vaptcha') {
+        if (($captcha['provider'] ?? '') !== 'vaptcha' || !is_array($captcha['proof'] ?? null)) reply(403,['error'=>'verification_required']);
+        $proof=$captcha['proof'];
+        foreach (['token'=>4096,'knock'=>1024,'dfu'=>1024,'ip'=>64] as $field=>$limit) {
+            if (!isset($proof[$field]) || !is_string($proof[$field]) || strlen($proof[$field])>$limit || ($field!=='dfu' && $proof[$field]==='')) reply(403,['error'=>'verification_required']);
+        }
+        if (!filter_var($proof['ip'],FILTER_VALIDATE_IP)) reply(403,['error'=>'verification_required']);
+        $vid=envRequired('YSCAT_VAPTCHA_VID'); $vkey=envRequired('YSCAT_VAPTCHA_VKEY');
+        $parts=explode('.',$proof['token']);
+        if (count($parts)!==3 || !ctype_digit($parts[0]) || !preg_match('/^[a-f0-9]{64}$/D',$parts[2])) reply(403,['error'=>'verification_failed']);
+        $now=time(); $ts=(int)$parts[0];
+        if (abs($now-$ts)>3 || !hash_equals(hash_hmac('sha256',$parts[0].'.'.$proof['ip'].'.'.$proof['dfu'].'.'.$proof['knock'],$vkey),$parts[2])) reply(403,['error'=>'verification_failed']);
+        global $db;
+        $db->exec('CREATE TABLE IF NOT EXISTS captcha_used (digest TEXT PRIMARY KEY, expires INTEGER NOT NULL)');
+        $db->beginTransaction();
+        $db->prepare('DELETE FROM captcha_used WHERE expires < ?')->execute([$now]);
+        $q=$db->prepare('INSERT OR IGNORE INTO captcha_used VALUES (?,?)');
+        $q->execute([hash('sha256',$proof['token']),$now+5]);
+        $fresh=$q->rowCount()===1; $db->commit();
+        if (!$fresh) reply(403,['error'=>'verification_failed']);
+        return;
+    }
     if ($provider !== 'captchala') reply(503, ['error'=>'verification_not_configured']);
     if (($captcha['provider'] ?? '') !== 'captchala') reply(403, ['error'=>'verification_required']);
     $ticket = $captcha['token'] ?? '';
@@ -63,7 +85,7 @@ function verifySearchCaptcha(array $captcha): void {
         'header'=>"Content-Type: application/json\r\nX-App-Key: ".$key."\r\nX-App-Secret: ".$secret."\r\nConnection: close\r\n",
         'content'=>$payload
     ]]);
-    $response = @file_get_contents('https://verify.captcha.la/v1/validate', false, $context, 0, 65537);
+    $response = @file_get_contents('https://apiv1.captcha.la/v1/validate', false, $context, 0, 65537);
     if ($response === false || strlen($response)>65536 || !preg_match('/^HTTP\/\S+ 200\b/', $http_response_header[0]??''))
         reply(503, ['error'=>'verification_unavailable']);
     $result = json_decode($response,true);
@@ -91,6 +113,7 @@ try {
         requireMethod('GET');
         $provider = getenv('YSCAT_SEARCH_VERIFICATION');
         if ($provider === 'disabled') reply(200,['enabled'=>false]);
+        if ($provider === 'vaptcha') reply(200,['enabled'=>true,'provider'=>'vaptcha','vaptcha'=>['vid'=>envRequired('YSCAT_VAPTCHA_VID'),'lang'=>'zh-CN']]);
         if ($provider !== 'captchala') reply(503,['error'=>'verification_not_configured']);
         reply(200,['enabled'=>true,'provider'=>'captchala','captchala'=>[
             'appKey'=>envRequired('YSCAT_CAPTCHA_APP_KEY'),'product'=>'bind','action'=>'search','lang'=>'zh-CN'
