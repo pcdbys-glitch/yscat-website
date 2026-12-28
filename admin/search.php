@@ -18,10 +18,52 @@ $stats = yscat_store_get('search_stats', []);
 if (!is_array($stats)) $stats = [];
 uasort($stats, static function ($a, $b) { return (int)($b['count'] ?? 0) <=> (int)($a['count'] ?? 0); });
 $error = '';
+$testResult = null;
+
+function yscat_test_content_api($endpoint, $keyword) {
+    if (!filter_var($endpoint, FILTER_VALIDATE_URL) || parse_url($endpoint, PHP_URL_SCHEME) !== 'https' || parse_url($endpoint, PHP_URL_USER) || parse_url($endpoint, PHP_URL_PASS) || parse_url($endpoint, PHP_URL_QUERY) || parse_url($endpoint, PHP_URL_FRAGMENT)) {
+        return ['ok'=>false,'message'=>'接口地址格式无效，必须是完整 HTTPS 地址且不带查询参数。'];
+    }
+    $url = $endpoint . '?' . http_build_query(['ac'=>'list','wd'=>$keyword,'pg'=>1,'pagesize'=>5]);
+    $context = stream_context_create(['http'=>[
+        'timeout'=>8,'follow_location'=>0,'ignore_errors'=>true,
+        'header'=>"Accept: application/json\\r\\nConnection: close\\r\\n"
+    ]]);
+    $body = @file_get_contents($url, false, $context, 0, 1048577);
+    $statusLine = isset($http_response_header[0]) ? $http_response_header[0] : '';
+    preg_match('/^HTTP\\/\\S+\\s+(\\d+)/', $statusLine, $matches);
+    $status = isset($matches[1]) ? (int)$matches[1] : 0;
+    if ($body === false) return ['ok'=>false,'message'=>'服务器无法连接内容 API。请检查 DNS、TLS、出站网络及接口 IP 白名单。','http'=>$status];
+    if (strlen($body) > 1048576) return ['ok'=>false,'message'=>'接口响应超过 1 MB，已拒绝读取。','http'=>$status];
+    if ($status !== 200) return ['ok'=>false,'message'=>'内容 API 返回非 200 状态。请检查接口地址和服务端 IP 白名单。','http'=>$status];
+    $payload = json_decode($body, true);
+    if (!is_array($payload)) return ['ok'=>false,'message'=>'接口已连接，但返回内容不是有效 JSON。','http'=>$status];
+    if (!isset($payload['list']) || !is_array($payload['list'])) {
+        $providerMessage = isset($payload['msg']) && is_string($payload['msg']) ? mb_substr($payload['msg'],0,120) : '响应中没有 AppleCMS list 数组';
+        return ['ok'=>false,'message'=>'接口响应结构不符合 AppleCMS Provide API：'.$providerMessage,'http'=>$status];
+    }
+    $titles = [];
+    foreach ($payload['list'] as $item) {
+        if (is_array($item) && isset($item['vod_name']) && is_string($item['vod_name']) && trim($item['vod_name']) !== '') {
+            $titles[] = mb_substr(trim(strip_tags($item['vod_name'])),0,100);
+        }
+    }
+    return ['ok'=>true,'http'=>$status,'count'=>count($payload['list']),'titles'=>array_slice($titles,0,5),'message'=>count($titles) ? '接口连通，搜索返回了有效影片。' : '接口连通，但该关键词没有返回有效影片。'];
+}
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     checkCsrf();
     $endpoint = trim((string)($_POST['contentApi'] ?? ''));
+    if (($_POST['action'] ?? '') === 'test') {
+        $keyword = trim((string)($_POST['testKeyword'] ?? '庆余年'));
+        if ($keyword === '' || mb_strlen($keyword) > 30) {
+            $error = '测试关键词不能为空，且不能超过 30 个字符。';
+        } else {
+            $testResult = yscat_test_content_api($endpoint, $keyword);
+            $settings['contentApi'] = $endpoint;
+            $settings['testKeyword'] = $keyword;
+        }
+    } else {
     $provider = $_POST['captchaProvider'] ?? 'captchala';
     $enabled = isset($_POST['captchaEnabled']);
     if (!filter_var($endpoint, FILTER_VALIDATE_URL) || parse_url($endpoint, PHP_URL_SCHEME) !== 'https' || parse_url($endpoint, PHP_URL_USER) || parse_url($endpoint, PHP_URL_PASS) || parse_url($endpoint, PHP_URL_QUERY) || parse_url($endpoint, PHP_URL_FRAGMENT)) {
@@ -61,15 +103,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
     }
+    }
 }
 
-layout('搜索服务', function () use ($settings, $stats, $error) {
+layout('搜索服务', function () use ($settings, $stats, $error, $testResult) {
     notice($error);
     if (isset($_GET['saved'])) echo '<p class="admin-success">搜索配置已保存。</p>';
-    echo '<p class="admin-intro">搜索请求由本站后端转发至内容 API。默认使用主站 AppleCMS 视频接口；验证码默认关闭，配置并验证密钥后再启用。</p>';
+    echo '<p class="admin-intro">搜索请求由本站服务器转发至 AppleCMS Provide API。先执行服务器端连接测试，确认当前主机能访问接口并拿到影片数据，再保存启用。验证码默认关闭。</p>';
     echo '<form class="admin-form" method="post">';
     hiddenToken();
     field('contentApi', '内容 API 地址', (string)$settings['contentApi'], 'url', true);
+    echo '<div class="admin-section-title">真实接口连通性测试</div>';
+    field('testKeyword', '测试关键词', (string)($settings['testKeyword'] ?? '庆余年'));
+    echo '<button class="admin-btn" type="submit" name="action" value="test">从当前服务器实际请求 API</button>';
+    if (is_array($testResult)) {
+        echo '<div class="'.(!empty($testResult['ok'])?'admin-success':'admin-error').'">'.esc($testResult['message']).(!empty($testResult['http'])?'（HTTP '.(int)$testResult['http'].'）':'').'</div>';
+        if (!empty($testResult['ok'])) {
+            echo '<p class="admin-hint">接口返回 '.(int)$testResult['count'].' 条记录。样例：'.esc(implode('、',$testResult['titles'])).'</p>';
+        }
+    }
     echo '<div class="admin-section-title">人机验证</div>';
     echo '<label class="admin-check"><input type="checkbox" name="captchaEnabled" value="1"'.(!empty($settings['captchaEnabled'])?' checked':'').'> 启用搜索人机验证</label>';
     echo '<label class="admin-field">验证服务<select name="captchaProvider"><option value="captchala"'.($settings['captchaProvider']==='captchala'?' selected':'').'>CaptchaLa</option><option value="vaptcha"'.($settings['captchaProvider']==='vaptcha'?' selected':'').'>VAPTCHA</option></select></label>';
@@ -79,7 +131,7 @@ layout('搜索服务', function () use ($settings, $stats, $error) {
     field('vaptchaVid', 'VAPTCHA VID', (string)$settings['vaptchaVid']);
     echo '<p class="admin-hint">'.(!empty($settings['vaptchaKey'])?'VAPTCHA 密钥已保存；留空则保持原值。':'尚未配置 VAPTCHA 密钥。').'</p>';
     field('vaptchaKey', 'VAPTCHA 验证密钥（留空不修改）', '', 'password');
-    button('保存搜索配置');
+    echo '<button class="admin-btn admin-btn--primary" type="submit" name="action" value="save">保存搜索配置</button>';
     echo '</form>';
     echo '<section class="admin-subsection"><h2>搜索统计</h2><p class="admin-hint">仅统计成功返回至少一条影片结果的搜索，不记录空结果和失败请求。</p>';
     if (!$stats) echo '<p class="admin-empty">暂时没有有效搜索记录。</p>';
