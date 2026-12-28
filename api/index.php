@@ -66,9 +66,24 @@ function token(): string {
     if (empty($_SESSION['csrf'])) $_SESSION['csrf'] = bin2hex(random_bytes(32)); return $_SESSION['csrf'];
 }
 
+function yscat_search_settings(): array {
+    $saved = yscat_store_get('search', []);
+    if (!is_array($saved)) $saved = [];
+    return array_merge([
+        'contentApi' => 'https://ysmao.cc/api.php/provide/vod/',
+        'captchaEnabled' => false,
+        'captchaProvider' => 'captchala',
+        'captchaAppKey' => '',
+        'captchaAppSecret' => '',
+        'vaptchaVid' => '',
+        'vaptchaKey' => ''
+    ], $saved);
+}
+
 function verifySearchCaptcha(array $captcha): void {
-    $provider = getenv('YSCAT_SEARCH_VERIFICATION');
-    if ($provider === 'disabled') return;
+    $settings = yscat_search_settings();
+    if (empty($settings['captchaEnabled'])) return;
+    $provider = $settings['captchaProvider'] ?? '';
     if ($provider === 'vaptcha') {
         if (($captcha['provider'] ?? '') !== 'vaptcha' || !is_array($captcha['proof'] ?? null)) reply(403,['error'=>'verification_required']);
         $proof=$captcha['proof'];
@@ -76,23 +91,23 @@ function verifySearchCaptcha(array $captcha): void {
             if (!isset($proof[$field]) || !is_string($proof[$field]) || strlen($proof[$field])>$limit || ($field!=='dfu' && $proof[$field]==='')) reply(403,['error'=>'verification_required']);
         }
         if (!filter_var($proof['ip'],FILTER_VALIDATE_IP)) reply(403,['error'=>'verification_required']);
-        $vid=envRequired('YSCAT_VAPTCHA_VID'); $vkey=envRequired('YSCAT_VAPTCHA_VKEY');
+        $vid=(string)($settings['vaptchaVid'] ?? ''); $vkey=(string)($settings['vaptchaKey'] ?? '');
+        if ($vid === '' || $vkey === '') reply(503,['error'=>'verification_not_configured']);
         $parts=explode('.',$proof['token']);
         if (count($parts)!==3 || !ctype_digit($parts[0]) || !preg_match('/^[A-Za-z0-9_-]{1,128}$/D',$parts[1]) || !preg_match('/^[a-f0-9]{64}$/D',$parts[2])) reply(403,['error'=>'verification_failed']);
-        $now=time(); $ts=(int)$parts[0];
-        if (abs($now-$ts)>3 || !hash_equals(hash_hmac('sha256',$parts[0].'.'.$proof['ip'].'.'.$proof['dfu'].'.'.$proof['knock'],$vkey),$parts[2])) reply(403,['error'=>'verification_failed']);
+        $ts=(int)$parts[0];
+        if (abs(time()-$ts)>3 || !hash_equals(hash_hmac('sha256',$parts[0].'.'.$proof['ip'].'.'.$proof['dfu'].'.'.$proof['knock'],$vkey),$parts[2])) reply(403,['error'=>'verification_failed']);
         if (!yscat_store_consume_once('captcha',hash('sha256',$proof['token']),5)) reply(403,['error'=>'verification_failed']);
         return;
     }
-    if ($provider !== 'captchala') reply(503, ['error'=>'verification_not_configured']);
-    if (($captcha['provider'] ?? '') !== 'captchala') reply(403, ['error'=>'verification_required']);
+    if ($provider !== 'captchala') reply(503,['error'=>'verification_not_configured']);
+    if (($captcha['provider'] ?? '') !== 'captchala') reply(403,['error'=>'verification_required']);
     $ticket = $captcha['token'] ?? '';
-    if (!is_string($ticket) || !preg_match('/^pt_[A-Za-z0-9_-]{8,2045}$/D', $ticket))
-        reply(403, ['error'=>'verification_required']);
-    $key = envRequired('YSCAT_CAPTCHA_APP_KEY');
-    $secret = envRequired('YSCAT_CAPTCHA_APP_SECRET');
-    if (strpos($key, "\r") !== false || strpos($key, "\n") !== false || strpos($secret, "\r") !== false || strpos($secret, "\n") !== false)
-        reply(503, ['error'=>'invalid_captcha_config']);
+    if (!is_string($ticket) || !preg_match('/^pt_[A-Za-z0-9_-]{8,2045}$/D', $ticket)) reply(403,['error'=>'verification_required']);
+    $key = (string)($settings['captchaAppKey'] ?? '');
+    $secret = (string)($settings['captchaAppSecret'] ?? '');
+    if ($key === '' || $secret === '') reply(503, ['error'=>'verification_not_configured']);
+    if (strpos($key, "\r") !== false || strpos($key, "\n") !== false || strpos($secret, "\r") !== false || strpos($secret, "\n") !== false) reply(503, ['error'=>'invalid_captcha_config']);
     $payload = json_encode(['pass_token'=>$ticket, 'expected_action'=>'search']);
     $context = stream_context_create(['http'=>[
         'method'=>'POST','timeout'=>5,'follow_location'=>0,'ignore_errors'=>true,
@@ -100,11 +115,9 @@ function verifySearchCaptcha(array $captcha): void {
         'content'=>$payload
     ]]);
     $response = @file_get_contents('https://verify.captcha.la/v1/validate', false, $context, 0, 65537);
-    if ($response === false || strlen($response)>65536 || !preg_match('/^HTTP\/\S+ 200\b/', $http_response_header[0]??''))
-        reply(503, ['error'=>'verification_unavailable']);
+    if ($response === false || strlen($response)>65536 || !preg_match('/^HTTP\/\S+ 200\b/', $http_response_header[0]??'')) reply(503, ['error'=>'verification_unavailable']);
     $result = json_decode($response,true);
-    if (($result['code']??null)!==0 || ($result['data']['valid']??null)!==true || !empty($result['data']['test']) || ($result['data']['action']??null)!=='search')
-        reply(403, ['error'=>'verification_failed']);
+    if (($result['code']??null)!==0 || ($result['data']['valid']??null)!==true || !empty($result['data']['test']) || ($result['data']['action']??null)!=='search') reply(403, ['error'=>'verification_failed']);
 }
 
 try {
@@ -134,13 +147,17 @@ try {
     }
     if ($route === 'search/config') {
         requireMethod('GET');
-        $provider = getenv('YSCAT_SEARCH_VERIFICATION');
-        if ($provider === 'disabled') reply(200,['enabled'=>false]);
-        if ($provider === 'vaptcha') reply(200,['enabled'=>true,'provider'=>'vaptcha','vaptcha'=>['vid'=>envRequired('YSCAT_VAPTCHA_VID'),'lang'=>'zh-CN']]);
-        if ($provider !== 'captchala') reply(503,['error'=>'verification_not_configured']);
-        reply(200,['enabled'=>true,'provider'=>'captchala','captchala'=>[
-            'appKey'=>envRequired('YSCAT_CAPTCHA_APP_KEY'),'product'=>'bind','action'=>'search','lang'=>'zh-CN'
-        ]]);
+        $settings = yscat_search_settings();
+        if (empty($settings['captchaEnabled'])) reply(200,['enabled'=>false]);
+        if (($settings['captchaProvider'] ?? '') === 'vaptcha') {
+            $vid = (string)($settings['vaptchaVid'] ?? '');
+            if ($vid === '') reply(503,['error'=>'verification_not_configured']);
+            reply(200,['enabled'=>true,'provider'=>'vaptcha','vaptcha'=>['vid'=>$vid,'lang'=>'zh-CN']]);
+        }
+        if (($settings['captchaProvider'] ?? '') !== 'captchala') reply(503,['error'=>'verification_not_configured']);
+        $appKey = (string)($settings['captchaAppKey'] ?? '');
+        if ($appKey === '' || empty($settings['captchaAppSecret'])) reply(503,['error'=>'verification_not_configured']);
+        reply(200,['enabled'=>true,'provider'=>'captchala','captchala'=>['appKey'=>$appKey,'product'=>'bind','action'=>'search','lang'=>'zh-CN']]);
     }
     if ($route === 'session') {
         requireMethod('GET');
@@ -192,12 +209,13 @@ try {
         // Search is closed unless an operator explicitly disables verification.
         // A browser-supplied token is not proof of verification.
         verifySearchCaptcha(is_array($data['captcha'] ?? null) ? $data['captcha'] : []);
-        $endpoint=getenv('YSCAT_CONTENT_API');
-        if (!$endpoint) reply(503,['error'=>'content_not_configured']);
+        $searchSettings = yscat_search_settings();
+        $endpoint = trim((string)($searchSettings['contentApi'] ?? ''));
+        if ($endpoint === '') reply(503,['error'=>'content_not_configured']);
         $url=filter_var($endpoint,FILTER_VALIDATE_URL);
         if (!$url || parse_url($url,PHP_URL_SCHEME)!=='https' || parse_url($url,PHP_URL_USER) || parse_url($url,PHP_URL_PASS) || parse_url($url,PHP_URL_QUERY) || parse_url($url,PHP_URL_FRAGMENT)) reply(503,['error'=>'invalid_content_endpoint']);
-        $context=stream_context_create(['http'=>['timeout'=>5,'follow_location'=>0,'ignore_errors'=>true,'header'=>"Accept: application/json\\r\\nConnection: close\\r\\n"]]);
-        $upstream=@file_get_contents($url.'?'.http_build_query(['ac'=>'detail','wd'=>$kw,'pg'=>1]),false,$context,0,1048577);
+        $context=stream_context_create(['http'=>['timeout'=>5,'follow_location'=>0,'ignore_errors'=>true,'header'=>"Accept: application/json\r\nConnection: close\r\n"]]);
+        $upstream=@file_get_contents($url.'?'.http_build_query(['ac'=>'list','wd'=>$kw,'pg'=>1,'pagesize'=>30]),false,$context,0,1048577);
         if ($upstream===false || strlen($upstream)>1048576 || !preg_match('/^HTTP\\/\\S+ 200\\b/',$http_response_header[0]??'')) reply(502,['error'=>'content_unavailable']);
         $payload=json_decode($upstream,true);
         if (!is_array($payload) || !isset($payload['list']) || !is_array($payload['list'])) reply(502,['error'=>'invalid_content_response']);
@@ -209,6 +227,17 @@ try {
             if (!preg_match('/^[1-9][0-9]{0,15}$/D',$id) || !is_string($title) || trim($title)==='') continue;
             $clean=static function($v,$limit) { return is_string($v) ? mb_substr(trim(strip_tags($v)),0,$limit) : ''; };
             $items[]=['id'=>$id,'title'=>$clean($title,200),'pic'=>$clean($vod['vod_pic']??'',2000),'rate'=>$clean((string)(($vod['vod_douban_score']??'')?:($vod['vod_score']??'')),20),'cast'=>$clean($vod['vod_actor']??'',500),'desc'=>$clean($vod['vod_content']??$vod['vod_blurb']??'',3000)];
+        }
+        if (count($items) > 0) {
+            yscat_store_update(static function (&$state) use ($kw): void {
+                if (!isset($state['search_stats']) || !is_array($state['search_stats'])) $state['search_stats'] = [];
+                $entry = $state['search_stats'][$kw] ?? ['count'=>0,'last_at'=>0];
+                if (!is_array($entry)) $entry = ['count'=>0,'last_at'=>0];
+                $entry['count'] = (int)($entry['count'] ?? 0) + 1;
+                $entry['last_at'] = time();
+                $state['search_stats'][$kw] = $entry;
+                if (count($state['search_stats']) > 5000) $state['search_stats'] = array_slice($state['search_stats'], -4000, null, true);
+            });
         }
         reply(200,['items'=>$items]);
     }
@@ -250,6 +279,40 @@ try {
         requireMethod('GET');
         $saved=yscat_store_get('settings',[]);
         reply(200, ['config'=>is_array($saved)?$saved:[]]);
+    }
+    if ($route === 'admin/search') {
+        auth();
+        if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+            $settings = yscat_search_settings();
+            $settings['captchaAppSecretConfigured'] = !empty($settings['captchaAppSecret']);
+            $settings['vaptchaKeyConfigured'] = !empty($settings['vaptchaKey']);
+            unset($settings['captchaAppSecret'], $settings['vaptchaKey']);
+            $stats = yscat_store_get('search_stats', []);
+            if (!is_array($stats)) $stats = [];
+            uasort($stats, static function ($a, $b) { return (int)($b['count'] ?? 0) <=> (int)($a['count'] ?? 0); });
+            reply(200,['settings'=>$settings,'stats'=>array_slice($stats,0,100,true)]);
+        }
+        requireMethod('PUT'); csrf();
+        $data = body();
+        $endpoint = trim((string)($data['contentApi'] ?? ''));
+        if (!filter_var($endpoint,FILTER_VALIDATE_URL) || parse_url($endpoint,PHP_URL_SCHEME)!=='https' || parse_url($endpoint,PHP_URL_USER) || parse_url($endpoint,PHP_URL_PASS) || parse_url($endpoint,PHP_URL_QUERY) || parse_url($endpoint,PHP_URL_FRAGMENT)) reply(422,['error'=>'invalid_content_endpoint']);
+        $enabled = !empty($data['captchaEnabled']);
+        $provider = $data['captchaProvider'] ?? 'captchala';
+        if (!in_array($provider,['captchala','vaptcha'],true)) reply(422,['error'=>'invalid_captcha_provider']);
+        $old = yscat_search_settings();
+        $appKey = trim((string)($data['captchaAppKey'] ?? ''));
+        $appSecret = trim((string)($data['captchaAppSecret'] ?? ''));
+        $vid = trim((string)($data['vaptchaVid'] ?? ''));
+        $vkey = trim((string)($data['vaptchaKey'] ?? ''));
+        if ($appKey === '') $appKey = (string)$old['captchaAppKey'];
+        if ($appSecret === '') $appSecret = (string)$old['captchaAppSecret'];
+        if ($vid === '') $vid = (string)$old['vaptchaVid'];
+        if ($vkey === '') $vkey = (string)$old['vaptchaKey'];
+        if ($enabled && $provider === 'captchala' && ($appKey === '' || $appSecret === '')) reply(422,['error'=>'captcha_credentials_required']);
+        if ($enabled && $provider === 'vaptcha' && ($vid === '' || $vkey === '')) reply(422,['error'=>'vaptcha_credentials_required']);
+        foreach ([$endpoint,$appKey,$appSecret,$vid,$vkey] as $value) if (strlen($value)>4096 || strpos($value,"\r")!==false || strpos($value,"\n")!==false) reply(422,['error'=>'invalid_search_setting']);
+        yscat_store_set('search',['contentApi'=>$endpoint,'captchaEnabled'=>$enabled,'captchaProvider'=>$provider,'captchaAppKey'=>$appKey,'captchaAppSecret'=>$appSecret,'vaptchaVid'=>$vid,'vaptchaKey'=>$vkey]);
+        reply(200,['saved'=>true,'captchaEnabled'=>$enabled,'captchaProvider'=>$provider]);
     }
     if ($route === 'admin/config') {
         auth();
