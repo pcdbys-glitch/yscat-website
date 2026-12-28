@@ -19,9 +19,14 @@ try {
         if(node) node.textContent=' '+config.siteName;
       }
     }
-    if(config.footer) {
-      const footer=document.querySelector('.site-footer .container');
-      if(footer) footer.textContent=config.footer;
+    const footer=document.querySelector('.site-footer .container');
+    if(footer && config.footer) footer.textContent=config.footer;
+    if(footer && config.icp) {
+      const icp=document.createElement('span');
+      icp.className='site-icp';
+      icp.textContent=String(config.icp);
+      footer.appendChild(document.createTextNode(' · '));
+      footer.appendChild(icp);
     }
   }
 } catch (_) {
