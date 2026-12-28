@@ -12,7 +12,12 @@ function yscat_store_paths(): array {
     if (!is_dir($dir) && !@mkdir($dir, 0700, true) && !is_dir($dir)) {
         throw new RuntimeException('Cannot create storage/data directory');
     }
-    if (!is_writable($dir)) throw new RuntimeException('Storage directory is not writable');
+    // Probe the real PHP-FPM write path instead of relying on is_writable(),
+    // which can be inaccurate with ACLs and cached stat results.
+    clearstatcache(true, $dir);
+    $probe = @tempnam($dir, '.write-check-');
+    if ($probe === false) throw new RuntimeException('PHP cannot create files in storage/data; check the directory owner and write permission');
+    @unlink($probe);
     return [$dir . '/state.php', $dir . '/state.lock'];
 }
 function yscat_store_read_unlocked(string $file): array {
