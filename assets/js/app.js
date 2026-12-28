@@ -199,6 +199,7 @@ async function requestCaptcha() {
       verification_not_configured:"后台已启用人机验证，但验证服务凭据尚未配置",
       invalid_captcha_config:"人机验证配置无效，请联系站点管理员",
       internal_error:"本站后端发生异常，请检查 PHP 错误日志",
+      storage_unavailable:"本站文件存储目录不可用，请检查 storage/data 的目录权限",
       php_version_unsupported:"服务器 PHP 版本过低，无法运行搜索服务"
     };
     throw new Error(messages[cfg.error] || "本站搜索配置接口异常（HTTP " + response.status + "）");
