@@ -7,15 +7,15 @@ try {
     if (PHP_VERSION_ID < 70200) throw new RuntimeException('PHP 7.2 or newer is required');
     yscat_store_paths();
     $secure = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
-    session_set_cookie_params(['lifetime'=>0,'path'=>'/','secure'=>$secure,'httponly'=>true,'samesite'=>'Strict']);
+    session_set_cookie_params(0, '/; samesite=Strict', '', $secure, true);
     session_start();
 } catch (Throwable $e) {
     error_log('yscat admin storage: '.$e->getMessage());
     http_response_code(503);
-    exit('后台存储不可用，请确认 storage/data 目录存在且 PHP 进程可写。');
+    exit('后台初始化失败：'.esc($e->getMessage()).'。请查看 PHP 错误日志。');
 }
 function esc(string $s): string { return htmlspecialchars($s, ENT_QUOTES|ENT_SUBSTITUTE, 'UTF-8'); }
-function go(string $page): never { header('Location: '.$page, true, 303); exit; }
+function go(string $page): void { header('Location: '.$page, true, 303); exit; }
 function credentials(): ?array { return yscat_store_credentials(); }
 function token(): string { if (!isset($_SESSION['csrf'])) $_SESSION['csrf']=bin2hex(random_bytes(32)); return $_SESSION['csrf']; }
 function checkCsrf(): void {
