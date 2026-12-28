@@ -167,7 +167,7 @@ try {
         if (($settings['captchaProvider'] ?? '') !== 'captchala') reply(503,['error'=>'verification_not_configured']);
         $appKey = (string)($settings['captchaAppKey'] ?? '');
         if ($appKey === '' || empty($settings['captchaAppSecret'])) reply(503,['error'=>'verification_not_configured']);
-        reply(200,['enabled'=>true,'provider'=>'captchala','captchala'=>['appKey'=>$appKey,'product'=>'bind','action'=>'search','lang'=>'zh-CN']]);
+        reply(200,['enabled'=>true,'provider'=>'captchala','captchala'=>['appKey'=>$appKey,'product'=>'popup','action'=>'search','lang'=>'zh-CN']]);
     }
     if ($route === 'session') {
         requireMethod('GET');
