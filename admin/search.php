@@ -133,11 +133,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !in_array(($_POST['action'] ?? ''),
             $settings['testKeyword'] = $keyword;
         }
     } else {
-    $rawBlocked = $_POST['blockedKeywords'] ?? '';
-    $rawBlocked = is_string($rawBlocked) ? $rawBlocked : '';
-    $blocked = preg_split('/\R/u', $rawBlocked) ?: [];
-    $blocked = array_values(array_unique(array_filter(array_map('trim', $blocked), static function ($word) { return $word !== ''; })));
-    $settings['blockedKeywords'] = $blocked;
+    $blocked = is_array($saved['blockedKeywords'] ?? null) ? $saved['blockedKeywords'] : [];
     $settings['blockDomains'] = isset($_POST['blockDomains']);
     $provider = $_POST['captchaProvider'] ?? 'captchala';
     if (!is_string($provider)) $provider = '';
@@ -169,7 +165,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !in_array(($_POST['action'] ?? ''),
             try {
                 yscat_store_set('search', [
                     'blockedKeywords' => $blocked,
-                    'blockedKeywordIndex' => is_array($saved['blockedKeywordIndex'] ?? null) ? $saved['blockedKeywordIndex'] : array_fill_keys(array_map('yscat_search_block_normalize', $blocked), true),
+                    'blockedKeywordIndex' => is_array($saved['blockedKeywordIndex'] ?? null) ? $saved['blockedKeywordIndex'] : array_fill_keys(array_filter(array_map('yscat_search_block_normalize', $blocked)), true),
                     'blockDomains' => $settings['blockDomains'],
                     'contentApi' => $endpoint,
                     'captchaEnabled' => $enabled,
@@ -193,6 +189,7 @@ layout('搜索服务', function () use ($settings, $error, $testResult) {
     notice($error);
     if (isset($_GET['saved'])) echo '<p class="admin-success">搜索配置已保存。</p>';
     if (isset($_GET['imported'])) echo '<p class="admin-success">黑名单导入完成，共 '.(int)$_GET['imported'].' 条。</p>';
+    if (isset($_GET['imported'])) echo '<p class="admin-success">黑名单导入完成，共 '.(int)$_GET['imported'].' 条。</p>';
     echo '<p class="admin-intro">搜索请求由本站服务器转发至 AppleCMS Provide API。先执行服务器端连接测试，确认当前主机能访问接口并拿到影片数据，再保存启用。验证码默认关闭。</p>';
     echo '<form class="admin-form" method="post">';
     hiddenToken();
@@ -209,9 +206,19 @@ layout('搜索服务', function () use ($settings, $error, $testResult) {
         }
     }
     echo '<div class="admin-section-title">关键词黑名单</div>';
-    echo '<label class="admin-check"><input type="checkbox" name="blockDomains" value="1"'.(!empty($settings['blockDomains'])?' checked':'').'> 自动拦截域名、网址类搜索</label>';
-    echo '<label class="admin-field">禁止关键词（每行一个，支持包含匹配）<textarea name="blockedKeywords" rows="6" placeholder="示例：推广词、违规词">'.esc(implode("\n", $settings['blockedKeywords'] ?? [])).'</textarea></label>';
-    echo '<p class="admin-hint">拦截在请求内容接口前执行，不记录被拦截的搜索词。匹配忽略大小写及空白字符。开启域名拦截后会禁止域名、网址类搜索。</p>';
+    $blacklistCount = count(is_array($settings['blockedKeywords'] ?? null) ? $settings['blockedKeywords'] : []);
+    echo '<p class="admin-hint">当前已启用 <strong>'.(int)$blacklistCount.'</strong> 条关键词。支持最多 50,000 条，每条不超过 100 个字符。</p>';
+    echo '<label class="admin-check"><input type="checkbox" name="blockDomains" value="1"'.(!empty($settings['blockDomains'])?' checked':'').'> 自动拦截域名、网址及 IPv4 地址</label>';
+    echo '<p class="admin-hint">关键词通过 TXT 文件导入，每行一条；空行和以 # 开头的注释行会忽略。导入成功后替换原列表，失败不会覆盖原数据。</p>';
+    echo '<form class="admin-form" method="post" enctype="multipart/form-data">';
+    hiddenToken();
+    echo '<input type="hidden" name="action" value="importBlacklist">';
+    echo '<label class="admin-field">导入黑名单 TXT 文件<input type="file" name="blacklistFile" accept=".txt,text/plain" required></label>';
+    echo '<button class="admin-btn" type="submit">校验并导入黑名单</button></form>';
+    echo '<form class="admin-form" method="post" onsubmit="return confirm(\'确定清空全部关键词黑名单？\')">';
+    hiddenToken();
+    echo '<input type="hidden" name="action" value="clearBlacklist"><button class="admin-btn" type="submit">清空关键词黑名单</button></form>';
+    echo '<p class="admin-hint">拦截在请求内容接口前执行，被拦截的搜索词不会进入搜索统计。</p>';
     echo '<div class="admin-section-title">人机验证</div>';
     echo '<label class="admin-check"><input type="checkbox" name="captchaEnabled" value="1"'.(!empty($settings['captchaEnabled'])?' checked':'').'> 启用搜索人机验证</label>';
     echo '<label class="admin-field">验证服务<select name="captchaProvider"><option value="captchala"'.($settings['captchaProvider']==='captchala'?' selected':'').'>CaptchaLa</option><option value="vaptcha"'.($settings['captchaProvider']==='vaptcha'?' selected':'').'>VAPTCHA</option></select></label>';
