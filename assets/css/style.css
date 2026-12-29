@@ -685,3 +685,85 @@ button, input, textarea, select { font: inherit; }
   .home-search-active .hero { padding: 16px 0 4px; }
   .home-search-active .home-search-results { margin-top: 12px; }
 }
+
+
+/* Hot ranking: compact original poster dimensions with a seamless cinematic rail. */
+.poster-card { flex-basis: 164px; }
+.poster-thumb img { object-fit: cover; object-position: center top; }
+#hot-posters {
+  position: relative;
+  gap: 18px;
+  padding: 16px 4px 26px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: none;
+  scrollbar-width: none;
+  cursor: grab;
+  overscroll-behavior-x: contain;
+}
+#hot-posters::-webkit-scrollbar { display: none; }
+#hot-posters:active { cursor: grabbing; }
+#hot-posters > .poster-card {
+  position: relative;
+  flex: 0 0 164px;
+  counter-increment: hot-rank;
+  box-shadow: 0 8px 24px rgba(0,0,0,.2);
+  animation: hot-card-enter .65s cubic-bezier(.2,.75,.25,1) both;
+}
+#hot-posters > .poster-card:nth-child(2) { animation-delay: .05s; }
+#hot-posters > .poster-card:nth-child(3) { animation-delay: .1s; }
+#hot-posters > .poster-card:nth-child(4) { animation-delay: .15s; }
+#hot-posters > .poster-card:nth-child(5) { animation-delay: .2s; }
+#hot-posters > .poster-card:nth-child(6) { animation-delay: .25s; }
+#hot-posters > .poster-card::before {
+  content: counter(hot-rank, decimal-leading-zero);
+  position: absolute;
+  z-index: 3;
+  top: 9px;
+  left: 9px;
+  min-width: 34px;
+  padding: 3px 7px;
+  border: 1px solid rgba(255,255,255,.2);
+  border-radius: 7px;
+  background: linear-gradient(135deg, rgba(229,9,20,.94), rgba(125,5,15,.82));
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .04em;
+  text-align: center;
+  box-shadow: 0 4px 14px rgba(229,9,20,.28);
+  pointer-events: none;
+}
+#hot-posters > .poster-card::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(115deg, transparent 20%, rgba(255,255,255,.16) 48%, transparent 72%);
+  transform: translateX(-120%);
+}
+#hot-posters > .poster-card:hover::after {
+  opacity: 1;
+  transform: translateX(120%);
+  transition: transform .75s ease, opacity .2s ease;
+}
+#hot-posters > .poster-card:hover {
+  transform: translateY(-7px) scale(1.025);
+  border-color: rgba(239,35,60,.55);
+  box-shadow: 0 16px 34px rgba(229,9,20,.16), 0 12px 26px rgba(0,0,0,.42);
+}
+@keyframes hot-card-enter {
+  from { opacity: 0; transform: translateY(16px) scale(.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@media (max-width: 560px) {
+  .poster-card { flex-basis: 138px; }
+  #hot-posters { gap: 13px; padding: 12px 2px 22px; }
+  #hot-posters > .poster-card { flex-basis: 138px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #hot-posters > .poster-card { animation: none; }
+  #hot-posters > .poster-card:hover { transform: none; }
+}
