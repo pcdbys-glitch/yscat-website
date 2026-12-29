@@ -192,7 +192,7 @@ try {
             reply(400, ['error'=>'invalid_input']);
         $ip = hash('sha256', $_SERVER['REMOTE_ADDR'] ?? 'unknown');
         $now = time();
-        if (!yscat_store_rate_limit('api-login',$ip,900,5)) reply(429,['error'=>'rate_limited']);
+        if (!yscat_api_rate_limit('api-login', $ip)) reply(429,['error'=>'rate_limited']);
         if (!hash_equals($adminUser,$user) || !password_verify($pass,$adminHash)) {
             usleep(200000);
             reply(401, ['error'=>'invalid_credentials']);
@@ -218,7 +218,7 @@ try {
         if ($kw === '' || mb_strlen($kw, 'UTF-8') > 30) reply(400,['error'=>'invalid_keyword']);
         $ip = hash('sha256', $_SERVER['REMOTE_ADDR'] ?? 'unknown');
         $now = time();
-        if (!yscat_store_rate_limit('search',$ip,60,10)) reply(429,['error'=>'rate_limited']);
+        if (!yscat_api_rate_limit('search', $ip)) reply(429,['error'=>'rate_limited']);
         // Verification is optional by default and enforced server-side when enabled.
         // A browser-supplied token is not proof of verification.
         verifySearchCaptcha(is_array($data['captcha'] ?? null) ? $data['captcha'] : []);
@@ -354,7 +354,7 @@ try {
         $id = $data['id'] ?? '';
         if (!is_string($id) || !preg_match('/^[1-9][0-9]{0,15}$/D', $id)) reply(400,['error'=>'invalid_id']);
         $ip = hash('sha256', $_SERVER['REMOTE_ADDR'] ?? 'unknown');
-        if (!yscat_store_rate_limit('movie-click', $ip, 60, 60)) reply(429,['error'=>'rate_limited']);
+        if (!yscat_api_rate_limit('movie-click', $ip)) reply(429,['error'=>'rate_limited']);
         $dedupeSeconds=yscat_limit_settings()['dedupeSeconds'];
         $recorded = yscat_store_update(static function (&$state) use ($id, $ip, $dedupeSeconds): int {
             if (!isset($state['movie_catalog'][$id])) return 0;
@@ -381,7 +381,7 @@ try {
         $id = $_GET['id'] ?? '';
         if (!is_string($id) || !preg_match('/^[1-9][0-9]{0,15}$/D', $id)) reply(400,['error'=>'invalid_id']);
         $ip = hash('sha256', $_SERVER['REMOTE_ADDR'] ?? 'unknown');
-        if (!yscat_store_rate_limit('detail', $ip, 60, 30)) reply(429, ['error'=>'rate_limited']);
+        if (!yscat_api_rate_limit('detail', $ip)) reply(429, ['error'=>'rate_limited']);
         $searchSettings = yscat_search_settings();
         $endpoint = trim((string)($searchSettings['contentApi'] ?? ''));
         if ($endpoint === '') reply(503,['error'=>'content_not_configured']);
