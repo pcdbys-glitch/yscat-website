@@ -7,10 +7,18 @@ $excluded = yscat_store_get('movie_exclusions', []);
 if (!is_array($catalog)) $catalog = [];
 if (!is_array($excluded)) $excluded = [];
 $items = [];
+$seenIds = [];
+$seenTitles = [];
 foreach (array_reverse($catalog, true) as $id => $item) {
     $id = (string)$id;
     if (!preg_match('/^[1-9][0-9]{0,15}$/D', $id) || !is_array($item) || isset($excluded[$id])) continue;
-    if ((string)($item['id'] ?? '') !== $id || trim((string)($item['title'] ?? '')) === '') continue;
+    $name = trim((string)($item['title'] ?? ''));
+    if ((string)($item['id'] ?? '') !== $id || $name === '' || isset($seenIds[$id])) continue;
+    $normalized = mb_strtolower($name, 'UTF-8');
+    $normalized = preg_replace('/[\\s\\p{P}\\p{S}]+/u', '', $normalized) ?? $normalized;
+    if ($normalized === '' || isset($seenTitles[$normalized])) continue;
+    $seenIds[$id] = true;
+    $seenTitles[$normalized] = true;
     $items[] = $item;
 }
 $total = count($items);
