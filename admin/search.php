@@ -20,9 +20,7 @@ $error = '';
 $testResult = null;
 
 function yscat_test_content_api($endpoint, $keyword) {
-    if (strlen($rawBlocked) > 20000 || count($blocked) > 500 || array_filter($blocked, static function ($word) { return mb_strlen($word, 'UTF-8') > 100; })) {
-        $error = '黑名单最多 500 条，每条不超过 100 个字符。';
-    } elseif (!filter_var($endpoint, FILTER_VALIDATE_URL) || parse_url($endpoint, PHP_URL_SCHEME) !== 'https' || parse_url($endpoint, PHP_URL_USER) || parse_url($endpoint, PHP_URL_PASS) || parse_url($endpoint, PHP_URL_QUERY) || parse_url($endpoint, PHP_URL_FRAGMENT)) {
+    if (!filter_var($endpoint, FILTER_VALIDATE_URL) || parse_url($endpoint, PHP_URL_SCHEME) !== 'https' || parse_url($endpoint, PHP_URL_USER) || parse_url($endpoint, PHP_URL_PASS) || parse_url($endpoint, PHP_URL_QUERY) || parse_url($endpoint, PHP_URL_FRAGMENT)) {
         return ['ok'=>false,'message'=>'接口地址格式无效，必须是完整 HTTPS 地址且不带查询参数。'];
     }
     $url = $endpoint . '?' . http_build_query(['ac'=>'list','wd'=>$keyword,'pg'=>1,'pagesize'=>5]);
@@ -87,7 +85,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $provider = $_POST['captchaProvider'] ?? 'captchala';
     if (!is_string($provider)) $provider = '';
     $enabled = isset($_POST['captchaEnabled']);
-    if (!filter_var($endpoint, FILTER_VALIDATE_URL) || parse_url($endpoint, PHP_URL_SCHEME) !== 'https' || parse_url($endpoint, PHP_URL_USER) || parse_url($endpoint, PHP_URL_PASS) || parse_url($endpoint, PHP_URL_QUERY) || parse_url($endpoint, PHP_URL_FRAGMENT)) {
+    if (strlen($rawBlocked) > 20000 || count($blocked) > 500 || array_filter($blocked, static function ($word) { return mb_strlen($word, 'UTF-8') > 100; })) {
+        $error = '黑名单最多 500 条，每条不超过 100 个字符。';
+    } elseif (!filter_var($endpoint, FILTER_VALIDATE_URL) || parse_url($endpoint, PHP_URL_SCHEME) !== 'https' || parse_url($endpoint, PHP_URL_USER) || parse_url($endpoint, PHP_URL_PASS) || parse_url($endpoint, PHP_URL_QUERY) || parse_url($endpoint, PHP_URL_FRAGMENT)) {
         $error = '内容接口地址必须是完整的 HTTPS 地址，且不能包含查询参数。';
     } elseif (!in_array($provider, ['captchala', 'vaptcha'], true)) {
         $error = '请选择有效的人机验证服务。';
