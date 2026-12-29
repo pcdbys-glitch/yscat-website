@@ -84,7 +84,7 @@ function searchImage($v): string {
   </footer>
 
   <script src="assets/js/search-animation.js"></script>
-  <script src="assets/js/app.js?v=0.1.35"></script>
+  <script src="assets/js/app.js?v=0.1.44"></script>
   <script type="module" src="assets/js/public-config.js"></script>
 </body>
 </html>
