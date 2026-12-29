@@ -27,7 +27,7 @@ function searchImage($v): string {
   <meta name="description" content="按剧名搜索影视猫站内电视剧、电影、动漫、短剧与综艺。" />
   <meta name="robots" content="noindex,follow" />
   <link rel="canonical" href="https://yscat.cc/search.php" />
-  <link rel="stylesheet" href="assets/css/style.css?v=0.1.46" />
+  <link rel="stylesheet" href="assets/css/style.css?v=0.1.49" />
   <link rel="stylesheet" href="assets/css/search-animation.css" />
   <link rel="icon" type="image/svg+xml" href="assets/img/yscat-logo.svg" />
   <link rel="apple-touch-icon" href="assets/img/yscat-logo.svg" />
@@ -45,6 +45,7 @@ function searchImage($v): string {
         <a href="https://ysmao.cc/vodtype/4.html">动漫</a>
         <a href="https://ysmao.cc/vodtype/29.html">短剧</a>
         <a href="https://ysmao.cc/vodtype/3.html">综艺</a>
+        <a href="library.php">影视片库</a>
       </nav>
     </div>
   </header>
@@ -85,11 +86,11 @@ function searchImage($v): string {
   </main>
 
   <footer class="site-footer">
-    <div class="container">影视猫 · 影视内容聚合入口 · 本站提供搜索与分类导航，详情与播放跳转至对应内容站点</div>
+    <div class="container">影视猫 · 影视内容聚合入口 · <a href="library.php">浏览影视片库</a> · 本站提供搜索与分类导航，详情与播放跳转至对应内容站点</div>
   </footer>
 
   <script src="assets/js/search-animation.js"></script>
-  <script src="assets/js/app.js?v=0.1.47"></script>
+  <script src="assets/js/app.js?v=0.1.49"></script>
   <script type="module" src="assets/js/public-config.js"></script>
 </body>
 </html>
