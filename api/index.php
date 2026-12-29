@@ -276,6 +276,8 @@ try {
     // Random recommendations are selected only from verified catalogue records.
     if ($route === 'recommend') {
         requireMethod('GET');
+        $ip=hash('sha256', $_SERVER['REMOTE_ADDR'] ?? 'unknown');
+        if (!yscat_api_rate_limit('recommend',$ip)) reply(429,['error'=>'rate_limited']);
         $home = yscat_home_settings();
         if (!$home['recommendEnabled']) reply(200, ['items'=>[], 'total'=>0]);
         $catalog = yscat_store_get('movie_catalog', []);
@@ -305,6 +307,8 @@ try {
     // Global movie click ranking. Only IDs previously returned by the content API are accepted.
     if ($route === 'hot') {
         requireMethod('GET');
+        $ip=hash('sha256', $_SERVER['REMOTE_ADDR'] ?? 'unknown');
+        if (!yscat_api_rate_limit('hot',$ip)) reply(429,['error'=>'rate_limited']);
         $home = yscat_home_settings();
         if (!$home['hotEnabled']) reply(200, ['items'=>[]]);
         $stats = yscat_store_get('movie_clicks', []);
@@ -351,10 +355,11 @@ try {
         if (!is_string($id) || !preg_match('/^[1-9][0-9]{0,15}$/D', $id)) reply(400,['error'=>'invalid_id']);
         $ip = hash('sha256', $_SERVER['REMOTE_ADDR'] ?? 'unknown');
         if (!yscat_store_rate_limit('movie-click', $ip, 60, 60)) reply(429,['error'=>'rate_limited']);
-        $recorded = yscat_store_update(static function (&$state) use ($id, $ip): int {
+        $dedupeSeconds=yscat_limit_settings()['dedupeSeconds'];
+        $recorded = yscat_store_update(static function (&$state) use ($id, $ip, $dedupeSeconds): int {
             if (!isset($state['movie_catalog'][$id])) return 0;
             $now = time();
-            if (!yscat_click_deduplicate($state, $id, $ip, $now)) return 2;
+            if (!yscat_click_deduplicate($state, $id, $ip, $now, $dedupeSeconds)) return 2;
             $stats = $state['movie_clicks'] ?? [];
             if (!is_array($stats)) $stats = [];
             $entry = $stats[$id] ?? ['count'=>0,'last_at'=>0];
