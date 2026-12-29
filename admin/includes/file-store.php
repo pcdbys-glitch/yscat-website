@@ -160,3 +160,21 @@ function yscat_store_install(string $username, string $hash): bool {
     }
     return $installed;
 }
+
+/** Normalize blocked search terms without storing user queries. */
+function yscat_search_block_normalize(string $value): string {
+    $value = mb_strtolower($value, 'UTF-8');
+    return preg_replace('/[\s\p{C}\p{Z}]+/u', '', $value) ?? '';
+}
+function yscat_search_block_match(string $query, array $settings): bool {
+    $normalized = yscat_search_block_normalize($query);
+    foreach (($settings['blockedKeywords'] ?? []) as $word) {
+        if (!is_string($word)) continue;
+        $word = yscat_search_block_normalize($word);
+        if ($word !== '' && mb_strpos($normalized, $word, 0, 'UTF-8') !== false) return true;
+    }
+    if (!empty($settings['blockDomains'])) {
+        return preg_match('/(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+(?:xn--[a-z0-9-]{2,59}|[a-z]{2,63})(?:[\/:?#]|$)/iu', $normalized) === 1;
+    }
+    return false;
+}
