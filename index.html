@@ -23,11 +23,12 @@
   <meta property="og:url" content="https://yscat.cc/" />
   <meta property="og:locale" content="zh_CN" />
   <meta property="og:image" content="https://yscat.cc/assets/img/yscat-logo.svg" />
+  <meta property="og:image:alt" content="影视猫网站标识" />
   <meta name="twitter:title" content="影视猫 - 影视内容导航" />
   <meta name="twitter:description" content="搜索电视剧、电影、动漫、短剧与综艺，发现感兴趣的影视作品。" />
   <meta name="twitter:card" content="summary_large_image" />
 
-  <link rel="stylesheet" href="assets/css/style.css?v=0.1.45" />
+  <link rel="stylesheet" href="assets/css/style.css?v=0.1.49" />
   <link rel="stylesheet" href="assets/css/search-animation.css" />
 
   <!-- 结构化数据：站点 + 站点内搜索动作 -->
@@ -83,6 +84,7 @@
         <a href="https://ysmao.cc/vodtype/4.html">动漫</a>
         <a href="https://ysmao.cc/vodtype/29.html">短剧</a>
         <a href="https://ysmao.cc/vodtype/3.html">综艺</a>
+        <a href="library.php">影视片库</a>
       </nav>
     </div>
   </header>
@@ -125,6 +127,11 @@
         <button type="button" class="recommend-refresh" id="recommend-refresh">换一批</button>
       </div>
       <div class="recommend-grid" id="guess-words"></div>
+    </section>
+
+    <section class="container section seo-intro" aria-labelledby="seo-intro-title">
+      <div class="section-head"><h2 class="section-title" id="seo-intro-title">发现更多影视内容</h2></div>
+      <p>影视猫汇集电视剧、电影、动漫、短剧与综艺的内容入口，提供影片名称搜索、海报预览和作品详情。你可以从分类入口浏览内容，也可以在 <a href="library.php">影视片库</a> 中查看本站已整理的影片资料。</p>
     </section>
 
     <!-- ========== 模块 6：分类入口卡片（静态可抓取内链） ========== -->
@@ -184,11 +191,11 @@
 
   <!-- ========== 模块 7：页脚 ========== -->
   <footer class="site-footer">
-    <div class="container">影视猫 · 影视内容聚合入口 · 本站提供搜索与分类导航，详情与播放跳转至对应内容站点</div>
+    <div class="container">影视猫 · 影视内容聚合入口 · <a href="library.php">浏览影视片库</a> · 本站提供搜索与分类导航，详情与播放跳转至对应内容站点</div>
   </footer>
 
   <script src="assets/js/search-animation.js"></script>
-  <script src="assets/js/app.js?v=0.1.47"></script>
+  <script src="assets/js/app.js?v=0.1.49"></script>
   <script type="module" src="assets/js/public-config.js"></script>
 </body>
 </html>
