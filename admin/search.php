@@ -3,6 +3,8 @@ require __DIR__.'/includes/bootstrap.php';
 requireAdmin();
 
 $defaults = [
+    'blockedKeywords' => [],
+    'blockDomains' => true,
     'contentApi' => ((getenv('YSCAT_CONTENT_API') !== false && getenv('YSCAT_CONTENT_API') !== '') ? getenv('YSCAT_CONTENT_API') : 'https://ysmao.cc/api.php/provide/vod/'),
     'captchaEnabled' => false,
     'captchaProvider' => 'captchala',
@@ -18,7 +20,9 @@ $error = '';
 $testResult = null;
 
 function yscat_test_content_api($endpoint, $keyword) {
-    if (!filter_var($endpoint, FILTER_VALIDATE_URL) || parse_url($endpoint, PHP_URL_SCHEME) !== 'https' || parse_url($endpoint, PHP_URL_USER) || parse_url($endpoint, PHP_URL_PASS) || parse_url($endpoint, PHP_URL_QUERY) || parse_url($endpoint, PHP_URL_FRAGMENT)) {
+    if (strlen($rawBlocked) > 20000 || count($blocked) > 500 || array_filter($blocked, static function ($word) { return mb_strlen($word, 'UTF-8') > 100; })) {
+        $error = '黑名单最多 500 条，每条不超过 100 个字符。';
+    } elseif (!filter_var($endpoint, FILTER_VALIDATE_URL) || parse_url($endpoint, PHP_URL_SCHEME) !== 'https' || parse_url($endpoint, PHP_URL_USER) || parse_url($endpoint, PHP_URL_PASS) || parse_url($endpoint, PHP_URL_QUERY) || parse_url($endpoint, PHP_URL_FRAGMENT)) {
         return ['ok'=>false,'message'=>'接口地址格式无效，必须是完整 HTTPS 地址且不带查询参数。'];
     }
     $url = $endpoint . '?' . http_build_query(['ac'=>'list','wd'=>$keyword,'pg'=>1,'pagesize'=>5]);
@@ -66,12 +70,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $keyword = is_string($postedKeyword) ? trim($postedKeyword) : '';
         if ($keyword === '' || mb_strlen($keyword, 'UTF-8') > 30) {
             $error = '测试关键词不能为空，且不能超过 30 个字符。';
+        } elseif (yscat_search_block_match($keyword, $saved)) {
+            $error = '该关键词已被黑名单拦截，不会请求内容接口。';
         } else {
             $testResult = yscat_test_content_api($endpoint, $keyword);
             $settings['contentApi'] = $endpoint;
             $settings['testKeyword'] = $keyword;
         }
     } else {
+    $rawBlocked = $_POST['blockedKeywords'] ?? '';
+    $rawBlocked = is_string($rawBlocked) ? $rawBlocked : '';
+    $blocked = preg_split('/\R/u', $rawBlocked) ?: [];
+    $blocked = array_values(array_unique(array_filter(array_map('trim', $blocked), static function ($word) { return $word !== ''; })));
+    $settings['blockedKeywords'] = $blocked;
+    $settings['blockDomains'] = isset($_POST['blockDomains']);
     $provider = $_POST['captchaProvider'] ?? 'captchala';
     if (!is_string($provider)) $provider = '';
     $enabled = isset($_POST['captchaEnabled']);
@@ -101,6 +113,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
             try {
                 yscat_store_set('search', [
+                    'blockedKeywords' => $blocked,
+                    'blockDomains' => $settings['blockDomains'],
                     'contentApi' => $endpoint,
                     'captchaEnabled' => $enabled,
                     'captchaProvider' => $provider,
@@ -137,6 +151,10 @@ layout('搜索服务', function () use ($settings, $error, $testResult) {
             echo '<p class="admin-hint">接口返回 '.(int)$testResult['count'].' 条记录。样例：'.esc(implode('、',$testResult['titles'])).'</p>';
         }
     }
+    echo '<div class="admin-section-title">关键词黑名单</div>';
+    echo '<label class="admin-check"><input type="checkbox" name="blockDomains" value="1"'.(!empty($settings['blockDomains'])?' checked':'').'> 自动拦截域名、网址类搜索</label>';
+    echo '<label class="admin-field">禁止关键词（每行一个，支持包含匹配）<textarea name="blockedKeywords" rows="6" placeholder="示例：推广词、违规词">'.esc(implode("\n", $settings['blockedKeywords'] ?? [])).'</textarea></label>';
+    echo '<p class="admin-hint">拦截在请求内容接口前执行，不记录被拦截的搜索词。匹配忽略大小写及空白字符。开启域名拦截后会禁止域名、网址类搜索。</p>';
     echo '<div class="admin-section-title">人机验证</div>';
     echo '<label class="admin-check"><input type="checkbox" name="captchaEnabled" value="1"'.(!empty($settings['captchaEnabled'])?' checked':'').'> 启用搜索人机验证</label>';
     echo '<label class="admin-field">验证服务<select name="captchaProvider"><option value="captchala"'.($settings['captchaProvider']==='captchala'?' selected':'').'>CaptchaLa</option><option value="vaptcha"'.($settings['captchaProvider']==='vaptcha'?' selected':'').'>VAPTCHA</option></select></label>';
