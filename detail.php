@@ -16,7 +16,8 @@ $escape = static function ($value): string {
     return htmlspecialchars((string)$value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 };
 $title = $item ? trim((string)($item['title'] ?? '')) : '';
-if ($title === '') $title = '影片详情 - 影视猫';
+if ($title === '') $title = '影片详情';
+$pageTitle = $title . ' - 影视猫';
 $description = $item ? trim(preg_replace('/\\s+/u', ' ', strip_tags((string)($item['desc'] ?? ''))) ?? '') : '';
 if ($description === '') $description = $item ? $title . ' - 影视猫影片详情，查看影片简介与演职员信息。' : '影视猫影片详情页。';
 $description = mb_substr($description, 0, 180, 'UTF-8');
@@ -57,19 +58,19 @@ $detailUrl = $validId ? 'https://ysmao.cc/xq/' . rawurlencode($id) . '.html' : '
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title><?= $escape($title) ?></title>
+  <title><?= $escape($pageTitle) ?></title>
   <meta name="description" content="<?= $escape($description) ?>" />
   <meta name="robots" content="<?= $robots ?>" />
   <link rel="canonical" href="<?= $escape($canonical) ?>" />
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="影视猫" />
-  <meta property="og:title" content="<?= $escape($title) ?>" />
+  <meta property="og:title" content="<?= $escape($pageTitle) ?>" />
   <meta property="og:description" content="<?= $escape($description) ?>" />
-  <?php if ($pic !== ''): ?><meta property="og:image:alt" content="<?= $escape($title) ?> 海报" /><?php endif; ?>
+  <?php if ($pic !== ''): ?><meta property="og:image:alt" content="<?= $escape($title) ?> 海报" /><meta name="twitter:image" content="<?= $escape($pic) ?>" /><?php endif; ?>
   <meta property="og:url" content="<?= $escape($canonical) ?>" />
   <?php if ($pic !== ''): ?><meta property="og:image" content="<?= $escape($pic) ?>" /><?php endif; ?>
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="<?= $escape($title) ?>" />
+  <meta name="twitter:title" content="<?= $escape($pageTitle) ?>" />
   <meta name="twitter:description" content="<?= $escape($description) ?>" />
   <?php if ($schemaJson !== ''): ?><script type="application/ld+json"><?= $schemaJson ?></script><script type="application/ld+json"><?= $breadcrumbSchema ?></script><?php endif; ?>
   <link rel="stylesheet" href="assets/css/style.css?v=0.1.49" />
