@@ -1,0 +1,194 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * Small, dependency-free persistent store.
+ * Data is stored as a PHP return file so direct HTTP requests execute an empty
+ * return instead of exposing credentials/settings. All mutations are serialized
+ * with flock and committed using an atomic rename.
+ */
+function yscat_store_paths(): array {
+    static $cachedPaths = null;
+    if ($cachedPaths !== null) return $cachedPaths;
+    $dir = dirname(__DIR__, 2) . '/storage/data';
+    if (!is_dir($dir) && !@mkdir($dir, 0700, true) && !is_dir($dir)) {
+        throw new RuntimeException('Cannot create storage/data directory');
+    }
+    // Probe the real PHP-FPM write path instead of relying on is_writable(),
+    // which can be inaccurate with ACLs and cached stat results.
+    clearstatcache(true, $dir);
+    $probe = @tempnam($dir, '.write-check-');
+    if ($probe === false || realpath(dirname($probe)) !== realpath($dir)) {
+        if ($probe !== false) @unlink($probe);
+        throw new RuntimeException('PHP cannot create files in storage/data; check the directory owner and write permission');
+    }
+    @unlink($probe);
+    $cachedPaths = [$dir . '/state.php', $dir . '/state.lock'];
+    return $cachedPaths;
+}
+function yscat_store_read_unlocked(string $file): array {
+    if (!is_file($file)) return [];
+    $value = require $file;
+    return is_array($value) ? $value : [];
+}
+function yscat_store_update(callable $callback) {
+    [$file, $lockFile] = yscat_store_paths();
+    $lock = @fopen($lockFile, 'c');
+    if (!$lock) throw new RuntimeException('Cannot open storage lock');
+    try {
+        if (!flock($lock, LOCK_EX)) throw new RuntimeException('Cannot lock storage');
+        $state = yscat_store_read_unlocked($file);
+        $result = $callback($state);
+        $source = "<?php\n// Private application state. Do not edit manually.\nreturn " . var_export($state, true) . ";\n";
+        $tmp = dirname($file) . '/.state-' . bin2hex(random_bytes(6)) . '.tmp.php';
+        if (file_put_contents($tmp, $source, LOCK_EX) === false) {
+            @unlink($tmp);
+            throw new RuntimeException('Cannot write storage');
+        }
+        @chmod($tmp, 0600);
+        if (!@rename($tmp, $file)) { @unlink($tmp); throw new RuntimeException('Cannot commit storage'); }
+        @chmod($file, 0600);
+        if (function_exists('opcache_invalidate')) @opcache_invalidate($file, true);
+        flock($lock, LOCK_UN);
+        return $result;
+    } finally {
+        fclose($lock);
+    }
+}
+function yscat_store_get(string $key, $default = null) {
+    [$file, $lockFile] = yscat_store_paths();
+    $lock = @fopen($lockFile, 'c');
+    if (!$lock) throw new RuntimeException('Cannot open storage lock');
+    try {
+        if (!flock($lock, LOCK_SH)) throw new RuntimeException('Cannot lock storage');
+        $state = yscat_store_read_unlocked($file);
+        return $state[$key] ?? $default;
+    } finally { fclose($lock); }
+}
+function yscat_store_set(string $key, $value): void {
+    yscat_store_update(static function (&$state) use ($key, $value): void { $state[$key] = $value; });
+}
+/** Administrative request limits; defaults apply to existing installations. */
+function yscat_limit_defaults(): array {
+    return [
+        'api-login'=>['window'=>900,'maximum'=>5],
+        'search'=>['window'=>60,'maximum'=>10],
+        'detail'=>['window'=>60,'maximum'=>30],
+        'movie-click'=>['window'=>60,'maximum'=>60],
+        'recommend'=>['window'=>60,'maximum'=>60],
+        'hot'=>['window'=>60,'maximum'=>60],
+        'app-download'=>['window'=>60,'maximum'=>5],
+        'dedupeSeconds'=>60
+    ];
+}
+function yscat_limit_settings(): array {
+    $defaults=yscat_limit_defaults();
+    $saved=yscat_store_get('request_limits', []);
+    if (!is_array($saved)) $saved=[];
+    foreach ($defaults as $key=>$default) {
+        if (is_array($default)) {
+            $value=$saved[$key] ?? [];
+            if (!is_array($value)) $value=[];
+            foreach ($default as $field=>$fallback) {
+                $n=filter_var($value[$field] ?? null,FILTER_VALIDATE_INT);
+                $defaults[$key][$field]=$n!==false && $n!==null ? max(1,min(86400,$n)) : $fallback;
+            }
+        } else {
+            $n=filter_var($saved[$key] ?? null,FILTER_VALIDATE_INT);
+            $defaults[$key]=$n!==false && $n!==null ? max(0,min(86400,$n)) : $default;
+        }
+    }
+    return $defaults;
+}
+function yscat_api_rate_limit(string $bucket, string $identity): bool {
+    $settings=yscat_limit_settings();
+    if (!isset($settings[$bucket]) || !is_array($settings[$bucket])) return true;
+    return yscat_store_rate_limit($bucket,$identity,$settings[$bucket]['window'],$settings[$bucket]['maximum']);
+}
+function yscat_store_rate_limit(string $bucket, string $identity, int $window, int $maximum): bool {
+    $now = time();
+    return yscat_store_update(static function (&$state) use ($bucket, $identity, $window, $maximum, $now): bool {
+        $items = $state['limits'][$bucket][$identity] ?? [];
+        if (!is_array($items)) $items = [];
+        $items = array_values(array_filter($items, static function ($t) use ($now, $window) { return is_int($t) && $t >= $now - $window; }));
+        $allowed = count($items) < $maximum;
+        if ($allowed) $items[] = $now;
+        $state['limits'][$bucket][$identity] = $items;
+        // Bound the number of retained identities to avoid unbounded growth.
+        if (count($state['limits'][$bucket]) > 5000) $state['limits'][$bucket] = array_slice($state['limits'][$bucket], -4000, null, true);
+        return $allowed;
+    });
+}
+function yscat_store_consume_once(string $bucket, string $digest, int $ttl): bool {
+    $now = time();
+    return yscat_store_update(static function (&$state) use ($bucket, $digest, $ttl, $now): bool {
+        $items = $state['once'][$bucket] ?? [];
+        if (!is_array($items)) $items = [];
+        foreach ($items as $key => $expires) if (!is_int($expires) || $expires < $now) unset($items[$key]);
+        if (isset($items[$digest])) { $state['once'][$bucket] = $items; return false; }
+        $items[$digest] = $now + $ttl;
+        if (count($items) > 10000) $items = array_slice($items, -8000, null, true);
+        $state['once'][$bucket] = $items;
+        return true;
+    });
+}
+function yscat_store_credentials(): ?array {
+    $user = getenv('YSCAT_ADMIN_USER'); $hash = getenv('YSCAT_ADMIN_HASH');
+    if (is_string($user) && $user !== '' && is_string($hash) && $hash !== '') return [$user, $hash];
+    $value = yscat_store_get('admin_credentials');
+    return is_array($value) && isset($value['username'], $value['hash']) ? [$value['username'], $value['hash']] : null;
+}
+function yscat_install_key(): string {
+    $environmentKey = getenv('YSCAT_INSTALL_KEY');
+    if (is_string($environmentKey) && strlen($environmentKey) >= 32 && strlen($environmentKey) <= 1024) return $environmentKey;
+    $paths = yscat_store_paths();
+    $keyFile = dirname($paths[0]) . '/install.key';
+    if (!is_file($keyFile) || !is_readable($keyFile)) return '';
+    $contents = @file_get_contents($keyFile, false, null, 0, 1025);
+    if (!is_string($contents)) return '';
+    $key = trim($contents);
+    return strlen($key) >= 32 && strlen($key) <= 1024 ? $key : '';
+}
+function yscat_store_install(string $username, string $hash): bool {
+    $installed = yscat_store_update(static function (&$state) use ($username, $hash): bool {
+        if (!empty($state['admin_credentials']) || (getenv('YSCAT_ADMIN_USER') && getenv('YSCAT_ADMIN_HASH'))) return false;
+        $state['admin_credentials'] = ['username'=>$username, 'hash'=>$hash, 'created_at'=>time()];
+        return true;
+    });
+    if ($installed) {
+        $paths = yscat_store_paths();
+        @unlink(dirname($paths[0]) . '/install.key');
+    }
+    return $installed;
+}
+
+/** Normalize blocked search terms without storing user queries. */
+function yscat_search_block_normalize(string $value): string {
+    $value = mb_strtolower(strtr($value, ['．'=>'.','。'=>'.','｡'=>'.','：'=>':','／'=>'/','？'=>'?','＃'=>'#','＠'=>'@']), 'UTF-8');
+    return preg_replace('/[\s\p{C}\p{Z}]+/u', '', $value) ?? '';
+}
+function yscat_search_block_match(string $query, array $settings): bool {
+    $normalized = yscat_search_block_normalize($query);
+    // A normalized hash index turns substring checks into at most 465 hash lookups
+    // for the maximum 30-character search query, independent of blacklist size.
+    $index = $settings['blockedKeywordIndex'] ?? null;
+    if (!is_array($index)) {
+        $index = [];
+        foreach (($settings['blockedKeywords'] ?? []) as $word) {
+            if (!is_string($word)) continue;
+            $word = yscat_search_block_normalize($word);
+            if ($word !== '') $index[$word] = true;
+        }
+    }
+    $length = mb_strlen($normalized, 'UTF-8');
+    for ($start = 0; $start < $length; $start++) {
+        for ($size = 1; $size <= $length - $start; $size++) {
+            $part = mb_substr($normalized, $start, $size, 'UTF-8');
+            if (isset($index[$part])) return true;
+        }
+    }
+    if (!empty($settings['blockDomains'])) {
+        return preg_match('/(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+(?:xn--[a-z0-9-]{2,59}|[a-z]{2,63})(?![a-z0-9-])/iu', $normalized) === 1 || preg_match('/(?<![0-9])(?:[0-9]{1,3}\.){3}[0-9]{1,3}(?![0-9])/u', $normalized) === 1;
+    }
+    return false;
+}

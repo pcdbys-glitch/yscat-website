@@ -1,0 +1,85 @@
+name: Backend checks
+on:
+  push:
+    branches: [main, maintenance/backend-foundation]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: backend-checks-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  smoke:
+    runs-on: ubuntu-22.04
+    strategy:
+      fail-fast: false
+      matrix:
+        php-version: ['7.2', '8.2']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php-version }}
+          extensions: mbstring
+      - name: Frontend inline search regression test
+        run: node tests/search-flow.test.js
+      - name: Poster URL regression test
+        run: php tests/poster-url.test.php
+      - name: Rate limit regression test
+        run: php tests/rate-limit.test.php
+      - name: Movie click window regression test
+        run: php tests/movie-stats.test.php
+      - name: Protected installer key regression test
+        run: php tests/install-key.test.php
+      - name: Syntax checks
+        run: |
+          find . -type f -name '*.php' -not -path './storage/data/*' -print0 | xargs -0 -n1 php -l
+          for file in assets/js/*.js tests/*.js; do node --check "$file"; done
+      - name: API smoke test
+        shell: bash
+        run: |
+          set -euo pipefail
+          export YSCAT_ADMIN_USER="test-admin"
+          export YSCAT_ADMIN_HASH="$(php -r 'echo password_hash("test-password", PASSWORD_DEFAULT);')"
+          export YSCAT_CONTENT_API="http://127.0.0.1:8100/provide/vod/"
+          php -S 127.0.0.1:8100 tests/mock-provider.php > "$RUNNER_TEMP/provider.log" 2>&1 &
+          provider=$!
+          php -S 127.0.0.1:8099 -t . > "$RUNNER_TEMP/php.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" "$provider" 2>/dev/null || true; cat "$RUNNER_TEMP/php.log"; cat "$RUNNER_TEMP/provider.log"' EXIT
+          for i in {1..30}; do
+            if curl -fsS 'http://127.0.0.1:8099/api/index.php?route=config' > "$RUNNER_TEMP/config.json"; then break; fi
+            sleep 1
+          done
+          if ! test -s "$RUNNER_TEMP/config.json"; then cat "$RUNNER_TEMP/php.log"; exit 1; fi
+          php -r '$v=json_decode(file_get_contents($argv[1]),true); if (!is_array($v["config"] ?? null)) exit(1);' "$RUNNER_TEMP/config.json"
+          curl -fsS 'http://127.0.0.1:8099/api/index.php?route=search/config' > "$RUNNER_TEMP/search-config.json"
+          php -r '$v=json_decode(file_get_contents($argv[1]),true); if (($v["enabled"] ?? null) !== false) exit(1);' "$RUNNER_TEMP/search-config.json"
+          # Public search must work before an admin account is installed or logged in.
+          curl -fsS -H 'Content-Type: application/json' --data '{"q":"测试影片","captcha":{}}' 'http://127.0.0.1:8099/api/index.php?route=search' > "$RUNNER_TEMP/anonymous-search.json"
+          php -r '$v=json_decode(file_get_contents($argv[1]),true); if (($v["items"][0]["id"] ?? null) !== "123" || ($v["items"][0]["pic"] ?? null) !== "http://127.0.0.1:8100/upload/vod/poster.jpg") exit(1);' "$RUNNER_TEMP/anonymous-search.json"
+          curl -fsS -c "$RUNNER_TEMP/cookies" 'http://127.0.0.1:8099/api/index.php?route=session' > "$RUNNER_TEMP/session.json"
+          token=$(php -r '$v=json_decode(file_get_contents($argv[1]),true); echo $v["csrf"];' "$RUNNER_TEMP/session.json")
+          curl -fsS -b "$RUNNER_TEMP/cookies" -c "$RUNNER_TEMP/cookies" -H "X-CSRF-Token: $token" -H 'Content-Type: application/json' --data '{"username":"test-admin","password":"test-password"}' 'http://127.0.0.1:8099/api/index.php?route=login' > "$RUNNER_TEMP/login.json"
+          token=$(php -r '$v=json_decode(file_get_contents($argv[1]),true); echo $v["csrf"];' "$RUNNER_TEMP/login.json")
+          curl -fsS -b "$RUNNER_TEMP/cookies" -H 'Content-Type: application/json' --data '{"q":"测试影片","captcha":{}}' 'http://127.0.0.1:8099/api/index.php?route=search' > "$RUNNER_TEMP/search.json"
+          php -r '$v=json_decode(file_get_contents($argv[1]),true); if (($v["items"][0]["id"] ?? null) !== "123" || ($v["items"][0]["title"] ?? null) !== "测试影片") exit(1);' "$RUNNER_TEMP/search.json"
+          curl -fsS 'http://127.0.0.1:8099/api/index.php?route=detail&id=123' > "$RUNNER_TEMP/detail.json"
+          php -r '$v=json_decode(file_get_contents($argv[1]),true); if (($v["item"]["id"] ?? null) !== "123" || ($v["item"]["title"] ?? null) !== "测试影片" || ($v["item"]["pic"] ?? null) !== "http://127.0.0.1:8100/upload/vod/poster.jpg") exit(1);' "$RUNNER_TEMP/detail.json"
+          curl -fsS 'http://127.0.0.1:8099/api/index.php?route=recommend' > "$RUNNER_TEMP/recommend.json"
+          php -r '$v=json_decode(file_get_contents($argv[1]),true); if (($v["items"][0]["id"] ?? null)!=="123" || array_keys($v["items"][0])!==["id","title"]) exit(1);' "$RUNNER_TEMP/recommend.json"
+          curl -fsS -H 'Content-Type: application/json' --data '{"id":"123"}' 'http://127.0.0.1:8099/api/index.php?route=movie-click' > "$RUNNER_TEMP/click1.json"
+          curl -fsS -H 'Content-Type: application/json' --data '{"id":"123"}' 'http://127.0.0.1:8099/api/index.php?route=movie-click' > "$RUNNER_TEMP/click2.json"
+          php -r '$a=json_decode(file_get_contents($argv[1]),true); $b=json_decode(file_get_contents($argv[2]),true); if (($a["counted"] ?? null)!==true || ($b["counted"] ?? null)!==false) exit(1);' "$RUNNER_TEMP/click1.json" "$RUNNER_TEMP/click2.json"
+          curl -fsS -b "$RUNNER_TEMP/cookies" 'http://127.0.0.1:8099/api/index.php?route=admin/search' > "$RUNNER_TEMP/search-admin.json"
+          php -r '$v=json_decode(file_get_contents($argv[1]),true); if (($v["stats"]["测试影片"]["count"] ?? 0) !== 2) exit(1);' "$RUNNER_TEMP/search-admin.json"
+          curl -fsS -b "$RUNNER_TEMP/cookies" -X PUT -H "X-CSRF-Token: $token" -H 'Content-Type: application/json' --data '{"siteName":"test"}' 'http://127.0.0.1:8099/api/index.php?route=admin/config' > /dev/null
+          curl -fsS 'http://127.0.0.1:8099/api/index.php?route=config' > "$RUNNER_TEMP/config.json"
+          php -r '$v=json_decode(file_get_contents($argv[1]),true); if (($v["config"]["siteName"] ?? null) !== "test") exit(1);' "$RUNNER_TEMP/config.json"
+          curl -fsS 'http://127.0.0.1:8099/storage/data/state.php' > "$RUNNER_TEMP/state-response.txt"
+          test ! -s "$RUNNER_TEMP/state-response.txt"
+          code=$(curl -sS -o /dev/null -w '%{http_code}' 'http://127.0.0.1:8099/api/index.php?route=detail&id=abc')
+          test "$code" = 400
+          code=$(curl -sS -o /dev/null -w '%{http_code}' -X PUT -H 'Content-Type: application/json' --data '{}' 'http://127.0.0.1:8099/api/index.php?route=admin/config')
+          test "$code" = 401
+
