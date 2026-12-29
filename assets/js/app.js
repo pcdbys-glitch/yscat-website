@@ -14,14 +14,6 @@ const MAX_KEYWORD_LEN = 30;
 const CAPTCHALA_CDN = "https://cdn.captcha-cdn.net/captchala-loader.js";
 const VAPTCHA_CDN = "https://c4.vaptcha.com/src/v4.js";
 
-// 猜你喜欢词条（旧站词条，仅作入口跳转占位）
-const GUESS_WORDS = [
-  "陷入我们的热恋", "烟火人家", "切尔诺贝利", "利刃出鞘", "迷失",
-  "xl上司", "择日飞升", "沙丘", "大梦归离", "双城之战",
-  "生活大爆炸第八", "少林足球", "不擅交际的未亡人雪女与诅咒戒指", "法国空姐",
-  "地雷格力高", "真探", "大哥哥你一个人吗", "马戏", "集中营", "深流",
-];
-
 // ---------- 浏览记录模块（localStorage） ----------
 function loadRecent() {
   try { const data = JSON.parse(localStorage.getItem(RECENT_KEY)); return Array.isArray(data) ? data : []; }
@@ -374,17 +366,6 @@ function initAutoScroll(box) {
   start();
 }
 
-function renderChips(containerId, words) {
-  const box = document.getElementById(containerId);
-  if (!box) return;
-  box.replaceChildren(...words.map(w => {
-    const link = document.createElement("a");
-    link.href = "https://ysmao.cc/";
-    link.textContent = w;
-    return link;
-  }));
-}
-
 // 委托记录点击
 function bindRecentTrack(containerId) {
   const box = document.getElementById(containerId);
@@ -399,16 +380,6 @@ function bindRecentTrack(containerId) {
 }
 
 // ---------- 首页 ----------
-function pickRandomWords(words, count) {
-  const pool = [...words];
-  // Fisher–Yates：每次首页加载随机抽取，避免固定展示数组前 12 项。
-  for (let i = pool.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [pool[i], pool[j]] = [pool[j], pool[i]];
-  }
-  return pool.slice(0, Math.min(count, pool.length));
-}
-
 async function loadRecommendations() {
   const box = document.getElementById("guess-words");
   const section = document.getElementById("recommend-section");
