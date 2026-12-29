@@ -431,6 +431,7 @@ async function fetchSearchResults(kw, captcha) {
   }
   if (!response.ok) {
     const messages = {
+      search_blocked: "该关键词不允许搜索。",
       verification_not_configured: "搜索验证服务尚未配置，请稍后再试",
       verification_required: "请先完成人机验证",
       verification_failed: "人机验证未通过，请重新验证",
