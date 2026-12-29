@@ -47,6 +47,7 @@ function boot(kind, values = new Map(), fail = false) {
   assert.ok(page.includes('referrerpolicy="no-referrer"'));
   assert.ok(api.includes("session_write_close();"));
   assert.ok(api.includes("'handoff'=>$handoff"));
+  assert.ok(api.includes("['ac'=>'detail','wd'=>$kw,'pg'=>1,'pagesize'=>30]"), "search must request full upstream records");
   const failed=boot("home",new Map(),true);
   await failed.form.submit({preventDefault(){}});
   assert.equal(failed.location.assigned,"");
