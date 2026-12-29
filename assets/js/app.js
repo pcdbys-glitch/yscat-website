@@ -266,104 +266,80 @@ function renderPosterRow(containerId, list) {
   if (!box) return;
   watchPosterImages(box);
   box.innerHTML = list.map(posterCardHTML).join("");
-  if (!box._autoScrollInitialized) {
-    box._autoScrollInitialized = true;
-    initAutoScroll(box);
-  }
+  if (box._destroyAutoScroll) box._destroyAutoScroll();
+  initAutoScroll(box);
 }
 
 // ---------- 热播横向无缝滚动 ----------
-const AUTO_SCROLL_SPEED = 0.42; // 像素/帧，缓慢连续移动
+const AUTO_SCROLL_SPEED = 25; // 像素/秒
 function initAutoScroll(box) {
-  if (!box || box.dataset.loopReady === "1") return;
+  if (!box) return;
   const originals = Array.from(box.children);
   if (originals.length < 2) return;
-
-  let paused = false;
-  let rafId = 0;
-  let started = false;
-  let loopWidth = 0;
-  const clones = [];
-
-  // 先测量原始卡片组。内容不足一屏时只展示原始数据，绝不复制制造重复封面。
-  originals.forEach((card, index) => {
-    card.dataset.rank = String(index + 1).padStart(2, "0");
-  });
-  const originalWidth = () => {
+  let paused = false, rafId = 0, lastTime = 0, loopWidth = 0, resumeTimer = 0;
+  let clones = [];
+  const listeners = [];
+  const listen = (target, type, handler, options) => {
+    target.addEventListener(type, handler, options);
+    listeners.push(() => target.removeEventListener(type, handler, options));
+  };
+  originals.forEach((card, index) => { card.dataset.rank = String(index + 1).padStart(2, "0"); });
+  const width = () => {
     const last = originals[originals.length - 1];
     return last.offsetLeft + last.offsetWidth - originals[0].offsetLeft;
   };
-  if (originalWidth() <= box.clientWidth + 4) return;
-
-  originals.forEach(card => {
-    const clone = card.cloneNode(true);
-    clone.setAttribute("aria-hidden", "true");
-    clone.dataset.loopClone = "1";
-    clone.querySelectorAll("a,button,[tabindex]").forEach(node => node.setAttribute("tabindex", "-1"));
-    clones.push(clone);
-    box.appendChild(clone);
-  });
-  box.dataset.loopReady = "1";
-
-  function measure() {
-    const firstClone = clones[0];
-    loopWidth = firstClone ? firstClone.offsetLeft - originals[0].offsetLeft : 0;
-  }
-  function canScroll() {
-    measure();
-    const enabled = loopWidth > box.clientWidth + 4;
-    clones.forEach(clone => { clone.style.visibility = enabled ? "" : "hidden"; });
-    return enabled;
-  }
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
   function stop() {
     if (rafId) cancelAnimationFrame(rafId);
-    rafId = 0;
-    started = false;
+    rafId = 0; lastTime = 0;
   }
-  function step() {
-    if (!canScroll()) {
-      stop();
-      return;
-    }
-    if (!paused) {
-      box.scrollLeft += AUTO_SCROLL_SPEED;
+  function tick(now) {
+    if (paused || document.hidden || reduced.matches) { lastTime = 0; rafId = requestAnimationFrame(tick); return; }
+    if (lastTime) {
+      box.scrollLeft += AUTO_SCROLL_SPEED * Math.min(now - lastTime, 100) / 1000;
       if (box.scrollLeft >= loopWidth) box.scrollLeft -= loopWidth;
     }
-    rafId = requestAnimationFrame(step);
+    lastTime = now;
+    rafId = requestAnimationFrame(tick);
   }
-  function start() {
-    if (started || !canScroll()) return;
-    started = true;
-    rafId = requestAnimationFrame(step);
+  function rebuild() {
+    stop();
+    clones.forEach(node => node.remove());
+    clones = [];
+    loopWidth = 0;
+    if (width() <= box.clientWidth + 4) return;
+    originals.forEach(card => {
+      const clone = card.cloneNode(true);
+      clone.setAttribute("aria-hidden", "true");
+      clone.dataset.loopClone = "1";
+      if (clone.matches("a,button,[tabindex]")) clone.setAttribute("tabindex", "-1");
+      clone.querySelectorAll("a,button,[tabindex]").forEach(node => node.setAttribute("tabindex", "-1"));
+      clones.push(clone); box.appendChild(clone);
+    });
+    loopWidth = clones[0].offsetLeft - originals[0].offsetLeft;
+    if (loopWidth > 0) rafId = requestAnimationFrame(tick);
   }
   const pauseBriefly = () => {
-    paused = true;
-    clearTimeout(box._resumeTimer);
-    box._resumeTimer = setTimeout(() => { paused = false; }, 1400);
+    paused = true; clearTimeout(resumeTimer);
+    resumeTimer = setTimeout(() => { paused = false; }, 1400);
   };
-
-  box.addEventListener("mouseenter", () => { paused = true; });
-  box.addEventListener("mouseleave", () => { paused = false; });
-  box.addEventListener("touchstart", () => { paused = true; }, {passive:true});
-  box.addEventListener("touchend", () => { paused = false; });
-  box.addEventListener("pointerdown", () => { paused = true; });
-  box.addEventListener("pointerup", pauseBriefly);
-  box.addEventListener("wheel", pauseBriefly, {passive:true});
-
+  listen(box, "mouseenter", () => { paused = true; });
+  listen(box, "mouseleave", () => { paused = false; });
+  listen(box, "pointerdown", () => { paused = true; });
+  listen(box, "pointerup", pauseBriefly);
+  listen(box, "pointercancel", pauseBriefly);
+  listen(box, "wheel", pauseBriefly, {passive:true});
+  listen(document, "visibilitychange", () => { lastTime = 0; });
+  let observer = null;
   if (typeof ResizeObserver !== "undefined") {
-    const observer = new ResizeObserver(() => {
-      if (!canScroll()) stop();
-      else start();
-    });
-    observer.observe(box);
-  } else {
-    window.addEventListener("resize", () => {
-      if (!canScroll()) stop();
-      else start();
-    }, {passive:true});
-  }
-  document.addEventListener("visibilitychange", () => { paused = document.hidden; });
-  start();
+    observer = new ResizeObserver(rebuild); observer.observe(box);
+  } else listen(window, "resize", rebuild, {passive:true});
+  box._destroyAutoScroll = () => {
+    stop(); clearTimeout(resumeTimer); if (observer) observer.disconnect();
+    listeners.forEach(remove => remove()); clones.forEach(node => node.remove());
+    delete box._destroyAutoScroll;
+  };
+  rebuild();
 }
 
 // 委托记录点击
@@ -397,6 +373,7 @@ async function loadRecommendations() {
     box.replaceChildren(...items.map(item => {
       const link = document.createElement("a");
       link.className = "recommend-chip";
+      link.dataset.id = String(item.id);
       link.href = detailUrl(item);
       link.textContent = item.title;
       link.title = item.title;
@@ -685,7 +662,7 @@ async function initDetail() {
 
 // Count actual movie-card clicks on the server, not local browser history.
 document.addEventListener("click", event => {
-  const card = event.target.closest && event.target.closest("a.poster-card[data-id]");
+  const card = event.target.closest && event.target.closest("a.poster-card[data-id], a.recommend-chip[data-id]");
   if (!card) return;
   const id = card.dataset.id;
   if (!/^[1-9][0-9]{0,15}$/.test(id)) return;
