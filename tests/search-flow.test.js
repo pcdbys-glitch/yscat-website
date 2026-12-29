@@ -11,7 +11,7 @@ function boot(kind, values = new Map(), fail = false, empty = false) {
   const handlers = {}, calls = [], events = [];
   const input = {value:"庆余年"};
   const button = {dataset:{},textContent:"搜索"};
-  const form = {addEventListener(n,f){this[n]=f;},querySelector(){return button;},insertAdjacentElement(){}};
+  const form = {handlers:{},addEventListener(n,f){this.handlers[n]=f;},querySelector(){return button;},insertAdjacentElement(){}};
   function element(tag) {
     return {tagName:tag.toUpperCase(),children:[],dataset:{},textContent:"",className:"",append(...nodes){this.children.push(...nodes);},replaceChildren(...nodes){this.children=nodes;},addEventListener(){},setAttribute(){}};
   }
@@ -34,7 +34,7 @@ function boot(kind, values = new Map(), fail = false, empty = false) {
 (async()=>{
   const home=boot("home");
   let prevented=false;
-  await home.form.submit({preventDefault(){prevented=true;}});
+  await home.form.handlers.submit({preventDefault(){prevented=true;}});
   assert.ok(prevented);
   assert.equal(home.calls.length,2);
   assert.equal(home.location.assigned,"search.php?result="+"a".repeat(48));
@@ -42,7 +42,7 @@ function boot(kind, values = new Map(), fail = false, empty = false) {
   assert.equal(home.events[2],"navigate");
   assert.equal(JSON.parse(home.calls[1].opts.body).q,"庆余年");
   const noResults=boot("home",new Map(),false,true);
-  await noResults.form.submit({preventDefault(){}});
+  await noResults.form.handlers.submit({preventDefault(){}});
   assert.equal(noResults.location.assigned,"", "empty search results must stay on the homepage");
   assert.match(noResults.msg.textContent,/没有找到与「庆余年」相关的内容/);
   assert.equal(noResults.calls.length,2);
@@ -60,7 +60,7 @@ function boot(kind, values = new Map(), fail = false, empty = false) {
   assert.ok(api.includes("'handoff'=>$handoff"));
   assert.ok(api.includes("['ac'=>'detail','wd'=>$kw,'pg'=>1,'pagesize'=>30]"), "search must request full upstream records");
   const failed=boot("home",new Map(),true);
-  await failed.form.submit({preventDefault(){}});
+  await failed.form.handlers.submit({preventDefault(){}});
   assert.equal(failed.location.assigned,"");
 
   assert.ok(failed.msg.textContent);
