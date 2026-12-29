@@ -3,7 +3,6 @@ declare(strict_types=1);
 
 /** UTC calendar-day buckets: today and the preceding 14 days. */
 function yscat_click_window(array $entry, int $now): array {
-    $today = (int)gmdate('Ymd', $now);
     $days = isset($entry['days']) && is_array($entry['days']) ? $entry['days'] : [];
     $count = 0;
     $last = 0;
@@ -30,4 +29,16 @@ function yscat_click_record(array $entry, int $now): array {
     $entry['count'] = (int)($entry['count'] ?? 0) + 1;
     $entry['last_at'] = $now;
     return $entry;
+}
+
+/** Suppress repeated clicks from the same hashed visitor on one movie for 60 seconds. */
+function yscat_click_deduplicate(array &$state, string $id, string $visitor, int $now): bool {
+    $items = isset($state['movie_click_dedupe']) && is_array($state['movie_click_dedupe']) ? $state['movie_click_dedupe'] : [];
+    foreach ($items as $key => $expires) if (!is_int($expires) || $expires <= $now) unset($items[$key]);
+    $key = hash('sha256', $visitor . ':' . $id);
+    if (isset($items[$key])) { $state['movie_click_dedupe'] = $items; return false; }
+    $items[$key] = $now + 60;
+    if (count($items) > 10000) { asort($items); $items = array_slice($items, -8000, null, true); }
+    $state['movie_click_dedupe'] = $items;
+    return true;
 }
