@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
   <!-- 基础 SEO -->
-  <title>影视猫_在线电视剧电影动漫短剧综艺大全_高清影视聚合入口</title>
-  <meta name="description" content="影视猫是影视内容聚合入口，收录热门电视剧、电影、动漫、精品短剧与综艺，覆盖国产、港台、日韩、欧美等地区，支持按剧名搜索与分类浏览，详情一站直达，最新最热视听资源持续更新。" />
-  <meta name="keywords" content="影视猫,电视剧,电影,动漫,短剧,综艺,国产剧,港台剧,韩剧,日剧,欧美剧,精品短剧,在线观看,高清影视,影视大全" />
+  <title>影视猫 - 电视剧、电影、动漫与短剧内容导航</title>
+  <meta name="description" content="影视猫提供电视剧、电影、动漫、短剧与综艺内容导航，支持影片搜索、热门内容浏览和分类发现，帮助你快速找到感兴趣的影视作品。" />
+  <meta name="keywords" content="影视猫,影视导航,电视剧,电影,动漫,短剧,综艺,影视搜索,热门影视,影片推荐" />
   <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
   <meta name="author" content="影视猫" />
   <meta name="theme-color" content="#0a0c11" />
@@ -18,10 +18,13 @@
   <!-- Open Graph（社交分享 & 爬虫识别） -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="影视猫" />
-  <meta property="og:title" content="影视猫_在线电视剧电影动漫短剧综艺大全" />
-  <meta property="og:description" content="影视猫是影视内容聚合入口，收录电视剧、电影、动漫、精品短剧与综艺，覆盖国产、港台、日韩、欧美，按剧名搜索、分类浏览，一站直达。" />
+  <meta property="og:title" content="影视猫 - 电视剧、电影、动漫与短剧内容导航" />
+  <meta property="og:description" content="影视猫提供电视剧、电影、动漫、短剧与综艺内容导航，支持影片搜索、热门内容浏览和分类发现。" />
   <meta property="og:url" content="https://yscat.cc/" />
   <meta property="og:locale" content="zh_CN" />
+  <meta property="og:image" content="https://yscat.cc/assets/img/yscat-logo.svg" />
+  <meta name="twitter:title" content="影视猫 - 影视内容导航" />
+  <meta name="twitter:description" content="搜索电视剧、电影、动漫、短剧与综艺，发现感兴趣的影视作品。" />
   <meta name="twitter:card" content="summary_large_image" />
 
   <link rel="stylesheet" href="assets/css/style.css?v=0.1.45" />
@@ -33,16 +36,32 @@
     "@context": "https://schema.org",
     "@graph": [
       {
-        "@type": "WebSite",
+        "@type": "Organization",
+        "@id": "https://yscat.cc/#organization",
         "name": "影视猫",
         "url": "https://yscat.cc/",
-        "description": "影视猫是影视内容聚合入口，收录电视剧、电影、动漫、精品短剧与综艺，覆盖国产、港台、日韩、欧美，支持按剧名搜索与分类浏览。",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://yscat.cc/assets/img/yscat-logo.svg"
+        }
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://yscat.cc/#website",
+        "name": "影视猫",
+        "url": "https://yscat.cc/",
+        "description": "电视剧、电影、动漫、短剧与综艺内容导航和影片搜索。",
+        "publisher": {"@id": "https://yscat.cc/#organization"},
         "inLanguage": "zh-CN"
       },
       {
-        "@type": "Organization",
-        "name": "影视猫",
-        "url": "https://yscat.cc/"
+        "@type": "WebPage",
+        "@id": "https://yscat.cc/#webpage",
+        "url": "https://yscat.cc/",
+        "name": "影视猫 - 电视剧、电影、动漫与短剧内容导航",
+        "isPartOf": {"@id": "https://yscat.cc/#website"},
+        "about": {"@id": "https://yscat.cc/#organization"},
+        "inLanguage": "zh-CN"
       }
     ]
   }
@@ -169,7 +188,7 @@
   </footer>
 
   <script src="assets/js/search-animation.js"></script>
-  <script src="assets/js/app.js?v=0.1.44"></script>
+  <script src="assets/js/app.js?v=0.1.47"></script>
   <script type="module" src="assets/js/public-config.js"></script>
 </body>
 </html>
