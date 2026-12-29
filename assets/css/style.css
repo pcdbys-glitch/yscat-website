@@ -776,7 +776,7 @@ button, input, textarea, select { font: inherit; }
 #recommend-section .recommend-refresh { position:absolute; right:0; top:50%; transform:translateY(-50%); border:1px solid var(--border-strong); border-radius:999px; padding:8px 15px; background:transparent; color:var(--text-secondary); font-size:13px; cursor:pointer; transition:background .18s,border-color .18s,color .18s; }
 #recommend-section .recommend-refresh:hover:not(:disabled) { color:var(--text-primary); border-color:var(--accent); background:var(--accent-soft); }
 #recommend-section .recommend-refresh:disabled { opacity:.6; cursor:wait; }
-#recommend-section .recommend-grid { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); justify-content:stretch; align-items:start; gap:22px clamp(8px,1.15vw,16px); width:100%; max-width:none; margin:0; padding:4px 0 10px; }
+#recommend-section .recommend-grid { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); justify-content:stretch; align-items:start; gap:26px clamp(16px,2vw,28px); width:100%; max-width:none; margin:0; padding:4px 0 10px; }
 #recommend-section .recommend-card { display:block; min-width:0; overflow:hidden; color:var(--text-primary); text-decoration:none; border-radius:12px; background:transparent; transition:transform .2s ease; }
 #recommend-section .recommend-card:hover { transform:translateY(-4px); }
 #recommend-section .recommend-poster { position:relative; width:100%; aspect-ratio:2/3; overflow:hidden; border-radius:12px; }
@@ -787,7 +787,7 @@ button, input, textarea, select { font: inherit; }
 #recommend-section .recommend-card:hover .recommend-title { color:var(--accent); }
 #recommend-section .recommend-card:focus-visible,#recommend-section .recommend-refresh:focus-visible { outline:2px solid var(--accent); outline-offset:4px; }
 @media(min-width:561px) and (max-width:900px) {
-  #recommend-section .recommend-grid { grid-template-columns:repeat(6,minmax(0,1fr)); gap:20px 14px; }
+  #recommend-section .recommend-grid { grid-template-columns:repeat(4,minmax(0,1fr)); gap:22px 16px; }
 }
 @media(max-width:560px) {
   #recommend-section .recommend-head { margin-bottom:16px; }
