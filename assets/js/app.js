@@ -300,13 +300,11 @@ function renderPosterRow(containerId, list) {
 const AUTO_SCROLL_SPEED = 25; // 像素/秒
 function initAutoScroll(box) {
   if (!box) return;
-  // Touch devices use native horizontal swiping; do not append cloned posters,
-  // which can look like duplicate ranking entries on narrow screens.
-  if (window.matchMedia("(hover: none), (pointer: coarse)").matches) return;
   const originals = Array.from(box.children);
   if (originals.length < 2) return;
   let paused = false, rafId = 0, lastTime = 0, loopWidth = 0, resumeTimer = 0;
   let clones = [];
+  const touchMode = window.matchMedia("(hover: none), (pointer: coarse)").matches;
   const listeners = [];
   const listen = (target, type, handler, options) => {
     target.addEventListener(type, handler, options);
@@ -317,16 +315,30 @@ function initAutoScroll(box) {
     const last = originals[originals.length - 1];
     return last.offsetLeft + last.offsetWidth - originals[0].offsetLeft;
   };
+  const maxScroll = () => Math.max(0, box.scrollWidth - box.clientWidth);
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
   function stop() {
     if (rafId) cancelAnimationFrame(rafId);
     rafId = 0; lastTime = 0;
   }
   function tick(now) {
-    if (paused || document.hidden || reduced.matches) { lastTime = 0; rafId = requestAnimationFrame(tick); return; }
+    if (paused || document.hidden || reduced.matches) {
+      lastTime = 0;
+      rafId = requestAnimationFrame(tick);
+      return;
+    }
     if (lastTime) {
-      box.scrollLeft += AUTO_SCROLL_SPEED * Math.min(now - lastTime, 100) / 1000;
-      if (box.scrollLeft >= loopWidth) box.scrollLeft -= loopWidth;
+      const delta = AUTO_SCROLL_SPEED * Math.min(now - lastTime, 100) / 1000;
+      if (touchMode) {
+        const limit = maxScroll();
+        if (limit > 2) {
+          box.scrollLeft += delta;
+          if (box.scrollLeft >= limit - 1) box.scrollLeft = 0;
+        }
+      } else {
+        box.scrollLeft += delta;
+        if (loopWidth > 0 && box.scrollLeft >= loopWidth) box.scrollLeft -= loopWidth;
+      }
     }
     lastTime = now;
     rafId = requestAnimationFrame(tick);
@@ -337,23 +349,24 @@ function initAutoScroll(box) {
     clones = [];
     loopWidth = 0;
     if (width() <= box.clientWidth + 4) return;
-    originals.forEach(card => {
-      const clone = card.cloneNode(true);
-      clone.setAttribute("aria-hidden", "true");
-      clone.dataset.loopClone = "1";
-      if (clone.matches("a,button,[tabindex]")) clone.setAttribute("tabindex", "-1");
-      clone.querySelectorAll("a,button,[tabindex]").forEach(node => node.setAttribute("tabindex", "-1"));
-      clones.push(clone); box.appendChild(clone);
-    });
-    loopWidth = clones[0].offsetLeft - originals[0].offsetLeft;
-    if (loopWidth > 0) rafId = requestAnimationFrame(tick);
+    if (!touchMode) {
+      originals.forEach(card => {
+        const clone = card.cloneNode(true);
+        clone.setAttribute("aria-hidden", "true");
+        clone.dataset.loopClone = "1";
+        clone.querySelectorAll("a,button,[tabindex]").forEach(node => node.setAttribute("tabindex", "-1"));
+        clones.push(clone); box.appendChild(clone);
+      });
+      loopWidth = clones[0].offsetLeft - originals[0].offsetLeft;
+    }
+    rafId = requestAnimationFrame(tick);
   }
   const pauseBriefly = () => {
     paused = true; clearTimeout(resumeTimer);
-    resumeTimer = setTimeout(() => { paused = false; }, 1400);
+    resumeTimer = setTimeout(() => { paused = false; lastTime = 0; }, 1400);
   };
   listen(box, "mouseenter", () => { paused = true; });
-  listen(box, "mouseleave", () => { paused = false; });
+  listen(box, "mouseleave", () => { paused = false; lastTime = 0; });
   listen(box, "pointerdown", () => { paused = true; });
   listen(box, "pointerup", pauseBriefly);
   listen(box, "pointercancel", pauseBriefly);
