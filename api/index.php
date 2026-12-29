@@ -293,10 +293,7 @@ try {
             if ($normalizedTitle === '' || isset($seenTitles[$normalizedTitle])) continue;
             $seenIds[$id] = true;
             $seenTitles[$normalizedTitle] = true;
-            $item['id'] = $id;
-            $item['title'] = $title;
-            $item['pic'] = $pic;
-            $candidates[] = $item;
+            $candidates[] = ['id'=>$id, 'title'=>$title];
         }
         if (count($candidates) > 1) shuffle($candidates);
         reply(200, ['items'=>array_slice($candidates, 0, 12), 'total'=>count($candidates)]);
@@ -349,12 +346,14 @@ try {
         if (!is_string($id) || !preg_match('/^[1-9][0-9]{0,15}$/D', $id)) reply(400,['error'=>'invalid_id']);
         $ip = hash('sha256', $_SERVER['REMOTE_ADDR'] ?? 'unknown');
         if (!yscat_store_rate_limit('movie-click', $ip, 60, 60)) reply(429,['error'=>'rate_limited']);
-        $recorded = yscat_store_update(static function (&$state) use ($id): bool {
-            if (!isset($state['movie_catalog'][$id])) return false;
+        $recorded = yscat_store_update(static function (&$state) use ($id, $ip): int {
+            if (!isset($state['movie_catalog'][$id])) return 0;
+            $now = time();
+            if (!yscat_click_deduplicate($state, $id, $ip, $now)) return 2;
             $stats = $state['movie_clicks'] ?? [];
             if (!is_array($stats)) $stats = [];
             $entry = $stats[$id] ?? ['count'=>0,'last_at'=>0];
-            $entry = yscat_click_record($entry, time());
+            $entry = yscat_click_record($entry, $now);
             $entry['item'] = $state['movie_catalog'][$id];
             $stats[$id] = $entry;
             if (count($stats) > 5000) {
@@ -362,10 +361,10 @@ try {
                 $stats = array_slice($stats, 0, 4000, true);
             }
             $state['movie_clicks'] = $stats;
-            return true;
+            return 1;
         });
-        if (!$recorded) reply(404,['error'=>'unknown_movie']);
-        reply(200,['ok'=>true]);
+        if ($recorded === 0) reply(404,['error'=>'unknown_movie']);
+        reply(200,['ok'=>true, 'counted'=>$recorded === 1]);
     }
     if ($route === 'detail') {
         requireMethod('GET');
