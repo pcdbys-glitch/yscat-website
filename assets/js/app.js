@@ -392,7 +392,7 @@ function validHomeItems(items) {
     const title = String(item.title || "").trim();
     if (!title) continue;
     // 去除空白、标点和符号后比较标题，兼容同片不同 ID 或标题格式差异。
-    const normalizedTitle = title.toLocaleLowerCase().replace(/[\\s\\p{P}\\p{S}]+/gu, "");
+    const normalizedTitle = title.toLocaleLowerCase().replace(/[\s\p{P}\p{S}]+/gu, "");
     const id = String(item.id);
     if (!normalizedTitle || seenIds.has(id) || seenTitles.has(normalizedTitle)) continue;
     seenIds.add(id);
