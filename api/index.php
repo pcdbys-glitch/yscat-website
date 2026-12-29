@@ -245,7 +245,10 @@ try {
             $items[]=['id'=>$id,'title'=>$clean($title,200),'pic'=>yscat_poster_url($vod['vod_pic']??'', $endpoint),'rate'=>$clean((string)(($vod['vod_douban_score']??'')?:($vod['vod_score']??'')),20),'cast'=>$clean($vod['vod_actor']??'',500),'desc'=>$clean($vod['vod_content']??$vod['vod_blurb']??'',3000)];
         }
         if (count($items) > 0) {
-            yscat_store_update(static function (&$state) use ($kw, $items): void {
+            $items = yscat_store_update(static function (&$state) use ($kw, $items): array {
+                $excluded = is_array($state['movie_exclusions'] ?? null) ? $state['movie_exclusions'] : [];
+                $items = array_values(array_filter($items, static function ($item) use ($excluded) { return !isset($excluded[(string)$item['id']]); }));
+                if (!$items) return [];
                 $catalog = $state['movie_catalog'] ?? [];
                 if (!is_array($catalog)) $catalog = [];
                 foreach ($items as $item) $catalog[(string)$item['id']] = $item;
@@ -258,6 +261,7 @@ try {
                 $entry['last_at'] = time();
                 $state['search_stats'][$kw] = $entry;
                 if (count($state['search_stats']) > 5000) $state['search_stats'] = array_slice($state['search_stats'], -4000, null, true);
+                return $items;
             });
         }
         // Store completed results only after the upstream request has finished.
@@ -285,7 +289,9 @@ try {
         $candidates = [];
         $seenIds = [];
         $seenTitles = [];
+        $excluded = yscat_movie_exclusions();
         foreach ($catalog as $catalogId => $item) {
+            if (isset($excluded[(string)$catalogId])) continue;
             if (!is_array($item)) continue;
             $id = (string)$catalogId;
             $itemId = (string)($item['id'] ?? '');
@@ -316,7 +322,9 @@ try {
         if (!is_array($stats)) $stats = [];
         if (!is_array($catalog)) $catalog = [];
         $now = time();
+        $excluded = yscat_movie_exclusions();
         foreach ($stats as $id => $entry) {
+            if (isset($excluded[(string)$id])) { unset($stats[$id]); continue; }
             if (!is_array($entry) || !isset($catalog[$id])) { unset($stats[$id]); continue; }
             $window = yscat_click_window($entry, $now);
             if ($window['count'] < 1) { unset($stats[$id]); continue; }
@@ -357,7 +365,7 @@ try {
         if (!yscat_api_rate_limit('movie-click', $ip)) reply(429,['error'=>'rate_limited']);
         $dedupeSeconds=yscat_limit_settings()['dedupeSeconds'];
         $recorded = yscat_store_update(static function (&$state) use ($id, $ip, $dedupeSeconds): int {
-            if (!isset($state['movie_catalog'][$id])) return 0;
+            if (isset($state['movie_exclusions'][$id]) || !isset($state['movie_catalog'][$id])) return 0;
             $now = time();
             if (!yscat_click_deduplicate($state, $id, $ip, $now, $dedupeSeconds)) return 2;
             $stats = $state['movie_clicks'] ?? [];
