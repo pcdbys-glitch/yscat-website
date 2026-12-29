@@ -291,24 +291,42 @@ function initAutoScroll(box) {
   let rafId = 0;
   let started = false;
   let loopWidth = 0;
+  const clones = [];
 
-  // 复制一组卡片形成无缝轨道，避免滚到末尾突然跳回开头。
+  // 先测量原始卡片组。内容不足一屏时只展示原始数据，绝不复制制造重复封面。
   originals.forEach((card, index) => {
     card.dataset.rank = String(index + 1).padStart(2, "0");
+  });
+  const originalWidth = () => {
+    const last = originals[originals.length - 1];
+    return last.offsetLeft + last.offsetWidth - originals[0].offsetLeft;
+  };
+  if (originalWidth() <= box.clientWidth + 4) return;
+
+  originals.forEach(card => {
     const clone = card.cloneNode(true);
     clone.setAttribute("aria-hidden", "true");
+    clone.dataset.loopClone = "1";
     clone.querySelectorAll("a,button,[tabindex]").forEach(node => node.setAttribute("tabindex", "-1"));
+    clones.push(clone);
     box.appendChild(clone);
   });
   box.dataset.loopReady = "1";
 
   function measure() {
-    const firstClone = box.children[originals.length];
-    loopWidth = firstClone ? firstClone.offsetLeft - box.children[0].offsetLeft : 0;
+    const firstClone = clones[0];
+    loopWidth = firstClone ? firstClone.offsetLeft - originals[0].offsetLeft : 0;
   }
   function canScroll() {
     measure();
-    return loopWidth > box.clientWidth + 4;
+    const enabled = loopWidth > box.clientWidth + 4;
+    clones.forEach(clone => { clone.style.visibility = enabled ? "" : "hidden"; });
+    return enabled;
+  }
+  function stop() {
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = 0;
+    started = false;
   }
   function step() {
     if (!canScroll()) {
@@ -326,11 +344,6 @@ function initAutoScroll(box) {
     started = true;
     rafId = requestAnimationFrame(step);
   }
-  function stop() {
-    if (rafId) cancelAnimationFrame(rafId);
-    rafId = 0;
-    started = false;
-  }
   const pauseBriefly = () => {
     paused = true;
     clearTimeout(box._resumeTimer);
@@ -347,13 +360,15 @@ function initAutoScroll(box) {
 
   if (typeof ResizeObserver !== "undefined") {
     const observer = new ResizeObserver(() => {
-      measure();
-      if (!loopWidth) stop();
+      if (!canScroll()) stop();
       else start();
     });
     observer.observe(box);
   } else {
-    window.addEventListener("resize", () => { measure(); start(); }, {passive:true});
+    window.addEventListener("resize", () => {
+      if (!canScroll()) stop();
+      else start();
+    }, {passive:true});
   }
   document.addEventListener("visibilitychange", () => { paused = document.hidden; });
   start();
