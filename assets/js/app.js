@@ -612,9 +612,12 @@ async function initDetail() {
   watchPosterImages(poster);
   poster.append(createPosterImage(item));
 
+  const backdrop = document.getElementById("detail-backdrop");
+  if (backdrop && pic) backdrop.style.backgroundImage = `url("${pic.replace(/["\\\\]/g, "")}")`;
   document.getElementById("detail-title").textContent = item.title;
   document.getElementById("detail-rate").textContent = item.rate ? `★ ${item.rate}` : "暂无评分";
-  document.getElementById("detail-cast").textContent = item.cast ? `主演：${item.cast}` : "";
+  document.getElementById("detail-id").textContent = `内容编号 · ${id}`;
+  document.getElementById("detail-cast").textContent = item.cast || "暂无演职员信息";
   document.getElementById("detail-desc").textContent = item.desc || "暂无简介。";
 
   // Keep rendered metadata aligned with the actual movie ID and API record.
