@@ -253,7 +253,18 @@ try {
                 if (count($state['search_stats']) > 5000) $state['search_stats'] = array_slice($state['search_stats'], -4000, null, true);
             });
         }
-        reply(200,['items'=>$items]);
+        // Store completed results only after the upstream request has finished.
+        $secure = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
+        session_set_cookie_params(0, '/; samesite=Strict', '', $secure, true);
+        session_start();
+        $handoff = bin2hex(random_bytes(24));
+        $_SESSION['search_handoffs'] = array_filter($_SESSION['search_handoffs'] ?? [], static function ($entry) {
+            return is_array($entry) && (int)($entry['time'] ?? 0) > time() - 600;
+        });
+        if (count($_SESSION['search_handoffs']) >= 5) array_shift($_SESSION['search_handoffs']);
+        $_SESSION['search_handoffs'][$handoff] = ['keyword'=>$kw,'items'=>$items,'time'=>time()];
+        session_write_close();
+        reply(200,['items'=>$items,'handoff'=>$handoff]);
     }
     if ($route === 'detail') {
         requireMethod('GET');
