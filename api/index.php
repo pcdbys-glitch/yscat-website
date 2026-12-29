@@ -486,7 +486,16 @@ try {
             && (int)($cachedDetail['savedAt'] ?? 0) >= time() - 21600
             && is_array($cachedDetail['item'] ?? null)
             && (string)($cachedDetail['item']['id'] ?? '') === $id) {
-            reply(200, ['item' => $cachedDetail['item'], 'cached' => true]);
+            $cachedItem = $cachedDetail['item'];
+            yscat_store_update(static function (&$state) use ($id, $cachedItem): void {
+                $excluded = is_array($state['movie_exclusions'] ?? null) ? $state['movie_exclusions'] : [];
+                if (isset($excluded[$id]) || trim((string)($cachedItem['title'] ?? '')) === '') return;
+                $catalog = is_array($state['movie_catalog'] ?? null) ? $state['movie_catalog'] : [];
+                $catalog[$id] = $cachedItem;
+                if (count($catalog) > 5000) $catalog = array_slice($catalog, -4000, null, true);
+                $state['movie_catalog'] = $catalog;
+            });
+            reply(200, ['item' => $cachedItem, 'cached' => true]);
         }
 
         $context = stream_context_create(['http'=>[
@@ -514,7 +523,7 @@ try {
             'desc'=>$field($vod['vod_content']??$vod['vod_blurb']??'',3000)
         ];
         // Keep a bounded cache: six-hour TTL, keyed by both provider endpoint and movie ID.
-        yscat_store_update(static function (&$state) use ($cacheKey, $detailItem): void {
+        yscat_store_update(static function (&$state) use ($cacheKey, $detailItem, $id): void {
             $cache = is_array($state['detail_cache'] ?? null) ? $state['detail_cache'] : [];
             $now = time();
             foreach ($cache as $key => $entry) {
@@ -523,6 +532,15 @@ try {
             if (count($cache) >= 250) $cache = array_slice($cache, -200, null, true);
             $cache[$cacheKey] = ['savedAt' => $now, 'item' => $detailItem];
             $state['detail_cache'] = $cache;
+
+            // Any successfully resolved detail becomes a crawlable catalogue entry.
+            $excluded = is_array($state['movie_exclusions'] ?? null) ? $state['movie_exclusions'] : [];
+            if (!isset($excluded[$id])) {
+                $catalog = is_array($state['movie_catalog'] ?? null) ? $state['movie_catalog'] : [];
+                $catalog[$id] = $detailItem;
+                if (count($catalog) > 5000) $catalog = array_slice($catalog, -4000, null, true);
+                $state['movie_catalog'] = $catalog;
+            }
         });
         reply(200,['item'=>$detailItem]);
     }
