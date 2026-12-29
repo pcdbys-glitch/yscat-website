@@ -14,9 +14,6 @@ $defaults = [
 $saved = yscat_store_get('search', []);
 if (!is_array($saved)) $saved = [];
 $settings = array_merge($defaults, $saved);
-$stats = yscat_store_get('search_stats', []);
-if (!is_array($stats)) $stats = [];
-uasort($stats, static function ($a, $b) { return (int)($b['count'] ?? 0) <=> (int)($a['count'] ?? 0); });
 $error = '';
 $testResult = null;
 
@@ -122,7 +119,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-layout('搜索服务', function () use ($settings, $stats, $error, $testResult) {
+layout('搜索服务', function () use ($settings, $error, $testResult) {
     notice($error);
     if (isset($_GET['saved'])) echo '<p class="admin-success">搜索配置已保存。</p>';
     echo '<p class="admin-intro">搜索请求由本站服务器转发至 AppleCMS Provide API。先执行服务器端连接测试，确认当前主机能访问接口并拿到影片数据，再保存启用。验证码默认关闭。</p>';
@@ -151,14 +148,5 @@ layout('搜索服务', function () use ($settings, $stats, $error, $testResult) 
     field('vaptchaKey', 'VAPTCHA 验证密钥（留空不修改）', '', 'password');
     echo '<button class="admin-btn admin-btn--primary" type="submit" name="action" value="save">保存搜索配置</button>';
     echo '</form>';
-    echo '<section class="admin-subsection"><h2>搜索统计</h2><p class="admin-hint">仅统计成功返回至少一条影片结果的搜索，不记录空结果和失败请求。</p>';
-    if (!$stats) echo '<p class="admin-empty">暂时没有有效搜索记录。</p>';
-    else {
-        echo '<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>关键词</th><th>有效搜索次数</th><th>最近搜索</th></tr></thead><tbody>';
-        foreach (array_slice($stats, 0, 100, true) as $word => $item) {
-            echo '<tr><td>'.esc((string)$word).'</td><td>'.(int)($item['count'] ?? 0).'</td><td>'.(!empty($item['last_at'])?esc(date('Y-m-d H:i', (int)$item['last_at'])):'—').'</td></tr>';
-        }
-        echo '</tbody></table></div>';
-    }
-    echo '</section>';
+    echo '<section class="admin-subsection"><h2>搜索统计</h2><p>仅记录返回有效影片的搜索。</p><a class="admin-btn" href="search-stats.php">管理热门搜索与统计</a></section>';
 }, true);
