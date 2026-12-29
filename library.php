@@ -64,7 +64,7 @@ $schemaJson = json_encode($schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASH
   <meta property="og:title" content="<?= $escape($title) ?>" />
   <meta property="og:description" content="<?= $escape($description) ?>" />
   <meta property="og:url" content="<?= $escape($canonical) ?>" />
-  <link rel="stylesheet" href="assets/css/style.css?v=0.1.55" />
+  <link rel="stylesheet" href="assets/css/style.css?v=0.1.56" />
   <link rel="icon" type="image/svg+xml" href="assets/img/yscat-logo.svg" />
   <link rel="apple-touch-icon" href="assets/img/yscat-logo.svg" />
   <script type="application/ld+json"><?= $schemaJson ?></script>
