@@ -1,6 +1,6 @@
 /* ============================================================
    影视猫前台交互
-   - 首页最近浏览使用 localStorage；影片搜索与详情数据由本站 PHP API 提供；
+   - 首页热播按服务端全站影片点击次数排序；本地记录仅用于详情离线回退；
    - 首页先搜索再跳转；搜索页消费一次性结果并支持手动搜索；
    - 搜索限流、内容 API 请求和人机验证票据校验均由服务端执行；
    - 详情页只展示海报、评分、主演、简介，并跳转主站播放页。
@@ -381,13 +381,20 @@ function bindRecentTrack(containerId) {
 function initHome() {
   renderChips("guess-words", GUESS_WORDS.slice(0, 12));
 
-  const recent = loadRecent();
-  const recentSection = document.getElementById("recent-section");
-  if (recent.length && recentSection) {
-    recentSection.style.display = "";
-    renderPosterRow("recent-posters", recent);
-  }
-  bindRecentTrack("recent-posters");
+  const hotSection = document.getElementById("hot-section");
+  if (!hotSection) return;
+  fetch("api/index.php?route=hot", { cache: "no-store" })
+    .then(response => {
+      if (!response.ok) throw new Error("热播数据暂时不可用");
+      return response.json();
+    })
+    .then(data => {
+      const items = Array.isArray(data.items) ? data.items : [];
+      if (!items.length) return;
+      renderPosterRow("hot-posters", items);
+      hotSection.style.display = "";
+    })
+    .catch(() => {});
 }
 
 // ---------- 搜索页 ----------
@@ -632,8 +639,21 @@ async function initDetail() {
   pushRecent(item);
 }
 
+// Count actual movie-card clicks on the server, not local browser history.
+document.addEventListener("click", event => {
+  const card = event.target.closest && event.target.closest("a.poster-card[data-id]");
+  if (!card) return;
+  const id = card.dataset.id;
+  if (!/^[1-9][0-9]{0,15}$/.test(id)) return;
+  const payload = JSON.stringify({id});
+  if (navigator.sendBeacon) {
+    if (navigator.sendBeacon("api/index.php?route=movie-click", new Blob([payload], {type:"application/json"}))) return;
+  }
+  fetch("api/index.php?route=movie-click", {method:"POST", headers:{"Content-Type":"application/json"}, body:payload, keepalive:true}).catch(() => {});
+}, true);
+
 document.addEventListener("DOMContentLoaded", () => {
-  if (document.getElementById("recent-posters")) initHome();
+  if (document.getElementById("hot-posters")) initHome();
   if (document.getElementById("hero-search") || document.getElementById("search-form")) initSearch();
   if (document.getElementById("detail-root")) initDetail();
 });
