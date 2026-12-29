@@ -669,3 +669,16 @@ button, input, textarea, select { font: inherit; }
 }
 
 .site-icp { white-space: nowrap; }
+
+/* Homepage search stays on the current page; collapse the hero around the form. */
+.home-search-results[hidden] { display: none; }
+.home-search-active .hero { padding: 24px 0 8px; }
+.home-search-active .hero-title,
+.home-search-active .hero-sub { display: none; }
+.home-search-active main > .section:not(.home-search-results) { display: none; }
+.home-search-active .home-search-results { margin-top: 18px; min-height: 60vh; }
+.poster-thumb img[hidden] { display: none; }
+@media (max-width: 560px) {
+  .home-search-active .hero { padding: 16px 0 4px; }
+  .home-search-active .home-search-results { margin-top: 12px; }
+}
