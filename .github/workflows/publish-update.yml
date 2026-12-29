@@ -36,8 +36,7 @@ jobs:
         shell: bash
         run: |
           # GitHub dispatch inputs may contain accidental surrounding whitespace.
-          RELEASE_TAG="${RELEASE_TAG#"\${RELEASE_TAG%%[![:space:]]*}"}"
-          RELEASE_TAG="${RELEASE_TAG%"\${RELEASE_TAG##*[![:space:]]}"}"
+          RELEASE_TAG="$(printf '%s' "$RELEASE_TAG" | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')"
           if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]]; then
             echo "Invalid release tag: $RELEASE_TAG" >&2
             exit 1
