@@ -163,7 +163,7 @@ function yscat_store_install(string $username, string $hash): bool {
 
 /** Normalize blocked search terms without storing user queries. */
 function yscat_search_block_normalize(string $value): string {
-    $value = mb_strtolower($value, 'UTF-8');
+    $value = mb_strtolower(strtr($value, ['．'=>'.','。'=>'.','｡'=>'.','：'=>':','／'=>'/','？'=>'?','＃'=>'#','＠'=>'@']), 'UTF-8');
     return preg_replace('/[\s\p{C}\p{Z}]+/u', '', $value) ?? '';
 }
 function yscat_search_block_match(string $query, array $settings): bool {
@@ -174,7 +174,7 @@ function yscat_search_block_match(string $query, array $settings): bool {
         if ($word !== '' && mb_strpos($normalized, $word, 0, 'UTF-8') !== false) return true;
     }
     if (!empty($settings['blockDomains'])) {
-        return preg_match('/(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+(?:xn--[a-z0-9-]{2,59}|[a-z]{2,63})(?:[\/:?#]|$)/iu', $normalized) === 1;
+        return preg_match('/(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+(?:xn--[a-z0-9-]{2,59}|[a-z]{2,63})(?![a-z0-9-])/iu', $normalized) === 1 || preg_match('/(?<![0-9])(?:[0-9]{1,3}\.){3}[0-9]{1,3}(?![0-9])/u', $normalized) === 1;
     }
     return false;
 }
