@@ -4,6 +4,8 @@ const vm = require("node:vm");
 const source = fs.readFileSync("assets/js/app.js", "utf8");
 const page = fs.readFileSync("search.php", "utf8");
 const api = fs.readFileSync("api/index.php", "utf8");
+const animation = fs.readFileSync("assets/js/search-animation.js", "utf8");
+const css = fs.readFileSync("assets/css/search-animation.css", "utf8");
 
 function boot(kind, values = new Map(), fail = false) {
   const handlers = {}, calls = [], events = [];
@@ -45,6 +47,9 @@ function boot(kind, values = new Map(), fail = false) {
   assert.ok(page.includes("foreach ($items as $item)"));
   assert.ok(page.includes('src="<?= searchEsc($pic) ?>"'));
   assert.ok(page.includes('referrerpolicy="no-referrer"'));
+  assert.ok(animation.includes("aria-live"));
+  assert.ok(css.includes("prefers-reduced-motion"));
+  assert.ok(source.includes('animation?.hide()'));
   assert.ok(api.includes("session_write_close();"));
   assert.ok(api.includes("'handoff'=>$handoff"));
   assert.ok(api.includes("['ac'=>'detail','wd'=>$kw,'pg'=>1,'pagesize'=>30]"), "search must request full upstream records");
