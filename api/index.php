@@ -23,6 +23,7 @@ register_shutdown_function(static function (): void {
 
 // API entry point. Persistent state is stored in storage/data/state.php.
 require_once __DIR__ . '/../admin/includes/file-store.php';
+require_once __DIR__ . '/../admin/includes/movie-stats.php';
 require_once __DIR__ . '/poster-url.php';
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
@@ -308,9 +309,16 @@ try {
         $catalog = yscat_store_get('movie_catalog', []);
         if (!is_array($stats)) $stats = [];
         if (!is_array($catalog)) $catalog = [];
+        $now = time();
+        foreach ($stats as $id => $entry) {
+            if (!is_array($entry) || !isset($catalog[$id])) { unset($stats[$id]); continue; }
+            $window = yscat_click_window($entry, $now);
+            if ($window['count'] < 1) { unset($stats[$id]); continue; }
+            $stats[$id]['window'] = $window;
+        }
         uasort($stats, static function ($a, $b) {
-            $count = (int)($b['count'] ?? 0) <=> (int)($a['count'] ?? 0);
-            return $count ?: ((int)($b['last_at'] ?? 0) <=> (int)($a['last_at'] ?? 0));
+            $count = $b['window']['count'] <=> $a['window']['count'];
+            return $count ?: ($b['window']['last_at'] <=> $a['window']['last_at']);
         });
         $items = [];
         $seenIds = [];
@@ -318,7 +326,7 @@ try {
         foreach ($stats as $id => $stat) {
             $id = (string)$id;
             if ($id === '' || isset($seenIds[$id])) continue;
-            $item = $catalog[$id] ?? ($stat['item'] ?? null);
+            $item = $catalog[$id] ?? null;
             if (!is_array($item)) continue;
             $title = trim((string)($item['title'] ?? ''));
             if ($title === '') continue;
@@ -346,12 +354,11 @@ try {
             $stats = $state['movie_clicks'] ?? [];
             if (!is_array($stats)) $stats = [];
             $entry = $stats[$id] ?? ['count'=>0,'last_at'=>0];
-            $entry['count'] = (int)($entry['count'] ?? 0) + 1;
-            $entry['last_at'] = time();
+            $entry = yscat_click_record($entry, time());
             $entry['item'] = $state['movie_catalog'][$id];
             $stats[$id] = $entry;
             if (count($stats) > 5000) {
-                uasort($stats, static function ($a, $b) { return (int)($b['count'] ?? 0) <=> (int)($a['count'] ?? 0); });
+                uasort($stats, static function ($a, $b) { return (int)($b['last_at'] ?? 0) <=> (int)($a['last_at'] ?? 0); });
                 $stats = array_slice($stats, 0, 4000, true);
             }
             $state['movie_clicks'] = $stats;
