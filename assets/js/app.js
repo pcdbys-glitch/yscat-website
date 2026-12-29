@@ -733,6 +733,12 @@ async function initDetail() {
     return;
   }
 
+  // PHP 已经输出完整影片资料时，直接使用 HTML，不再重复请求详情 API。
+  if (root.dataset.serverRendered === "1") {
+    root.removeAttribute("aria-busy");
+    return;
+  }
+
   let handoff = null;
   try {
     const raw = sessionStorage.getItem(DETAIL_HANDOFF_PREFIX + id);
@@ -803,6 +809,8 @@ document.addEventListener("click", async event => {
   if (!card || event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || (card.target && card.target !== "_self")) return;
   const id = String(card.dataset.id || "");
   if (!/^[1-9][0-9]{0,15}$/.test(id)) return;
+  // 首页和片库卡片来自服务端目录，详情页可直接由 PHP 输出。
+  if (card.dataset.serverDetail === "1") return;
   event.preventDefault();
   if (card.dataset.detailPending === "1") return;
   card.dataset.detailPending = "1";
