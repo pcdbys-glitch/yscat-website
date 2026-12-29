@@ -392,6 +392,7 @@ function initHome() {
 
 // ---------- 搜索页 ----------
 // 搜索使用 POST，验证码票据由后端二次校验。
+let completedSearchToken = "";
 async function fetchSearchResults(kw, captcha) {
   let response;
   try {
@@ -427,6 +428,7 @@ async function fetchSearchResults(kw, captcha) {
     throw new Error(messages[data.error] || "搜索服务暂时不可用，请稍后再试");
   }
   if (!Array.isArray(data.items)) throw new Error("搜索结果格式异常");
+  completedSearchToken = typeof data.handoff === "string" && /^[a-f0-9]{48}$/.test(data.handoff) ? data.handoff : "";
   return data.items;
 }
 
@@ -440,28 +442,6 @@ function setSubmitBusy(btn, busy, busyText) {
   } else {
     btn.textContent = btn.dataset.idleText || "搜索";
   }
-}
-
-const SEARCH_HANDOFF_KEY = "yscat_search_handoff_v1";
-
-function saveSearchHandoff(keyword, items) {
-  try {
-    sessionStorage.setItem(SEARCH_HANDOFF_KEY, JSON.stringify({keyword, items, time: Date.now()}));
-  } catch (_) {
-    throw new Error("浏览器无法暂存搜索结果，请检查存储设置后重试");
-  }
-}
-
-function takeSearchHandoff() {
-  try {
-    const raw = sessionStorage.getItem(SEARCH_HANDOFF_KEY);
-    sessionStorage.removeItem(SEARCH_HANDOFF_KEY);
-    if (!raw) return null;
-    const data = JSON.parse(raw);
-    if (!data || typeof data.keyword !== "string" || !Array.isArray(data.items) ||
-        !Number.isFinite(data.time) || Date.now() - data.time > 120000 || data.time > Date.now() + 5000) return null;
-    return data;
-  } catch (_) { return null; }
 }
 
 function bindSearchSubmit(form, input, setMsg, onSuccess, onStart) {
@@ -505,8 +485,8 @@ function initSearch() {
     }
     bindSearchSubmit(homeForm, input, (text) => { msg.textContent = text || ""; },
       (kw, items) => {
-        saveSearchHandoff(kw, items);
-        window.location.assign("search.html");
+        if (!completedSearchToken) throw new Error("搜索结果交接失败，请重试");
+        window.location.assign("search.php?result=" + encodeURIComponent(completedSearchToken));
       });
     return;
   }
@@ -548,11 +528,6 @@ function initSearch() {
     if (item) pushRecent(item);
   });
 
-  const handoff = takeSearchHandoff();
-  if (handoff) {
-    if (input) input.value = handoff.keyword;
-    renderResults(handoff.items, handoff.keyword);
-  }
   // Direct visits and arbitrary URL parameters never trigger an API request.
 }
 
