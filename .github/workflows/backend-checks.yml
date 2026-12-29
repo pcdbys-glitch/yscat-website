@@ -1,7 +1,7 @@
 name: Backend checks
 on:
   push:
-    branches: [maintenance/backend-foundation]
+    branches: [main, maintenance/backend-foundation]
   pull_request:
 permissions:
   contents: read
