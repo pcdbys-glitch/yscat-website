@@ -20,7 +20,7 @@ function boot(kind, values = new Map(), fail = false, empty = false) {
   const ids = {"home-search-msg":msg,"search-msg":msg,"result-grid":grid,"search-input":input,"hero-search-input":input,"empty-state":{style:{}},"result-count":{},"empty-text":{}};
   if(kind==="home") ids["hero-search"]=form; else ids["search-form"]=form;
   const location={href:"https://example.test/",protocol:"https:",assigned:"",search:"?q=ignored",assign(p){events.push("navigate");this.assigned=p;}};
-  const document={head:{appendChild(){}},getElementById(id){return ids[id]||null;},addEventListener(n,f){(handlers[n] ||= []).push(f);},createElement:element};
+  const document={head:{appendChild(){}},querySelector(){return null;},getElementById(id){return ids[id]||null;},addEventListener(n,f){(handlers[n] ||= []).push(f);},createElement:element};
   const sessionStorage={getItem:k=>values.get(k)||null,setItem(k,v){values.set(k,v);},removeItem(k){values.delete(k);}};
   const ctx={document,location,window:{location},sessionStorage,localStorage:{getItem(){return null;}},URL,URLSearchParams,console,setTimeout,clearTimeout,fetch:async(url,opts)=>{
     calls.push({url,opts}); events.push(url);
