@@ -280,19 +280,35 @@ function renderPosterRow(containerId, list) {
   }
 }
 
-// ---------- 横向封面墙自动滚动模块 ----------
-// 匀速滚动；鼠标悬停/触摸/手动拖拽时暂停；内容不够一屏时不滚动
-const AUTO_SCROLL_SPEED = 0.5; // 像素/帧
+// ---------- 热播横向无缝滚动 ----------
+const AUTO_SCROLL_SPEED = 0.42; // 像素/帧，缓慢连续移动
 function initAutoScroll(box) {
-  if (!box) return;
+  if (!box || box.dataset.loopReady === "1") return;
+  const originals = Array.from(box.children);
+  if (originals.length < 2) return;
+
   let paused = false;
-  let rafId = null;
+  let rafId = 0;
   let started = false;
+  let loopWidth = 0;
 
-  function canScroll() {
-    return box.scrollWidth > box.clientWidth + 4;
+  // 复制一组卡片形成无缝轨道，避免滚到末尾突然跳回开头。
+  originals.forEach(card => {
+    const clone = card.cloneNode(true);
+    clone.setAttribute("aria-hidden", "true");
+    clone.querySelectorAll("a,button,[tabindex]").forEach(node => node.setAttribute("tabindex", "-1"));
+    box.appendChild(clone);
+  });
+  box.dataset.loopReady = "1";
+
+  function measure() {
+    const firstClone = box.children[originals.length];
+    loopWidth = firstClone ? firstClone.offsetLeft - box.children[0].offsetLeft : 0;
   }
-
+  function canScroll() {
+    measure();
+    return loopWidth > box.clientWidth + 4;
+  }
   function step() {
     if (!canScroll()) {
       stop();
@@ -300,14 +316,10 @@ function initAutoScroll(box) {
     }
     if (!paused) {
       box.scrollLeft += AUTO_SCROLL_SPEED;
-      // 滚到右端后回到左端，循环衔接
-      if (box.scrollLeft + box.clientWidth >= box.scrollWidth - 1) {
-        box.scrollLeft = 0;
-      }
+      if (box.scrollLeft >= loopWidth) box.scrollLeft -= loopWidth;
     }
     rafId = requestAnimationFrame(step);
   }
-
   function start() {
     if (started || !canScroll()) return;
     started = true;
@@ -315,42 +327,35 @@ function initAutoScroll(box) {
   }
   function stop() {
     if (rafId) cancelAnimationFrame(rafId);
-    rafId = null;
+    rafId = 0;
     started = false;
   }
+  const pauseBriefly = () => {
+    paused = true;
+    clearTimeout(box._resumeTimer);
+    box._resumeTimer = setTimeout(() => { paused = false; }, 1400);
+  };
 
-  // 悬停暂停
   box.addEventListener("mouseenter", () => { paused = true; });
   box.addEventListener("mouseleave", () => { paused = false; });
-  // 触摸滑动暂停
-  box.addEventListener("touchstart", () => { paused = true; }, { passive: true });
+  box.addEventListener("touchstart", () => { paused = true; }, {passive:true});
   box.addEventListener("touchend", () => { paused = false; });
-  // 手动拖拽/滚轮后短暂暂停，避免打断操作
-  box.addEventListener("wheel", () => {
-    paused = true;
-    clearTimeout(box._wheelTimer);
-    box._wheelTimer = setTimeout(() => { paused = false; }, 1200);
-  }, { passive: true });
+  box.addEventListener("pointerdown", () => { paused = true; });
+  box.addEventListener("pointerup", pauseBriefly);
+  box.addEventListener("wheel", pauseBriefly, {passive:true});
 
-  // 内容变化或窗口尺寸变化后再判断是否需要滚动
   if (typeof ResizeObserver !== "undefined") {
-    const resizeObserver = new ResizeObserver(() => {
-      if (!canScroll()) stop();
+    const observer = new ResizeObserver(() => {
+      measure();
+      if (!loopWidth) stop();
       else start();
     });
-    resizeObserver.observe(box);
+    observer.observe(box);
   } else {
-    window.addEventListener("resize", () => {
-      if (!canScroll()) stop();
-      else start();
-    }, {passive:true});
+    window.addEventListener("resize", () => { measure(); start(); }, {passive:true});
   }
-
+  document.addEventListener("visibilitychange", () => { paused = document.hidden; });
   start();
-  // 页面不可见时暂停，回到前台再恢复
-  document.addEventListener("visibilitychange", () => {
-    paused = document.hidden;
-  });
 }
 
 function renderChips(containerId, words) {
@@ -466,16 +471,20 @@ function bindSearchSubmit(form, input, setMsg, onSuccess, onStart) {
     setSubmitBusy(btn, true);
     const animation = window.YSCatSearchAnimation;
     animation?.show(kw, "正在准备搜索");
+    let keepTransition = false;
     try {
       const captcha = await requestCaptcha(btn);
       animation?.stage("正在搜寻精彩内容");
       const items = await fetchSearchResults(kw, captcha);
       animation?.stage("正在整理影片信息");
-      await onSuccess(kw, items);
+      keepTransition = (await onSuccess(kw, items)) === true;
     } catch (err) {
+      animation?.hide();
       setMsg(err.message || "搜索失败，请稍后再试");
     } finally {
-      animation?.hide();
+      // 首页即将跳转时保留遮罩，交给浏览器页面切换自然结束；
+      // 搜索页原地刷新结果时则执行淡出。
+      if (!keepTransition) animation?.hide();
       searching = false;
       setSubmitBusy(btn, false);
     }
@@ -495,9 +504,14 @@ function initSearch() {
       homeForm.insertAdjacentElement("afterend", msg);
     }
     bindSearchSubmit(homeForm, input, (text) => { msg.textContent = text || ""; },
-      (kw, items) => {
+      async (kw, items) => {
         if (!completedSearchToken) throw new Error("搜索结果交接失败，请重试");
+        const animation = window.YSCatSearchAnimation;
+        animation?.stage("搜索完成，正在进入结果页面");
+        // 留出短暂的视觉缓冲，让最后一个状态完整呈现，不再闪退。
+        await new Promise(resolve => setTimeout(resolve, 220));
         window.location.assign("search.php?result=" + encodeURIComponent(completedSearchToken));
+        return true;
       });
     return;
   }
