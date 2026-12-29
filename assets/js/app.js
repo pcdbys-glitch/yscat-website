@@ -399,8 +399,18 @@ function bindRecentTrack(containerId) {
 }
 
 // ---------- 首页 ----------
+function pickRandomWords(words, count) {
+  const pool = [...words];
+  // Fisher–Yates：每次首页加载随机抽取，避免固定展示数组前 12 项。
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  return pool.slice(0, Math.min(count, pool.length));
+}
+
 function initHome() {
-  renderChips("guess-words", GUESS_WORDS.slice(0, 12));
+  renderChips("guess-words", pickRandomWords(GUESS_WORDS, 12));
 
   const hotSection = document.getElementById("hot-section");
   if (!hotSection) return;
