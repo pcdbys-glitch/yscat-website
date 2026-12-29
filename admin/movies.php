@@ -101,7 +101,7 @@ layout('影片数据管理', function () use ($error, $query, $page, $pages, $to
         return;
     }
     echo '<form method="get" class="admin-form"><label class="admin-field">按 ID 或名称搜索<input name="q" value="'.esc($query).'" maxlength="100"></label><button class="admin-btn" type="submit">搜索</button></form>';
-    echo '<p>共 '.$total.' 条影片</p>';
+    echo '<p><a class="admin-btn" href="movie-sync.php">主动同步影片目录</a></p><p>共 '.$total.' 条影片</p>';
     if (!$total) { echo '<p class="admin-empty">暂无匹配影片。</p>'; return; }
     echo '<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>ID</th><th>影片名称</th><th>近15天点击</th><th>累计点击</th><th>最近点击</th></tr></thead><tbody>';
     foreach (array_slice($rows, ($page-1)*20, 20) as $row) {
