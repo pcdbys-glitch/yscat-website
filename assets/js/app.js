@@ -421,10 +421,16 @@ async function loadRecommendations() {
     const data = await response.json();
     const items = Array.isArray(data.items) ? data.items.filter(item =>
       item && /^[1-9][0-9]{0,15}$/.test(String(item.id || "")) &&
-      String(item.title || "").trim() && safeImageURL(item.pic)
+      String(item.title || "").trim()
     ) : [];
-    watchPosterImages(box);
-    box.innerHTML = items.map(posterCardHTML).join("");
+    box.replaceChildren(...items.map(item => {
+      const link = document.createElement("a");
+      link.className = "recommend-chip";
+      link.href = detailUrl(item);
+      link.textContent = item.title;
+      link.title = item.title;
+      return link;
+    }));
     section.hidden = items.length === 0;
     box.dataset.empty = items.length === 0 ? "1" : "0";
   } catch (_) {
