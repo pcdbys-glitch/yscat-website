@@ -871,3 +871,13 @@ button, input, textarea, select { font: inherit; }
 /* Detail poster: remove the top-right star/rating badge only on the detail page. */
 .detail-page .detail-poster-wrap .badge-rate,
 .detail-page .detail-poster .badge-rate { display: none !important; }
+
+/* Detail poster uses the image's intrinsic ratio; the grid only limits available width. */
+.detail-page .detail-hero{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
+.detail-page .detail-poster-wrap{width:fit-content;max-width:100%;min-width:0}
+.detail-page .detail-poster{width:auto;height:auto;min-height:0;max-width:100%;aspect-ratio:auto;overflow:visible;background:none;border:0}
+.detail-page .detail-poster img{display:block;width:auto;height:auto;min-height:0;max-width:100%;object-fit:fill}
+@media(max-width:760px){.detail-page .detail-hero{grid-template-columns:minmax(0,1fr)}.detail-page .detail-poster-wrap{max-width:100%}}
+
+.detail-entry-status{display:block;color:inherit;font-size:12px;line-height:1.5;text-align:center;padding:4px}
+.detail-entry-status:empty{display:none}

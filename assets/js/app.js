@@ -648,7 +648,16 @@ async function initDetail() {
     return;
   }
 
-  const cached = loadRecent().find(it => String(it.id) === id && typeof it.title === "string" && it.title);
+  let handoff = null;
+  try {
+    const raw = sessionStorage.getItem(DETAIL_HANDOFF_PREFIX + id);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (String(parsed.id) === id && typeof parsed.title === "string" && parsed.title.trim()) handoff = parsed;
+      sessionStorage.removeItem(DETAIL_HANDOFF_PREFIX + id);
+    }
+  } catch (_) {}
+  const cached = handoff || loadRecent().find(it => String(it.id) === id && typeof it.title === "string" && it.title);
   let status = document.getElementById("detail-loading-status");
   if (!status) {
     status = document.createElement("p");
@@ -660,9 +669,10 @@ async function initDetail() {
   }
   if (cached) {
     renderDetailItem(cached, id);
-    status.textContent = "正在同步最新影片资料…";
-    status.hidden = false;
-    root.setAttribute("aria-busy", "true");
+    status.hidden = true;
+    status.textContent = "";
+    root.removeAttribute("aria-busy");
+    if (handoff) return;
   } else {
     status.textContent = "正在连接内容源，获取影片资料…";
     status.hidden = false;
@@ -687,7 +697,8 @@ async function initDetail() {
   } catch (error) {
     root.removeAttribute("aria-busy");
     if (cached) {
-      status.textContent = "最新资料暂时无法同步，当前显示上次浏览时保存的内容。";
+      status.hidden = true;
+      status.textContent = "";
     } else {
       root.style.display = "none";
       emptyEl.style.display = "block";
@@ -699,6 +710,41 @@ async function initDetail() {
     }
   }
 }
+
+// Resolve full detail before navigating from a movie card.
+const DETAIL_HANDOFF_PREFIX = "yscat_detail_handoff_";
+document.addEventListener("click", async event => {
+  const card = event.target.closest && event.target.closest("a.poster-card[data-id], a.recommend-card[data-id]");
+  if (!card || event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || (card.target && card.target !== "_self")) return;
+  const id = String(card.dataset.id || "");
+  if (!/^[1-9][0-9]{0,15}$/.test(id)) return;
+  event.preventDefault();
+  if (card.dataset.detailPending === "1") return;
+  card.dataset.detailPending = "1";
+  card.setAttribute("aria-busy", "true");
+  let notice = card.querySelector(".detail-entry-status");
+  if (!notice) {
+    notice = document.createElement("span");
+    notice.className = "detail-entry-status";
+    notice.setAttribute("role", "status");
+    card.appendChild(notice);
+  }
+  notice.textContent = "正在获取影片资料…";
+  try {
+    const response = await fetch("api/index.php?route=detail&id=" + encodeURIComponent(id), {cache:"no-store", headers:{"Accept":"application/json"}});
+    if (!response.ok) throw new Error("detail_unavailable");
+    const payload = await response.json();
+    const item = payload && payload.item;
+    if (!item || String(item.id) !== id || typeof item.title !== "string" || !item.title.trim()) throw new Error("invalid_detail");
+    try { sessionStorage.setItem(DETAIL_HANDOFF_PREFIX + id, JSON.stringify(item)); } catch (_) {}
+    pushRecent(item);
+    window.location.assign(card.href);
+  } catch (_) {
+    notice.textContent = "影片资料获取失败，请点击重试";
+    card.removeAttribute("aria-busy");
+    delete card.dataset.detailPending;
+  }
+});
 
 // Count actual movie-card clicks on the server, not local browser history.
 document.addEventListener("click", event => {
