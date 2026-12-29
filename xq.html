@@ -37,20 +37,33 @@
     </div>
   </header>
 
-  <main class="container section detail-page">
-    <!-- 详情主体（JS 按 id 填充） -->
-    <div class="detail-layout" id="detail-root">
-      <div class="detail-poster" id="detail-poster"></div>
-      <div class="detail-info">
-        <h1 class="detail-title" id="detail-title"></h1>
-        <div class="detail-meta">
-          <span class="badge-rate detail-rate" id="detail-rate"></span>
-          <span class="detail-cast" id="detail-cast"></span>
-        </div>
-        <p class="detail-desc" id="detail-desc"></p>
-        <div class="detail-actions">
-          <a class="detail-play-btn" id="detail-play" href="#">进入播放</a>
-        </div>
+  <main class="detail-page">
+    <div class="detail-shell" id="detail-root">
+      <div class="detail-backdrop" id="detail-backdrop" aria-hidden="true"></div>
+      <div class="container detail-content">
+        <nav class="detail-breadcrumb" aria-label="当前位置"><a href="index.html">首页</a><span>/</span><span>影片详情</span></nav>
+        <section class="detail-hero">
+          <div class="detail-poster-wrap"><div class="detail-poster" id="detail-poster"></div><span class="detail-poster-caption">影视猫 · 内容详情</span></div>
+          <div class="detail-info">
+            <div class="detail-eyebrow"><span class="detail-live-dot"></span> 影片资料</div>
+            <h1 class="detail-title" id="detail-title"></h1>
+            <div class="detail-meta">
+              <span class="badge-rate detail-rate" id="detail-rate"></span>
+              <span class="detail-id" id="detail-id"></span>
+            </div>
+            <div class="detail-divider"></div>
+            <div class="detail-facts"><div class="detail-fact"><span>主演</span><strong id="detail-cast"></strong></div></div>
+            <div class="detail-actions">
+              <a class="detail-play-btn" id="detail-play" href="#"><span aria-hidden="true">▶</span> 立即播放</a>
+              <a class="detail-back-btn" href="index.html">返回首页</a>
+            </div>
+            <div class="detail-note">播放内容将在主站打开 · 影视猫提供影片信息与内容导航</div>
+          </div>
+        </section>
+        <section class="detail-description">
+          <div class="detail-section-heading"><span>STORYLINE</span><h2>剧情简介</h2></div>
+          <p class="detail-desc" id="detail-desc"></p>
+        </section>
       </div>
     </div>
 
