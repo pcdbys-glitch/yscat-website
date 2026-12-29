@@ -299,6 +299,10 @@ try {
                 return $items;
             });
         }
+        // Empty or fully excluded results are not handed off to a results page.
+        // This also avoids creating useless empty sessions for failed title lookups.
+        if (!$items) reply(200, ['items'=>[]]);
+
         // Store completed results only after the upstream request has finished.
         $secure = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
         session_set_cookie_params(0, '/; samesite=Strict', '', $secure, true);

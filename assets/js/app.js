@@ -413,6 +413,7 @@ function initHome() {
 // 搜索使用 POST，验证码票据由后端二次校验。
 let completedSearchToken = "";
 async function fetchSearchResults(kw, captcha) {
+  completedSearchToken = "";
   let response;
   try {
     response = await fetch("api/index.php?route=search", {
@@ -513,8 +514,14 @@ function initSearch() {
     }
     bindSearchSubmit(homeForm, input, (text) => { msg.textContent = text || ""; },
       async (kw, items) => {
-        if (!completedSearchToken) throw new Error("搜索结果交接失败，请重试");
         const animation = window.YSCatSearchAnimation;
+        if (!items.length) {
+          animation?.stage("没有找到相关内容");
+          await new Promise(resolve => setTimeout(resolve, 420));
+          setMsg("没有找到与「" + kw + "」相关的内容，换个剧名试试");
+          return false;
+        }
+        if (!completedSearchToken) throw new Error("搜索结果交接失败，请重试");
         animation?.stage("搜索完成，正在进入结果页面");
         // 留出短暂的视觉缓冲，让最后一个状态完整呈现，不再闪退。
         await new Promise(resolve => setTimeout(resolve, 220));

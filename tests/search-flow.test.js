@@ -7,7 +7,7 @@ const api = fs.readFileSync("api/index.php", "utf8");
 const animation = fs.readFileSync("assets/js/search-animation.js", "utf8");
 const css = fs.readFileSync("assets/css/search-animation.css", "utf8");
 
-function boot(kind, values = new Map(), fail = false) {
+function boot(kind, values = new Map(), fail = false, empty = false) {
   const handlers = {}, calls = [], events = [];
   const input = {value:"庆余年"};
   const button = {dataset:{},textContent:"搜索"};
@@ -26,7 +26,7 @@ function boot(kind, values = new Map(), fail = false) {
     calls.push({url,opts}); events.push(url);
     if(url.includes("search/config"))return {ok:true,json:async()=>({enabled:false})};
     if(fail)return {ok:false,json:async()=>({error:"content_unavailable"})};
-    return {ok:true,json:async()=>({handoff:"a".repeat(48),items:[{id:"123",title:"测试影片",pic:"https://example.test/poster.jpg"}]})};
+    return {ok:true,json:async()=> empty ? ({items:[]}) : ({handoff:"a".repeat(48),items:[{id:"123",title:"测试影片",pic:"https://example.test/poster.jpg"}]})};
   }};
   vm.runInNewContext(source,ctx); handlers.DOMContentLoaded();
   return {form,input,grid,msg,location,calls,events,values};
@@ -41,6 +41,11 @@ function boot(kind, values = new Map(), fail = false) {
   assert.ok(home.events[1].includes("route=search"));
   assert.equal(home.events[2],"navigate");
   assert.equal(JSON.parse(home.calls[1].opts.body).q,"庆余年");
+  const noResults=boot("home",new Map(),false,true);
+  await noResults.form.submit({preventDefault(){}});
+  assert.equal(noResults.location.assigned,"", "empty search results must stay on the homepage");
+  assert.match(noResults.msg.textContent,/没有找到与「庆余年」相关的内容/);
+  assert.equal(noResults.calls.length,2);
   const direct=boot("search",home.values);
   assert.equal(direct.calls.length,0);
   assert.equal(direct.grid.children.length,0);
@@ -51,6 +56,7 @@ function boot(kind, values = new Map(), fail = false) {
   assert.ok(css.includes("prefers-reduced-motion"));
   assert.ok(source.includes('animation?.hide()'));
   assert.ok(api.includes("session_write_close();"));
+  assert.ok(api.includes("if (!$items) reply(200, ['items'=>[]]);"), "empty results must not create a handoff session");
   assert.ok(api.includes("'handoff'=>$handoff"));
   assert.ok(api.includes("['ac'=>'detail','wd'=>$kw,'pg'=>1,'pagesize'=>30]"), "search must request full upstream records");
   const failed=boot("home",new Map(),true);

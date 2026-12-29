@@ -1,8 +1,0 @@
-User-agent: *
-Allow: /
-# 搜索结果页不参与收录，避免参数页/重复页被抓取
-Disallow: /search.html
-Disallow: /*?q=
-# 详情页由后端按影片 id 输出静态/可收录页面，允许抓取
-
-Sitemap: https://yscat.cc/sitemap.xml
