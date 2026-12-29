@@ -9,17 +9,33 @@ $catalog = yscat_store_get('movie_catalog', []);
 $excluded = yscat_store_get('movie_exclusions', []);
 if (!is_array($catalog)) $catalog = [];
 if (!is_array($excluded)) $excluded = [];
-$urls = ['https://yscat.cc/'];
+$entries = [['url'=>'https://yscat.cc/','image'=>'','title'=>'影视猫']];
 foreach ($catalog as $id => $item) {
     $id = (string)$id;
     if (!preg_match('/^[1-9][0-9]{0,15}$/D', $id) || !is_array($item) || isset($excluded[$id])) continue;
-    if ((string)($item['id'] ?? '') !== $id || trim((string)($item['title'] ?? '')) === '') continue;
-    $urls[] = 'https://yscat.cc/detail.php?id=' . rawurlencode($id);
-    if (count($urls) >= 50000) break;
+    $title = trim((string)($item['title'] ?? ''));
+    if ((string)($item['id'] ?? '') !== $id || $title === '') continue;
+    $image = '';
+    $candidate = $item['pic'] ?? '';
+    if (is_string($candidate)) {
+        $parts = parse_url(trim($candidate));
+        if (is_array($parts) && in_array(strtolower((string)($parts['scheme'] ?? '')), ['http','https'], true)
+            && !empty($parts['host']) && !isset($parts['user']) && !isset($parts['pass'])) $image = trim($candidate);
+    }
+    $entries[] = ['url'=>'https://yscat.cc/detail.php?id=' . rawurlencode($id),'image'=>$image,'title'=>$title];
+    if (count($entries) >= 50000) break;
 }
+$xml = static function ($value): string {
+    return htmlspecialchars((string)$value, ENT_XML1 | ENT_QUOTES, 'UTF-8');
+};
 echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
-echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
-foreach ($urls as $url) {
-    echo '  <url><loc>' . htmlspecialchars($url, ENT_XML1 | ENT_QUOTES, 'UTF-8') . '</loc></url>' . "\n";
+echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">' . "\n";
+foreach ($entries as $entry) {
+    echo "  <url>\n";
+    echo '    <loc>' . $xml($entry['url']) . "</loc>\n";
+    if ($entry['image'] !== '') {
+        echo "    <image:image><image:loc>" . $xml($entry['image']) . "</image:loc><image:title>" . $xml($entry['title']) . "</image:title></image:image>\n";
+    }
+    echo "  </url>\n";
 }
 echo '</urlset>';
