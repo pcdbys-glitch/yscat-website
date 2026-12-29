@@ -91,16 +91,16 @@ function verifySearchCaptcha(array $captcha): void {
         if (!filter_var($proof['ip'],FILTER_VALIDATE_IP)) reply(403,['error'=>'verification_required']);
         $vid=(string)($settings['vaptchaVid'] ?? ''); $vkey=(string)($settings['vaptchaKey'] ?? '');
         if ($vid === '' || $vkey === '') reply(503,['error'=>'verification_not_configured']);
-        // VAPTCHA V4: first verify the signed SDK snapshot locally. A mobile
-        // redirect or slow network can exceed the recommended 3-second local
-        // window; fall back to the official 30-second verification endpoint.
+        // VAPTCHA V4: the official token lifetime is 30 seconds.
+        // Verify the SDK snapshot locally within that window; the remote
+        // endpoint is retained for snapshots that cannot be verified locally.
         $parts = explode('.', $proof['token']);
         $valid = false;
         if (count($parts) === 3 && ctype_digit($parts[0]) &&
             preg_match('/^[A-Za-z0-9_-]{1,128}$/D', $parts[1]) &&
             preg_match('/^[a-f0-9]{64}$/D', $parts[2])) {
             $age = time() - (int)$parts[0];
-            if ($age >= -3 && $age <= 3) {
+            if ($age >= -3 && $age <= 30) {
                 $signature = hash_hmac('sha256', $parts[0].'.'.$proof['ip'].'.'.$proof['dfu'].'.'.$proof['knock'], $vkey);
                 $valid = hash_equals($signature, $parts[2]);
             }
