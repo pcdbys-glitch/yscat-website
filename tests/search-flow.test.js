@@ -13,7 +13,7 @@ function boot(kind, values = new Map(), fail = false) {
   const msg = {textContent:""};
   const ids = {"home-search-msg":msg,"search-msg":msg,"result-grid":grid,"search-input":input,"hero-search-input":input,"empty-state":{style:{}},"result-count":{},"empty-text":{}};
   if(kind==="home") ids["hero-search"]=form; else ids["search-form"]=form;
-  const location={assigned:"",search:"?q=ignored",assign(p){events.push("navigate");this.assigned=p;}};
+  const location={href:"https://example.test/",protocol:"https:",assigned:"",search:"?q=ignored",assign(p){events.push("navigate");this.assigned=p;}};
   const document={head:{appendChild(){}},getElementById(id){return ids[id]||null;},addEventListener(n,f){handlers[n]=f;},createElement(){return {setAttribute(){}};}};
   const sessionStorage={getItem:k=>values.get(k)||null,setItem(k,v){values.set(k,v);},removeItem(k){values.delete(k);}};
   const ctx={document,location,sessionStorage,localStorage:{getItem(){return null;}},URL,URLSearchParams,console,setTimeout,clearTimeout,fetch:async(url,opts)=>{
