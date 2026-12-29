@@ -43,3 +43,9 @@ function yscat_click_deduplicate(array &$state, string $id, string $visitor, int
     $state['movie_click_dedupe'] = $items;
     return true;
 }
+
+/** Persistent editorial exclusions, keyed by upstream movie ID. */
+function yscat_movie_exclusions(): array {
+    $items = yscat_store_get('movie_exclusions', []);
+    return is_array($items) ? $items : [];
+}
