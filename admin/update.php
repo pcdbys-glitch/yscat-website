@@ -16,8 +16,12 @@ function yscat_update_http(string $url, int $limit = 1048576): string {
     ], 'ssl'=>['verify_peer'=>true,'verify_peer_name'=>true]]);
     $data = @file_get_contents($url, false, $context, 0, $limit + 1);
     if ($data === false || strlen($data) > $limit) throw new RuntimeException('无法下载更新信息或文件超过大小限制。');
-    $statusLine = $http_response_header[0] ?? '';
-    if (!preg_match('/^HTTP\/\S+\s+200\b/', $statusLine)) throw new RuntimeException('GitHub 返回异常状态：'.substr($statusLine,0,80));
+    $statusLines = [];
+    foreach (($http_response_header ?? []) as $headerLine) {
+        if (preg_match('~^HTTP/\\S+\\s+(\\d{3})\\b~', $headerLine, $statusMatch)) $statusLines[] = (int)$statusMatch[1];
+    }
+    $finalStatus = $statusLines ? end($statusLines) : 0;
+    if ($finalStatus !== 200) throw new RuntimeException('GitHub 返回异常状态：HTTP '.$finalStatus);
     return $data;
 }
 function yscat_update_latest(): array {
