@@ -67,7 +67,7 @@ function searchImage($v): string {
     <div class="result-count" id="result-count" aria-live="polite"><?= $entry ? searchEsc("“{$keyword}” 的搜索结果（" . count($items) . " 条）") : "" ?></div>
     <div class="search-results-grid" id="result-grid">
       <?php foreach ($items as $item): if (!is_array($item)) continue; $pic = searchImage($item['pic'] ?? ''); ?>
-      <a class="poster-card" href="xq.html?id=<?= rawurlencode((string)($item['id'] ?? '')) ?>" data-id="<?= searchEsc($item['id'] ?? '') ?>">
+      <a class="poster-card" href="detail.php?id=<?= rawurlencode((string)($item['id'] ?? '')) ?>" data-id="<?= searchEsc($item['id'] ?? '') ?>">
         <div class="poster-thumb">
           <?php if ($pic !== ''): ?><img src="<?= searchEsc($pic) ?>" alt="<?= searchEsc($item['title'] ?? '') ?>" decoding="async" referrerpolicy="no-referrer" />
           <?php else: ?><span class="thumb-placeholder">暂无海报</span><?php endif; ?>
@@ -89,7 +89,7 @@ function searchImage($v): string {
   </footer>
 
   <script src="assets/js/search-animation.js"></script>
-  <script src="assets/js/app.js?v=0.1.46"></script>
+  <script src="assets/js/app.js?v=0.1.47"></script>
   <script type="module" src="assets/js/public-config.js"></script>
 </body>
 </html>
