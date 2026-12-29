@@ -50,7 +50,64 @@ function yscat_test_content_api($endpoint, $keyword) {
     return ['ok'=>true,'http'=>$status,'count'=>count($payload['list']),'titles'=>array_slice($titles,0,5),'message'=>count($titles) ? '接口连通，搜索返回了有效影片。' : '接口连通，但该关键词没有返回有效影片。'];
 }
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'importBlacklist') {
+    checkCsrf();
+    $upload = $_FILES['blacklistFile'] ?? null;
+    $importError = '';
+    if (!is_array($upload) || ($upload['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || !is_uploaded_file($upload['tmp_name'] ?? '')) {
+        $importError = '请选择 TXT 文件并确认上传成功。';
+    } elseif (($upload['size'] ?? 0) > 5242880) {
+        $importError = '文件不能超过 5 MB。';
+    } else {
+        $raw = @file_get_contents($upload['tmp_name']);
+        if (!is_string($raw) || preg_match('//u', $raw) !== 1) {
+            $importError = '文件必须使用 UTF-8 编码。';
+        } else {
+            $lines = preg_split('/\\R/u', $raw) ?: [];
+            $blocked = [];
+            $invalid = 0;
+            foreach ($lines as $line) {
+                $word = trim($line);
+                if ($word === '' || strpos($word, '#') === 0) continue;
+                if (mb_strlen($word, 'UTF-8') > 100) { $invalid++; continue; }
+                $blocked[yscat_search_block_normalize($word)] = $word;
+            }
+            unset($blocked['']);
+            if ($invalid > 0) $importError = '导入中有 '.$invalid.' 条超过 100 个字符，未修改原黑名单。';
+            elseif (count($blocked) > 50000) $importError = '最多支持 50,000 条有效关键词，未修改原黑名单。';
+            else {
+                try {
+                    $list = array_values($blocked);
+                    $index = array_fill_keys(array_keys($blocked), true);
+                    yscat_store_update(static function (&$state) use ($list, $index): void {
+                        $search = is_array($state['search'] ?? null) ? $state['search'] : [];
+                        $search['blockedKeywords'] = $list;
+                        $search['blockedKeywordIndex'] = $index;
+                        $state['search'] = $search;
+                    });
+                    go('search.php?imported='.count($list));
+                } catch (Throwable $e) {
+                    error_log('yscat blacklist import: '.$e->getMessage());
+                    $importError = '导入保存失败，原黑名单未变更。';
+                }
+            }
+        }
+    }
+    $error = $importError;
+}
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'clearBlacklist') {
+    checkCsrf();
+    yscat_store_update(static function (&$state): void {
+        $search = is_array($state['search'] ?? null) ? $state['search'] : [];
+        $search['blockedKeywords'] = [];
+        $search['blockedKeywordIndex'] = [];
+        $state['search'] = $search;
+    });
+    go('search.php?imported=0');
+}
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && !in_array(($_POST['action'] ?? ''), ['importBlacklist','clearBlacklist'], true)) {
     checkCsrf();
     $postedEndpoint = $_POST['contentApi'] ?? '';
     $endpoint = is_string($postedEndpoint) ? trim($postedEndpoint) : '';
@@ -85,9 +142,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $provider = $_POST['captchaProvider'] ?? 'captchala';
     if (!is_string($provider)) $provider = '';
     $enabled = isset($_POST['captchaEnabled']);
-    if (strlen($rawBlocked) > 20000 || count($blocked) > 500 || array_filter($blocked, static function ($word) { return mb_strlen($word, 'UTF-8') > 100; })) {
-        $error = '黑名单最多 500 条，每条不超过 100 个字符。';
-    } elseif (!filter_var($endpoint, FILTER_VALIDATE_URL) || parse_url($endpoint, PHP_URL_SCHEME) !== 'https' || parse_url($endpoint, PHP_URL_USER) || parse_url($endpoint, PHP_URL_PASS) || parse_url($endpoint, PHP_URL_QUERY) || parse_url($endpoint, PHP_URL_FRAGMENT)) {
+    if (!filter_var($endpoint, FILTER_VALIDATE_URL) || parse_url($endpoint, PHP_URL_SCHEME) !== 'https' || parse_url($endpoint, PHP_URL_USER) || parse_url($endpoint, PHP_URL_PASS) || parse_url($endpoint, PHP_URL_QUERY) || parse_url($endpoint, PHP_URL_FRAGMENT)) {
         $error = '内容接口地址必须是完整的 HTTPS 地址，且不能包含查询参数。';
     } elseif (!in_array($provider, ['captchala', 'vaptcha'], true)) {
         $error = '请选择有效的人机验证服务。';
@@ -114,6 +169,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             try {
                 yscat_store_set('search', [
                     'blockedKeywords' => $blocked,
+                    'blockedKeywordIndex' => is_array($saved['blockedKeywordIndex'] ?? null) ? $saved['blockedKeywordIndex'] : array_fill_keys(array_map('yscat_search_block_normalize', $blocked), true),
                     'blockDomains' => $settings['blockDomains'],
                     'contentApi' => $endpoint,
                     'captchaEnabled' => $enabled,
@@ -136,6 +192,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 layout('搜索服务', function () use ($settings, $error, $testResult) {
     notice($error);
     if (isset($_GET['saved'])) echo '<p class="admin-success">搜索配置已保存。</p>';
+    if (isset($_GET['imported'])) echo '<p class="admin-success">黑名单导入完成，共 '.(int)$_GET['imported'].' 条。</p>';
     echo '<p class="admin-intro">搜索请求由本站服务器转发至 AppleCMS Provide API。先执行服务器端连接测试，确认当前主机能访问接口并拿到影片数据，再保存启用。验证码默认关闭。</p>';
     echo '<form class="admin-form" method="post">';
     hiddenToken();
