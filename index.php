@@ -130,7 +130,7 @@ if ($home['hotEnabled']) {
   <!-- ========== 模块 1：头部导航 ========== -->
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand" href="index.html">
+      <a class="brand" href="/">
         <img class="brand-logo" src="assets/img/yscat-logo.svg" alt="" width="38" height="38" /> 影视猫
       </a>
       <nav class="main-nav" aria-label="主导航">
