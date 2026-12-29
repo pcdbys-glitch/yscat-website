@@ -283,9 +283,22 @@ try {
             return $count ?: ((int)($b['last_at'] ?? 0) <=> (int)($a['last_at'] ?? 0));
         });
         $items = [];
+        $seenIds = [];
+        $seenTitles = [];
         foreach ($stats as $id => $stat) {
+            $id = (string)$id;
+            if ($id === '' || isset($seenIds[$id])) continue;
             $item = $catalog[$id] ?? ($stat['item'] ?? null);
             if (!is_array($item)) continue;
+            $title = trim((string)($item['title'] ?? ''));
+            if ($title === '') continue;
+            // 仅合并规范化后完全相同的标题，保留热度排序中最靠前的一条。
+            $normalizedTitle = mb_strtolower($title, 'UTF-8');
+            $normalizedTitle = preg_replace('/[\s\p{P}\p{S}]+/u', '', $normalizedTitle) ?? $normalizedTitle;
+            if ($normalizedTitle === '' || isset($seenTitles[$normalizedTitle])) continue;
+            $seenIds[$id] = true;
+            $seenTitles[$normalizedTitle] = true;
+            $item['id'] = $id;
             $items[] = $item;
             if (count($items) >= 10) break;
         }
