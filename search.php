@@ -28,6 +28,7 @@ function searchImage($v): string {
   <meta name="robots" content="noindex,follow" />
   <link rel="canonical" href="https://yscat.cc/search.html" />
   <link rel="stylesheet" href="assets/css/style.css" />
+  <link rel="stylesheet" href="assets/css/search-animation.css" />
 </head>
 <body>
   <header class="site-header">
@@ -80,6 +81,7 @@ function searchImage($v): string {
     <div class="container">影视猫 · 影视内容聚合入口 · 本站提供搜索与分类导航，详情与播放跳转至对应内容站点</div>
   </footer>
 
+  <script src="assets/js/search-animation.js"></script>
   <script src="assets/js/app.js"></script>
   <script type="module" src="assets/js/public-config.js"></script>
 </body>
