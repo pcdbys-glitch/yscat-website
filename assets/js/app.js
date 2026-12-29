@@ -455,16 +455,20 @@ function bindSearchSubmit(form, input, setMsg, onSuccess, onStart) {
     const btn = form.querySelector(".search-btn");
     searching = true;
     if (onStart) onStart();
-    setMsg("正在准备搜索…");
+    setMsg("");
     setSubmitBusy(btn, true);
+    const animation = window.YSCatSearchAnimation;
+    animation?.show(kw, "正在准备搜索");
     try {
       const captcha = await requestCaptcha(btn);
-      setMsg("正在搜索…");
+      animation?.stage("正在搜寻精彩内容");
       const items = await fetchSearchResults(kw, captcha);
+      animation?.stage("正在整理影片信息");
       await onSuccess(kw, items);
     } catch (err) {
       setMsg(err.message || "搜索失败，请稍后再试");
     } finally {
+      animation?.hide();
       searching = false;
       setSubmitBusy(btn, false);
     }
