@@ -871,9 +871,9 @@ button, input, textarea, select { font: inherit; }
  .detail-page .detail-loading-status:before,.detail-page #detail-root[aria-busy="true"] .detail-poster{animation:none}
 }
 
-/* Detail poster: remove the top-right star/rating badge only on the detail page. */
-.detail-page .detail-poster-wrap .badge-rate,
-.detail-page .detail-poster .badge-rate { display: none !important; }
+/* Rating/star badges are intentionally disabled across every public page. */
+.badge-rate,
+[class*="badge-rate"] { display: none !important; }
 
 /* Detail poster uses the image's intrinsic ratio; the grid only limits available width. */
 .detail-page .detail-hero{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
