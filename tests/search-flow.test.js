@@ -80,7 +80,7 @@ async function bootPage(kind, initialStorage = null, search = "") {
         return {ok:true,status:200,json:async () => ({enabled:false})};
       }
       if (String(url).includes("route=search")) {
-        return {ok:true,status:200,json:async () => ({items:[{id:"123",title:"测试影片",pic:"",rate:"8.1",cast:"",desc:""}]})};
+        return {ok:true,status:200,json:async () => ({items:[{id:"123",title:"测试影片",pic:"https://example.test/poster.jpg",rate:"8.1",cast:"",desc:""}]})};
       }
       throw new Error("unexpected fetch in handoff test: " + url);
     }
@@ -107,6 +107,7 @@ async function bootPage(kind, initialStorage = null, search = "") {
   assert.equal(page.fetchCalls[1].options.method, "POST");
   assert.equal(JSON.parse(page.fetchCalls[1].options.body).q, "庆余年");
   assert.match(page.grid.innerHTML, /测试影片/);
+  assert.match(page.grid.innerHTML, /https:\/\/example\.test\/poster\.jpg/);
   assert.match(page.count.textContent, /1 条/);
 }
 
