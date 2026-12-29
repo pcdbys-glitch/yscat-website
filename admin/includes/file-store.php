@@ -68,6 +68,42 @@ function yscat_store_get(string $key, $default = null) {
 function yscat_store_set(string $key, $value): void {
     yscat_store_update(static function (&$state) use ($key, $value): void { $state[$key] = $value; });
 }
+/** Administrative request limits; defaults apply to existing installations. */
+function yscat_limit_defaults(): array {
+    return [
+        'api-login'=>['window'=>900,'maximum'=>5],
+        'search'=>['window'=>60,'maximum'=>10],
+        'detail'=>['window'=>60,'maximum'=>30],
+        'movie-click'=>['window'=>60,'maximum'=>60],
+        'recommend'=>['window'=>60,'maximum'=>60],
+        'hot'=>['window'=>60,'maximum'=>60],
+        'dedupeSeconds'=>60
+    ];
+}
+function yscat_limit_settings(): array {
+    $defaults=yscat_limit_defaults();
+    $saved=yscat_store_get('request_limits', []);
+    if (!is_array($saved)) $saved=[];
+    foreach ($defaults as $key=>$default) {
+        if (is_array($default)) {
+            $value=$saved[$key] ?? [];
+            if (!is_array($value)) $value=[];
+            foreach ($default as $field=>$fallback) {
+                $n=filter_var($value[$field] ?? null,FILTER_VALIDATE_INT);
+                $defaults[$key][$field]=$n!==false && $n!==null ? max(1,min(86400,$n)) : $fallback;
+            }
+        } else {
+            $n=filter_var($saved[$key] ?? null,FILTER_VALIDATE_INT);
+            $defaults[$key]=$n!==false && $n!==null ? max(0,min(86400,$n)) : $default;
+        }
+    }
+    return $defaults;
+}
+function yscat_api_rate_limit(string $bucket, string $identity): bool {
+    $settings=yscat_limit_settings();
+    if (!isset($settings[$bucket]) || !is_array($settings[$bucket])) return true;
+    return yscat_store_rate_limit($bucket,$identity,$settings[$bucket]['window'],$settings[$bucket]['maximum']);
+}
 function yscat_store_rate_limit(string $bucket, string $identity, int $window, int $maximum): bool {
     $now = time();
     return yscat_store_update(static function (&$state) use ($bucket, $identity, $window, $maximum, $now): bool {
