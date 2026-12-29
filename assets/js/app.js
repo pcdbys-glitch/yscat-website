@@ -523,7 +523,7 @@ function initSearch() {
   bindSearchSubmit(form, input, setMsg, (kw, items) => {
     setMsg("");
     renderResults(items, kw);
-  }, clearResults);
+  });
 
   grid.addEventListener("click", (event) => {
     const card = event.target.closest(".poster-card");
