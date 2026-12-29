@@ -467,18 +467,38 @@ function initHome() {
   const refresh = document.getElementById("recommend-refresh");
   if (refresh) refresh.addEventListener("click", () => loadRecommendations({manual:true}));
 
-  // 同步读取本地缓存并立即绘制；网络请求在其后静默更新。
-  const cachedRecommendations = readHomeCache(HOME_RECOMMEND_CACHE_KEY);
-  if (cachedRecommendations && cachedRecommendations.length) renderRecommendations(validHomeItems(cachedRecommendations));
-  const cachedHot = readHomeCache(HOME_HOT_CACHE_KEY);
-  if (cachedHot && cachedHot.length) {
-    renderPosterRow("hot-posters", validHomeItems(cachedHot));
-    const hotSection = document.getElementById("hot-section");
-    if (hotSection) hotSection.style.display = "";
+  const hotBox = document.getElementById("hot-posters");
+  const recommendBox = document.getElementById("guess-words");
+  const hasServerHot = !!(hotBox && hotBox.children.length);
+  const hasServerRecommendations = !!(recommendBox && recommendBox.children.length);
+
+  // 服务端 HTML 已提供首屏真实内容时，不再用缓存/API 覆盖造成重复请求和闪动。
+  if (hasServerHot) initAutoScroll(hotBox);
+  if (!hasServerRecommendations) {
+    const cachedRecommendations = readHomeCache(HOME_RECOMMEND_CACHE_KEY);
+    if (cachedRecommendations && cachedRecommendations.length) renderRecommendations(validHomeItems(cachedRecommendations));
+  }
+  if (!hasServerHot) {
+    const cachedHot = readHomeCache(HOME_HOT_CACHE_KEY);
+    if (cachedHot && cachedHot.length) {
+      renderPosterRow("hot-posters", validHomeItems(cachedHot));
+      const hotSection = document.getElementById("hot-section");
+      if (hotSection) hotSection.style.display = "";
+    }
   }
 
-  loadRecommendations();
-  loadHot();
+  // 服务端首屏优先；页面稳定后才静默刷新。
+  if (hasServerHot || hasServerRecommendations) {
+    window.setTimeout(() => {
+      if (!document.hidden) {
+        if (refresh && hasServerRecommendations) loadRecommendations();
+        if (hasServerHot) loadHot();
+      }
+    }, 15000);
+  } else {
+    loadRecommendations();
+    loadHot();
+  }
 }
 
 // ---------- 搜索页 ----------
