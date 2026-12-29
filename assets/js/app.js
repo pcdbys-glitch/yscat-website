@@ -619,20 +619,7 @@ async function initDetail() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  if (document.getElementById("recent-posters")) {
-    initHome();
-    const form = document.getElementById("hero-search");
-    const input = document.getElementById("hero-search-input");
-    if (form && input) form.addEventListener("submit", e => {
-      const q = sanitizeKeyword(input.value);
-      if (!q) { e.preventDefault(); input.focus(); return; }
-      try {
-        sessionStorage.setItem("yscat.search.handoff", JSON.stringify({q, time:Date.now()}));
-        e.preventDefault();
-        location.href = "search.html";
-      } catch {}
-    });
-  }
-  if (document.getElementById("result-grid")) initSearch();
+  if (document.getElementById("recent-posters")) initHome();
+  if (document.getElementById("hero-search") || document.getElementById("search-form")) initSearch();
   if (document.getElementById("detail-root")) initDetail();
 });
