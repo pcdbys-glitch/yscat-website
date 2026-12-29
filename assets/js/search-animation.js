@@ -1,6 +1,6 @@
 (() => {
   "use strict";
-  let overlay, heading, keywordNode, status;
+  let overlay, heading, keywordNode, status, hideTimer = 0;
   function ensure() {
     if (overlay) return;
     overlay = document.createElement("section");
@@ -25,9 +25,11 @@
   window.YSCatSearchAnimation = {
     show(keyword, message) {
       ensure();
+      clearTimeout(hideTimer);
+      overlay.hidden = false;
+      overlay.classList.remove("is-hiding");
       keywordNode.textContent = "“" + keyword + "”";
       this.stage(message);
-      overlay.hidden = false;
       requestAnimationFrame(() => overlay.classList.add("is-visible"));
     },
     stage(message) {
@@ -37,8 +39,13 @@
     },
     hide() {
       if (!overlay) return;
+      clearTimeout(hideTimer);
       overlay.classList.remove("is-visible");
-      overlay.hidden = true;
+      overlay.classList.add("is-hiding");
+      hideTimer = window.setTimeout(() => {
+        overlay.hidden = true;
+        overlay.classList.remove("is-hiding");
+      }, 340);
     }
   };
 })();
