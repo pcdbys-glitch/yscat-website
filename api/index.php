@@ -229,7 +229,7 @@ try {
         $localHttp = $scheme === 'http' && in_array($host, ['127.0.0.1','localhost','::1'], true);
         if (!$url || ($scheme !== 'https' && !$localHttp) || parse_url($url,PHP_URL_USER) || parse_url($url,PHP_URL_PASS) || parse_url($url,PHP_URL_QUERY) || parse_url($url,PHP_URL_FRAGMENT)) reply(503,['error'=>'invalid_content_endpoint']);
         $context=stream_context_create(['http'=>['timeout'=>5,'follow_location'=>0,'ignore_errors'=>true,'header'=>"Accept: application/json\r\nConnection: close\r\n"]]);
-        $upstream=@file_get_contents($url.'?'.http_build_query(['ac'=>'list','wd'=>$kw,'pg'=>1,'pagesize'=>30]),false,$context,0,1048577);
+        $upstream=@file_get_contents($url.'?'.http_build_query(['ac'=>'detail','wd'=>$kw,'pg'=>1,'pagesize'=>30]),false,$context,0,1048577);
         if ($upstream===false || strlen($upstream)>1048576 || !preg_match('/^HTTP\\/\\S+ 200\\b/',$http_response_header[0]??'')) reply(502,['error'=>'content_unavailable']);
         $payload=json_decode($upstream,true);
         if (!is_array($payload) || !isset($payload['list']) || !is_array($payload['list'])) reply(502,['error'=>'invalid_content_response']);
