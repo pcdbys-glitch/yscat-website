@@ -55,7 +55,7 @@ function sanitizeKeyword(raw) {
 
 // 自有详情页跳转：yscat 域内详情页 xq.html?id=xxx
 function detailUrl(item) {
-  return `xq.html?id=${encodeURIComponent(item.id)}`;
+  return `detail.php?id=${encodeURIComponent(item.id)}`;
 }
 
 // 主站详情页：详情页“进入播放”按钮跳转目标
@@ -658,7 +658,7 @@ function renderDetailItem(item, id) {
   document.getElementById("detail-desc").textContent = item.desc || "暂无简介。";
 
   const canonicalMeta = document.querySelector('link[rel="canonical"]');
-  const canonicalUrl = new URL(canonicalMeta ? canonicalMeta.href : location.href);
+  const canonicalUrl = new URL("detail.php", location.href);
   canonicalUrl.search = "";
   canonicalUrl.searchParams.set("id", id);
   const canonicalHref = canonicalUrl.href;
@@ -667,6 +667,8 @@ function renderDetailItem(item, id) {
   const descriptionMeta = document.querySelector('meta[name="description"]');
   if (descriptionMeta) descriptionMeta.content = description;
   if (canonicalMeta) canonicalMeta.href = canonicalHref;
+  const robotsMeta = document.querySelector('meta[name="robots"]');
+  if (robotsMeta) robotsMeta.content = "index,follow,max-image-preview:large,max-snippet:-1";
   const ogTitle = document.querySelector('meta[property="og:title"]');
   if (ogTitle) ogTitle.content = document.title;
   const ogDescription = document.querySelector('meta[property="og:description"]');
