@@ -925,46 +925,46 @@ button, input, textarea, select { font: inherit; }
 @media(max-width:360px){.detail-page .detail-hero{grid-template-columns:92px minmax(0,1fr);gap:12px}.detail-page .detail-poster-wrap{width:92px}}
 
 
-/* Desktop first-screen balance: reduce oversized hero whitespace without tightening mobile. */
+/* Desktop first-screen balance: restore comfortable spacing while keeping content in view. */
 @media (min-width: 901px) {
   .hero {
-    padding: 34px 0 20px;
+    padding: 52px 0 30px;
   }
   .hero-title {
-    font-size: clamp(36px, 3.4vw, 48px);
-    line-height: 1.12;
-    margin-bottom: 10px;
-  }
-  .hero-sub {
-    font-size: 15px;
-    line-height: 1.5;
-    margin-bottom: 18px;
-  }
-  .search-box--hero {
-    height: 54px;
-    max-width: 620px;
-  }
-  .search-box--hero .search-btn {
-    height: 42px;
-  }
-  main > .section {
-    margin-top: 30px;
-  }
-  main > .section .section-head {
+    font-size: clamp(40px, 3.7vw, 54px);
+    line-height: 1.14;
     margin-bottom: 14px;
   }
+  .hero-sub {
+    font-size: 16px;
+    line-height: 1.6;
+    margin-bottom: 24px;
+  }
+  .search-box--hero {
+    height: 58px;
+    max-width: 640px;
+  }
+  .search-box--hero .search-btn {
+    height: 46px;
+  }
+  main > .section {
+    margin-top: 42px;
+  }
+  main > .section .section-head {
+    margin-bottom: 20px;
+  }
   main > .section .section-title {
-    font-size: 23px;
+    font-size: 24px;
   }
   #hot-posters {
-    gap: 16px;
-    padding: 8px 4px 18px;
+    gap: 20px;
+    padding: 12px 4px 22px;
   }
   #hot-posters > .poster-card {
-    flex-basis: 150px;
+    flex-basis: 156px;
   }
   #recommend-section .recommend-head {
-    min-height: 36px;
-    margin-bottom: 16px;
+    min-height: 38px;
+    margin-bottom: 20px;
   }
 }
