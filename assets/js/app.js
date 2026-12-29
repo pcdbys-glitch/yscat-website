@@ -764,3 +764,13 @@ document.addEventListener("DOMContentLoaded", () => {
   if (document.getElementById("hero-search") || document.getElementById("search-form")) initSearch();
   if (document.getElementById("detail-root")) initDetail();
 });
+
+document.addEventListener("DOMContentLoaded",()=>{
+ const desc=document.getElementById("detail-desc"),btn=document.querySelector(".detail-expand");
+ if(!desc||!btn)return;
+ let expanded=false;
+ const refresh=()=>{if(!desc.textContent.trim())return;desc.classList.remove("is-collapsed");btn.hidden=true;if(!expanded&&desc.scrollHeight>desc.clientHeight+1){desc.classList.add("is-collapsed");btn.hidden=false;}};
+ btn.addEventListener("click",()=>{expanded=!expanded;desc.classList.toggle("is-collapsed",!expanded);btn.textContent=expanded?"收起":"展开全部";btn.setAttribute("aria-expanded",String(expanded));});
+ new MutationObserver(()=>{expanded=false;btn.textContent="展开全部";btn.setAttribute("aria-expanded","false");refresh();}).observe(desc,{childList:true,characterData:true,subtree:true});
+ const ro=new ResizeObserver(refresh);ro.observe(desc.parentElement);refresh();
+});
