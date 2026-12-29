@@ -18,12 +18,11 @@ jobs:
   release:
     runs-on: ubuntu-latest
     steps:
-      # The maintenance branch is the deployment source. Keep this workflow
-      # on the default branch so GitHub can discover tag pushes.
-      - name: Checkout maintenance source
+      # Build every deployment package from the single maintained branch.
+      - name: Checkout main source
         uses: actions/checkout@v4
         with:
-          ref: maintenance/backend-foundation
+          ref: main
       - name: Build deployment archive
         shell: bash
         run: |
