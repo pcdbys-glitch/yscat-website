@@ -405,7 +405,7 @@ function setSubmitBusy(btn, busy, busyText) {
 }
 
 function initSearch() {
-  const home = Boolean(document.getElementById("hero-search"));
+  const home = false;
   const form = document.getElementById(home ? "hero-search" : "search-form");
   const input = document.getElementById(home ? "hero-search-input" : "search-input");
   const panel = document.getElementById("search-results-panel");
@@ -498,6 +498,21 @@ function initSearch() {
   });
 
   // URL parameters do not trigger searches; only explicit user submission does.
+  const handoffKey = "yscat.search.handoff";
+  const takeHandoff = () => {
+    try {
+      const raw = sessionStorage.getItem(handoffKey);
+      sessionStorage.removeItem(handoffKey);
+      const data = raw ? JSON.parse(raw) : null;
+      return data && Date.now() - data.time < 60000 ? data : null;
+    } catch { return null; }
+  };
+  const pending = takeHandoff();
+  if (pending && sanitizeKeyword(pending.q)) {
+    if (input) input.value = pending.q;
+    if (Array.isArray(pending.items)) renderResults(pending.items, pending.q);
+    else form.requestSubmit();
+  }
   if (panel) panel.hidden = true;
 }
 
@@ -602,7 +617,20 @@ async function initDetail() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  if (document.getElementById("recent-posters")) initHome();
+  if (document.getElementById("recent-posters")) {
+    initHome();
+    const form = document.getElementById("hero-search");
+    const input = document.getElementById("hero-search-input");
+    if (form && input) form.addEventListener("submit", e => {
+      const q = sanitizeKeyword(input.value);
+      if (!q) { e.preventDefault(); input.focus(); return; }
+      try {
+        sessionStorage.setItem("yscat.search.handoff", JSON.stringify({q, time:Date.now()}));
+        e.preventDefault();
+        location.href = "search.html";
+      } catch {}
+    });
+  }
   if (document.getElementById("result-grid")) initSearch();
   if (document.getElementById("detail-root")) initDetail();
 });
