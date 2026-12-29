@@ -1220,3 +1220,18 @@ button, input, textarea, select { font: inherit; }
 @keyframes poster-loading-spin{to{transform:rotate(360deg)}}
 @keyframes poster-status-in{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){.poster-card.is-opening-detail,.recommend-card.is-opening-detail{transform:none}.poster-card.is-opening-detail .detail-entry-status:before,.recommend-card.is-opening-detail .detail-entry-status:before{animation:none}}
+
+/* Hot marquee track: the track moves as one unit; cards keep their own effects. */
+#hot-posters.hot-marquee { display:block; overflow:hidden; position:relative; touch-action:pan-y; cursor:grab; }
+#hot-posters.hot-marquee:active { cursor:grabbing; }
+#hot-posters .hot-track { display:flex; align-items:stretch; width:max-content; gap:18px; will-change:transform; transform:translate3d(0,0,0); }
+#hot-posters .hot-track > .poster-card { flex:0 0 164px; scroll-snap-align:none; }
+#hot-posters .hot-track > .poster-card[data-auto-scroll-clone='1'] { animation:none; }
+#hot-posters .hot-track > .poster-card:not([data-auto-scroll-clone='1']) { animation:hot-card-enter .65s cubic-bezier(.2,.75,.25,1) both; }
+#hot-posters .hot-track > .poster-card:nth-child(2) { animation-delay:.05s; }
+#hot-posters .hot-track > .poster-card:nth-child(3) { animation-delay:.1s; }
+#hot-posters .hot-track > .poster-card:nth-child(4) { animation-delay:.15s; }
+#hot-posters .hot-track > .poster-card:nth-child(5) { animation-delay:.2s; }
+#hot-posters .hot-track > .poster-card:nth-child(6) { animation-delay:.25s; }
+@media(max-width:560px) { #hot-posters .hot-track { gap:13px; } #hot-posters .hot-track > .poster-card { flex-basis:138px; } }
+@media(prefers-reduced-motion:reduce) { #hot-posters .hot-track > .poster-card { animation:none!important; transition:none!important; } }
