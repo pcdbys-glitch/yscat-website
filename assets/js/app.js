@@ -14,6 +14,26 @@ const MAX_KEYWORD_LEN = 30;
 const CAPTCHALA_CDN = "https://cdn.captcha-cdn.net/captchala-loader.js";
 const VAPTCHA_CDN = "https://c4.vaptcha.com/src/v4.js";
 
+// 首页数据采用“缓存先展示、接口后台更新”，避免刷新后空等接口。
+const HOME_CACHE_TTL = 24 * 60 * 60 * 1000;
+const HOME_HOT_CACHE_KEY = "yscat_home_hot_v1";
+const HOME_RECOMMEND_CACHE_KEY = "yscat_home_recommend_v1";
+
+function readHomeCache(key) {
+  try {
+    const cached = JSON.parse(localStorage.getItem(key) || "null");
+    if (!cached || !Array.isArray(cached.items) || !Number.isFinite(cached.savedAt)) return null;
+    if (Date.now() - cached.savedAt > HOME_CACHE_TTL) return null;
+    return cached.items;
+  } catch (_) { return null; }
+}
+
+function writeHomeCache(key, items) {
+  try {
+    localStorage.setItem(key, JSON.stringify({savedAt:Date.now(),items}));
+  } catch (_) {}
+}
+
 // ---------- 浏览记录模块（localStorage） ----------
 function loadRecent() {
   try { const data = JSON.parse(localStorage.getItem(RECENT_KEY)); return Array.isArray(data) ? data : []; }
@@ -362,66 +382,94 @@ function bindRecentTrack(containerId) {
 }
 
 // ---------- 首页 ----------
-async function loadRecommendations() {
+function validHomeItems(items) {
+  return Array.isArray(items) ? items.filter(item =>
+    item && /^[1-9][0-9]{0,15}$/.test(String(item.id || "")) &&
+    String(item.title || "").trim()
+  ) : [];
+}
+
+function renderRecommendations(items) {
+  const box = document.getElementById("guess-words");
+  const section = document.getElementById("recommend-section");
+  if (!box || !section) return;
+  box.replaceChildren(...items.map(item => {
+    const link = document.createElement("a");
+    link.className = "recommend-card";
+    link.dataset.id = String(item.id);
+    link.href = detailUrl(item);
+    link.title = item.title;
+    const thumb = document.createElement("div");
+    thumb.className = "recommend-poster";
+    thumb.appendChild(createPosterImage(item));
+    const info = document.createElement("div");
+    info.className = "recommend-info";
+    const title = document.createElement("div");
+    title.className = "recommend-title";
+    title.textContent = item.title;
+    info.appendChild(title);
+    link.append(thumb, info);
+    return link;
+  }));
+  section.hidden = items.length === 0;
+  box.dataset.empty = items.length === 0 ? "1" : "0";
+}
+
+async function loadRecommendations(options = {}) {
   const box = document.getElementById("guess-words");
   const section = document.getElementById("recommend-section");
   const button = document.getElementById("recommend-refresh");
   if (!box || !section) return;
-  if (button) { button.disabled = true; button.textContent = "正在换一批…"; }
+  const manual = options.manual === true;
+  if (manual && button) { button.disabled = true; button.textContent = "正在换一批…"; }
   try {
     const response = await fetch("api/index.php?route=recommend", { cache: "no-store" });
     if (!response.ok) throw new Error("recommend_unavailable");
     const data = await response.json();
-    const items = Array.isArray(data.items) ? data.items.filter(item =>
-      item && /^[1-9][0-9]{0,15}$/.test(String(item.id || "")) &&
-      String(item.title || "").trim()
-    ) : [];
-    box.replaceChildren(...items.map(item => {
-      const link = document.createElement("a");
-      link.className = "recommend-card";
-      link.dataset.id = String(item.id);
-      link.href = detailUrl(item);
-      link.title = item.title;
-      const thumb = document.createElement("div");
-      thumb.className = "recommend-poster";
-      thumb.appendChild(createPosterImage(item));
-      const info = document.createElement("div");
-      info.className = "recommend-info";
-      const title = document.createElement("div");
-      title.className = "recommend-title";
-      title.textContent = item.title;
-      info.appendChild(title);
-      link.append(thumb, info);
-      return link;
-    }));
-    section.hidden = items.length === 0;
-    box.dataset.empty = items.length === 0 ? "1" : "0";
+    const items = validHomeItems(data.items);
+    renderRecommendations(items);
+    writeHomeCache(HOME_RECOMMEND_CACHE_KEY, items);
   } catch (_) {
+    // 已有缓存时保持旧内容，不因后台刷新失败而清空首屏。
     if (!box.children.length) section.hidden = true;
   } finally {
-    if (button) { button.disabled = false; button.textContent = "换一批"; }
+    if (manual && button) { button.disabled = false; button.textContent = "换一批"; }
+  }
+}
+
+async function loadHot() {
+  const hotSection = document.getElementById("hot-section");
+  if (!hotSection) return;
+  try {
+    const response = await fetch("api/index.php?route=hot", { cache: "no-store" });
+    if (!response.ok) throw new Error("hot_unavailable");
+    const data = await response.json();
+    const items = validHomeItems(data.items);
+    if (!items.length) return;
+    renderPosterRow("hot-posters", items);
+    hotSection.style.display = "";
+    writeHomeCache(HOME_HOT_CACHE_KEY, items);
+  } catch (_) {
+    // 缓存内容已先展示；后台请求失败时不影响页面。
   }
 }
 
 function initHome() {
   const refresh = document.getElementById("recommend-refresh");
-  if (refresh) refresh.addEventListener("click", loadRecommendations);
-  loadRecommendations();
+  if (refresh) refresh.addEventListener("click", () => loadRecommendations({manual:true}));
 
-  const hotSection = document.getElementById("hot-section");
-  if (!hotSection) return;
-  fetch("api/index.php?route=hot", { cache: "no-store" })
-    .then(response => {
-      if (!response.ok) throw new Error("热播数据暂时不可用");
-      return response.json();
-    })
-    .then(data => {
-      const items = Array.isArray(data.items) ? data.items : [];
-      if (!items.length) return;
-      renderPosterRow("hot-posters", items);
-      hotSection.style.display = "";
-    })
-    .catch(() => {});
+  // 同步读取本地缓存并立即绘制；网络请求在其后静默更新。
+  const cachedRecommendations = readHomeCache(HOME_RECOMMEND_CACHE_KEY);
+  if (cachedRecommendations && cachedRecommendations.length) renderRecommendations(validHomeItems(cachedRecommendations));
+  const cachedHot = readHomeCache(HOME_HOT_CACHE_KEY);
+  if (cachedHot && cachedHot.length) {
+    renderPosterRow("hot-posters", validHomeItems(cachedHot));
+    const hotSection = document.getElementById("hot-section");
+    if (hotSection) hotSection.style.display = "";
+  }
+
+  loadRecommendations();
+  loadHot();
 }
 
 // ---------- 搜索页 ----------
