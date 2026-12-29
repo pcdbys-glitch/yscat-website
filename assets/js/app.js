@@ -300,8 +300,25 @@ function renderPosterRow(containerId, list) {
 const AUTO_SCROLL_SPEED = 25; // 像素/秒
 function initAutoScroll(box) {
   if (!box) return;
+  // 宽屏或热播数量较少时，原始卡片可能不足以产生可滚动距离。
+  // 仅补充 aria-hidden、不可交互的视觉克隆，不增加真实影片数据。
+  box.querySelectorAll("[data-auto-scroll-clone='1']").forEach(node => node.remove());
   const originals = Array.from(box.children);
   if (originals.length < 2) return;
+  const firstWidth = originals[0].getBoundingClientRect().width;
+  let copies = 0;
+  while (box.scrollWidth <= box.clientWidth + firstWidth && copies < 8) {
+    originals.forEach(card => {
+      const clone = card.cloneNode(true);
+      clone.dataset.autoScrollClone = "1";
+      clone.setAttribute("aria-hidden", "true");
+      clone.setAttribute("tabindex", "-1");
+      clone.style.pointerEvents = "none";
+      clone.querySelectorAll("a,button,[tabindex]").forEach(el => el.setAttribute("tabindex", "-1"));
+      box.appendChild(clone);
+    });
+    copies++;
+  }
   let paused = false, rafId = 0, lastTime = 0, resumeTimer = 0;
   const listeners = [];
   const listen = (target, type, handler, options) => {
@@ -318,7 +335,7 @@ function initAutoScroll(box) {
   function recyclePassedCards() {
     // Move the actual first card to the end; never create duplicate poster nodes.
     let guard = 0;
-    while (box.children.length > 1 && guard++ < originals.length) {
+    while (box.children.length > 1 && guard++ < box.children.length) {
       const first = box.children[0];
       const next = box.children[1];
       const step = next.offsetLeft - first.offsetLeft;
@@ -360,6 +377,7 @@ function initAutoScroll(box) {
     stop();
     clearTimeout(resumeTimer);
     listeners.forEach(remove => remove());
+    box.querySelectorAll("[data-auto-scroll-clone='1']").forEach(node => node.remove());
     delete box._destroyAutoScroll;
   };
 }
