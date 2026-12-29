@@ -1,0 +1,20 @@
+.search-transition[hidden]{display:none}
+.search-transition{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:rgba(8,10,14,.88);backdrop-filter:blur(12px);color:#f5f5f7;opacity:0;transition:opacity .22s ease;padding:24px;text-align:center}
+.search-transition.is-visible{opacity:1}
+.search-transition-content{display:flex;flex-direction:column;align-items:center;gap:12px}
+.search-transition h2{font-size:22px;letter-spacing:2px;margin:0;font-weight:600}
+.search-transition p{margin:0;color:#8d94a2;font-size:13px}
+.search-radar{width:180px;height:180px;position:relative;display:grid;place-items:center;margin-bottom:12px}
+.search-radar>i{position:absolute;border:1px solid #ef233c;border-radius:50%;opacity:.2;inset:15%}
+.search-radar>i:nth-child(2){inset:25%;opacity:.35}
+.search-radar>i:nth-child(3){inset:35%;opacity:.5}
+.search-radar>i:nth-child(4){inset:5%;border-color:transparent;border-top-color:#ef233c;opacity:.8;animation:search-spin 2.4s linear infinite}
+.search-radar>b{position:absolute;inset:5%;border-radius:50%;background:conic-gradient(from 0deg,transparent 75%,rgba(239,35,60,.25));animation:search-spin 2.4s linear infinite}
+.search-radar svg{width:44px;fill:none;stroke:#ff354b;stroke-width:3;stroke-linecap:round;position:relative;z-index:1;filter:drop-shadow(0 0 10px #ef233c88)}
+.search-transition-dots{display:flex;gap:6px;margin:8px 0}
+.search-transition-dots i{width:5px;height:5px;background:#ef233c;border-radius:50%;animation:search-pulse 1.2s ease-in-out infinite}
+.search-transition-dots i:nth-child(2){animation-delay:.2s}.search-transition-dots i:nth-child(3){animation-delay:.4s}
+@keyframes search-spin{to{transform:rotate(360deg)}}
+@keyframes search-pulse{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:1;transform:scale(1.3)}}
+@media(max-width:600px){.search-radar{width:150px;height:150px}.search-transition h2{font-size:19px}}
+@media(prefers-reduced-motion:reduce){.search-transition,.search-radar>i,.search-radar>b,.search-transition-dots i{animation:none;transition:none}}
