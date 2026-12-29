@@ -518,7 +518,7 @@ function initSearch() {
         if (!items.length) {
           animation?.stage("没有找到相关内容");
           await new Promise(resolve => setTimeout(resolve, 420));
-          setMsg("没有找到与「" + kw + "」相关的内容，换个剧名试试");
+          msg.textContent = "没有找到与「" + kw + "」相关的内容，换个剧名试试";
           return false;
         }
         if (!completedSearchToken) throw new Error("搜索结果交接失败，请重试");
