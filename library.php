@@ -78,7 +78,7 @@ $schemaJson = json_encode($schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASH
   </header>
   <main class="container section library-page">
     <div class="library-intro">
-      <p class="library-kicker">YSMAO · CONTENT INDEX</p>
+      <p class="library-kicker">YSCAT · CONTENT INDEX</p>
       <h1>影视片库</h1>
       <p>这里汇总本站已整理的影视作品资料，可按影片海报和名称进入详情页，了解主演与剧情简介。</p>
       <p class="library-count">当前收录 <?= number_format($total) ?> 部作品</p>
