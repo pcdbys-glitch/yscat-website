@@ -91,11 +91,50 @@ function verifySearchCaptcha(array $captcha): void {
         if (!filter_var($proof['ip'],FILTER_VALIDATE_IP)) reply(403,['error'=>'verification_required']);
         $vid=(string)($settings['vaptchaVid'] ?? ''); $vkey=(string)($settings['vaptchaKey'] ?? '');
         if ($vid === '' || $vkey === '') reply(503,['error'=>'verification_not_configured']);
-        $parts=explode('.',$proof['token']);
-        if (count($parts)!==3 || !ctype_digit($parts[0]) || !preg_match('/^[A-Za-z0-9_-]{1,128}$/D',$parts[1]) || !preg_match('/^[a-f0-9]{64}$/D',$parts[2])) reply(403,['error'=>'verification_failed']);
-        $ts=(int)$parts[0];
-        if (abs(time()-$ts)>3 || !hash_equals(hash_hmac('sha256',$parts[0].'.'.$proof['ip'].'.'.$proof['dfu'].'.'.$proof['knock'],$vkey),$parts[2])) reply(403,['error'=>'verification_failed']);
-        if (!yscat_store_consume_once('captcha',hash('sha256',$proof['token']),5)) reply(403,['error'=>'verification_failed']);
+        // VAPTCHA V4: first verify the signed SDK snapshot locally. A mobile
+        // redirect or slow network can exceed the recommended 3-second local
+        // window; fall back to the official 30-second verification endpoint.
+        $parts = explode('.', $proof['token']);
+        $valid = false;
+        if (count($parts) === 3 && ctype_digit($parts[0]) &&
+            preg_match('/^[A-Za-z0-9_-]{1,128}$/D', $parts[1]) &&
+            preg_match('/^[a-f0-9]{64}$/D', $parts[2])) {
+            $age = time() - (int)$parts[0];
+            if ($age >= -3 && $age <= 3) {
+                $signature = hash_hmac('sha256', $parts[0].'.'.$proof['ip'].'.'.$proof['dfu'].'.'.$proof['knock'], $vkey);
+                $valid = hash_equals($signature, $parts[2]);
+            }
+        }
+        // Reserve before the remote call too, so concurrent requests cannot
+        // redeem the same ticket. Never log the token or the secret.
+        if (!yscat_store_consume_once('captcha', hash('sha256', $proof['token']), 35)) {
+            reply(403, ['error'=>'verification_failed']);
+        }
+        if (!$valid) {
+            $payload = json_encode([
+                'vid'=>$vid, 'vkey'=>$vkey, 'token'=>$proof['token'],
+                'knock'=>$proof['knock'], 'dfu'=>$proof['dfu'], 'ip'=>$proof['ip']
+            ]);
+            $context = stream_context_create(['http'=>[
+                'method'=>'POST', 'timeout'=>8, 'follow_location'=>0, 'ignore_errors'=>true,
+                'header'=>"Content-Type: application/json\r\nAccept: application/json\r\nConnection: close\r\n",
+                'content'=>$payload
+            ]]);
+            $response = @file_get_contents('https://v41.vaptcha.com/api/verify', false, $context, 0, 65537);
+            if ($response === false || strlen($response)>65536 ||
+                !preg_match('/^HTTP\/\S+ 200\b/', $http_response_header[0]??'')) {
+                reply(503, ['error'=>'verification_unavailable']);
+            }
+            $result = json_decode($response, true);
+            if (!is_array($result) || !isset($result['data']) || !is_array($result['data'])) {
+                reply(503, ['error'=>'verification_unavailable']);
+            }
+            if (($result['code']??null)!==0 || ($result['data']['code']??null)!==0 ||
+                ($result['data']['result']??null)!==true ||
+                (isset($result['data']['vid']) && $result['data']['vid'] !== $vid)) {
+                reply(403, ['error'=>'verification_failed']);
+            }
+        }
         return;
     }
     if ($provider !== 'captchala') reply(503,['error'=>'verification_not_configured']);
