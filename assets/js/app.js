@@ -300,6 +300,9 @@ function renderPosterRow(containerId, list) {
 const AUTO_SCROLL_SPEED = 25; // 像素/秒
 function initAutoScroll(box) {
   if (!box) return;
+  // Touch devices use native horizontal swiping; do not append cloned posters,
+  // which can look like duplicate ranking entries on narrow screens.
+  if (window.matchMedia("(hover: none), (pointer: coarse)").matches) return;
   const originals = Array.from(box.children);
   if (originals.length < 2) return;
   let paused = false, rafId = 0, lastTime = 0, loopWidth = 0, resumeTimer = 0;
