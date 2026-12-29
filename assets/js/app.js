@@ -802,18 +802,17 @@ async function initDetail() {
   }
 }
 
-// Resolve full detail before navigating from a movie card.
+// Movie-card navigation: give immediate visual feedback, then open the detail page.
 const DETAIL_HANDOFF_PREFIX = "yscat_detail_handoff_";
 document.addEventListener("click", async event => {
   const card = event.target.closest && event.target.closest("a.poster-card[data-id], a.recommend-card[data-id]");
   if (!card || event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || (card.target && card.target !== "_self")) return;
   const id = String(card.dataset.id || "");
   if (!/^[1-9][0-9]{0,15}$/.test(id)) return;
-  // 首页和片库卡片来自服务端目录，详情页可直接由 PHP 输出。
-  if (card.dataset.serverDetail === "1") return;
   event.preventDefault();
   if (card.dataset.detailPending === "1") return;
   card.dataset.detailPending = "1";
+  card.classList.add("is-opening-detail");
   card.setAttribute("aria-busy", "true");
   let notice = card.querySelector(".detail-entry-status");
   if (!notice) {
@@ -822,7 +821,13 @@ document.addEventListener("click", async event => {
     notice.setAttribute("role", "status");
     card.appendChild(notice);
   }
-  notice.textContent = "正在获取影片资料…";
+  const serverRendered = card.dataset.serverDetail === "1";
+  notice.textContent = serverRendered ? "正在打开详情…" : "正在获取影片资料…";
+  // Server-rendered cards need no extra API round-trip; retain the animation briefly.
+  if (serverRendered) {
+    window.setTimeout(() => window.location.assign(card.href), 260);
+    return;
+  }
   try {
     const response = await fetch("api/index.php?route=detail&id=" + encodeURIComponent(id), {cache:"no-store", headers:{"Accept":"application/json"}});
     if (!response.ok) throw new Error("detail_unavailable");
@@ -834,6 +839,7 @@ document.addEventListener("click", async event => {
     window.location.assign(card.href);
   } catch (_) {
     notice.textContent = "影片资料获取失败，请点击重试";
+    card.classList.remove("is-opening-detail");
     card.removeAttribute("aria-busy");
     delete card.dataset.detailPending;
   }
