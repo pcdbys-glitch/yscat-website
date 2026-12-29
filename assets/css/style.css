@@ -820,3 +820,12 @@ button, input, textarea, select { font: inherit; }
 @media(max-width:760px){.detail-shell{padding:20px 0 54px}.detail-breadcrumb{margin:2px 0 24px}.detail-hero{grid-template-columns: minmax(0,1fr);gap:24px;max-width:560px}.detail-poster-wrap{max-width:190px;margin:0 auto}.detail-poster{border-radius:13px}.detail-poster-caption{margin-top:9px}.detail-info{padding:0;text-align:center}.detail-eyebrow,.detail-meta,.detail-actions{justify-content:center}.detail-title{font-size:28px;margin-bottom:16px}.detail-divider{margin-bottom:18px}.detail-facts{text-align:left;max-width:480px;margin:0 auto}.detail-description{margin:46px auto 0;padding:24px 20px}.detail-section-heading{justify-content:center}}
 @media(max-width:380px){.detail-poster-wrap{max-width:165px}.detail-title{font-size:24px}.detail-play-btn{min-width:150px;padding:14px 18px}}
 @media(prefers-reduced-motion:reduce){.detail-play-btn,.detail-back-btn{transition:none}}
+
+/* Detail loading state: show immediate feedback while the provider responds. */
+.detail-loading-status{display:flex;align-items:center;gap:10px;max-width:1000px;margin:-18px auto 28px;padding:11px 15px;border:1px solid rgba(255,255,255,.1);border-radius:10px;background:rgba(255,255,255,.045);color:#aeb7c4;font-size:13px}
+.detail-loading-status[hidden]{display:none}
+.detail-loading-status:before{content:"";width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#79b8ff;box-shadow:0 0 0 4px rgba(121,184,255,.12);animation:detail-pulse 1.25s ease-in-out infinite}
+#detail-root[aria-busy="true"] .detail-poster{background:linear-gradient(110deg,#202733 25%,#303a49 42%,#202733 60%);background-size:220% 100%;animation:detail-shimmer 1.5s linear infinite}
+@keyframes detail-pulse{50%{opacity:.45;transform:scale(.82)}}
+@keyframes detail-shimmer{to{background-position-x:-220%}}
+@media(prefers-reduced-motion:reduce){.detail-loading-status:before,#detail-root[aria-busy="true"] .detail-poster{animation:none}}

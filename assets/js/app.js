@@ -565,47 +565,7 @@ function initSearch() {
 }
 
 // ---------- 自有详情页（无选集） ----------
-async function initDetail() {
-  const root = document.getElementById("detail-root");
-  const emptyEl = document.getElementById("detail-empty");
-  if (!root) return;
-
-  const id = getQueryParam("id");
-  // 先按 ID 请求服务端详情；仅在网络故障时回退到本地最近浏览缓存
-  if (!/^[1-9]\d{0,15}$/.test(id)) {
-    root.style.display = "none";
-    emptyEl.style.display = "block";
-    const robots = document.querySelector('meta[name="robots"]');
-    if (robots) robots.content = "noindex,follow";
-    return;
-  }
-  let item = null;
-  let unavailable = false;
-  try {
-    const response = await fetch("api/index.php?route=detail&id=" + encodeURIComponent(id), { cache: "no-store" });
-    if (response.ok) item = (await response.json()).item;
-    else if (response.status !== 404) unavailable = true;
-  } catch { unavailable = true; }
-
-  if (unavailable) {
-    const cached = loadRecent().find(it => String(it.id) === id);
-    if (cached) {
-      item = cached;
-      const notice = document.createElement("p");
-      notice.setAttribute("role", "status");
-      notice.textContent = "网络暂时不可用，当前显示的是本地缓存内容。";
-      root.before(notice);
-    }
-  }
-  if (!item) {
-    root.style.display = "none";
-    emptyEl.style.display = "block";
-    if (unavailable) emptyEl.lastElementChild.textContent = "详情暂时无法加载，请稍后重试。";
-    const robots = document.querySelector('meta[name="robots"]');
-    if (robots) robots.content = "noindex,follow";
-    return;
-  }
-
+function renderDetailItem(item, id) {
   const poster = document.getElementById("detail-poster");
   const pic = safeImageURL(item.pic);
   poster.replaceChildren();
@@ -614,13 +574,12 @@ async function initDetail() {
 
   const backdrop = document.getElementById("detail-backdrop");
   if (backdrop && pic) backdrop.style.backgroundImage = `url("${pic.replace(/["\\\\]/g, "")}")`;
-  document.getElementById("detail-title").textContent = item.title;
+  document.getElementById("detail-title").textContent = item.title || "未命名影片";
   document.getElementById("detail-rate").textContent = item.rate ? `★ ${item.rate}` : "暂无评分";
   document.getElementById("detail-id").textContent = `内容编号 · ${id}`;
   document.getElementById("detail-cast").textContent = item.cast || "暂无演职员信息";
   document.getElementById("detail-desc").textContent = item.desc || "暂无简介。";
 
-  // Keep rendered metadata aligned with the actual movie ID and API record.
   const canonicalMeta = document.querySelector('link[rel="canonical"]');
   const canonicalUrl = new URL(canonicalMeta ? canonicalMeta.href : location.href);
   canonicalUrl.search = "";
@@ -657,11 +616,74 @@ async function initDetail() {
   if (pic) schema.image = pic;
   structuredData.textContent = JSON.stringify(schema);
 
-  const playBtn = document.getElementById("detail-play");
-  playBtn.href = mainSiteDetailUrl(item);
-
-  // 进入详情页也记入最近浏览（置顶）
+  document.getElementById("detail-play").href = mainSiteDetailUrl(item);
   pushRecent(item);
+}
+
+async function initDetail() {
+  const root = document.getElementById("detail-root");
+  const emptyEl = document.getElementById("detail-empty");
+  if (!root) return;
+
+  const id = getQueryParam("id");
+  if (!/^[1-9]\d{0,15}$/.test(id)) {
+    root.style.display = "none";
+    emptyEl.style.display = "block";
+    const robots = document.querySelector('meta[name="robots"]');
+    if (robots) robots.content = "noindex,follow";
+    return;
+  }
+
+  const cached = loadRecent().find(it => String(it.id) === id && typeof it.title === "string" && it.title);
+  let status = document.getElementById("detail-loading-status");
+  if (!status) {
+    status = document.createElement("p");
+    status.id = "detail-loading-status";
+    status.className = "detail-loading-status";
+    status.setAttribute("role", "status");
+    const breadcrumb = root.querySelector(".detail-breadcrumb");
+    if (breadcrumb) breadcrumb.after(status);
+  }
+  if (cached) {
+    renderDetailItem(cached, id);
+    status.textContent = "正在同步最新影片资料…";
+    status.hidden = false;
+    root.setAttribute("aria-busy", "true");
+  } else {
+    status.textContent = "正在连接内容源，获取影片资料…";
+    status.hidden = false;
+    root.setAttribute("aria-busy", "true");
+  }
+
+  try {
+    const response = await fetch("api/index.php?route=detail&id=" + encodeURIComponent(id), {
+      cache: "no-store",
+      headers: {"Accept":"application/json"}
+    });
+    if (!response.ok) throw new Error(response.status === 404 ? "not_found" : "detail_unavailable");
+    const payload = await response.json();
+    const item = payload && payload.item;
+    if (!item || String(item.id) !== id || typeof item.title !== "string" || !item.title.trim()) {
+      throw new Error("invalid_detail");
+    }
+    renderDetailItem(item, id);
+    status.hidden = true;
+    status.textContent = "";
+    root.removeAttribute("aria-busy");
+  } catch (error) {
+    root.removeAttribute("aria-busy");
+    if (cached) {
+      status.textContent = "最新资料暂时无法同步，当前显示上次浏览时保存的内容。";
+    } else {
+      root.style.display = "none";
+      emptyEl.style.display = "block";
+      emptyEl.lastElementChild.textContent = error && error.message === "not_found"
+        ? "未找到该内容，请返回首页重新搜索"
+        : "详情暂时无法加载，请稍后重试。";
+      const robots = document.querySelector('meta[name="robots"]');
+      if (robots) robots.content = "noindex,follow";
+    }
+  }
 }
 
 // Count actual movie-card clicks on the server, not local browser history.

@@ -402,6 +402,17 @@ try {
         $localHttp = $scheme === 'http' && in_array($host, ['127.0.0.1','localhost','::1'], true);
         if (!$url || ($scheme !== 'https' && !$localHttp) || parse_url($url, PHP_URL_USER) || parse_url($url, PHP_URL_PASS) || parse_url($url, PHP_URL_QUERY) || parse_url($url, PHP_URL_FRAGMENT))
             reply(503,['error'=>'invalid_content_endpoint']);
+        // Reuse recently fetched details so repeat visits do not wait for the upstream CMS.
+        $cacheKey = hash('sha256', $endpoint . '|' . $id);
+        $detailCache = yscat_store_get('detail_cache', []);
+        $cachedDetail = is_array($detailCache) ? ($detailCache[$cacheKey] ?? null) : null;
+        if (is_array($cachedDetail)
+            && (int)($cachedDetail['savedAt'] ?? 0) >= time() - 21600
+            && is_array($cachedDetail['item'] ?? null)
+            && (string)($cachedDetail['item']['id'] ?? '') === $id) {
+            reply(200, ['item' => $cachedDetail['item'], 'cached' => true]);
+        }
+
         $context = stream_context_create(['http'=>[
             'timeout'=>5,'follow_location'=>0,'ignore_errors'=>true,
             'header'=>"Accept: application/json\r\nConnection: close\r\n"
@@ -419,13 +430,25 @@ try {
         $field = static function($value, int $limit): string {
             return is_string($value) ? mb_substr(trim(strip_tags($value)),0,$limit,'UTF-8') : '';
         };
-        reply(200,['item'=>[
+        $detailItem = [
             'id'=>$id,'title'=>$field($vod['vod_name']??'',200),
             'pic'=>yscat_poster_url($vod['vod_pic']??'', $endpoint),
             'rate'=>$field((string)(($vod['vod_douban_score']??'') ?: ($vod['vod_score']??'')),20),
             'cast'=>$field($vod['vod_actor']??'',500),
             'desc'=>$field($vod['vod_content']??$vod['vod_blurb']??'',3000)
-        ]]);
+        ];
+        // Keep a bounded cache: six-hour TTL, keyed by both provider endpoint and movie ID.
+        yscat_store_update(static function (&$state) use ($cacheKey, $detailItem): void {
+            $cache = is_array($state['detail_cache'] ?? null) ? $state['detail_cache'] : [];
+            $now = time();
+            foreach ($cache as $key => $entry) {
+                if (!is_array($entry) || (int)($entry['savedAt'] ?? 0) < $now - 21600) unset($cache[$key]);
+            }
+            if (count($cache) >= 250) $cache = array_slice($cache, -200, null, true);
+            $cache[$cacheKey] = ['savedAt' => $now, 'item' => $detailItem];
+            $state['detail_cache'] = $cache;
+        });
+        reply(200,['item'=>$detailItem]);
     }
     $allowed = ['siteName'=>100,'title'=>200,'description'=>1000,'keywords'=>500,'icp'=>100,'footer'=>1000];
     if ($route === 'config') {
