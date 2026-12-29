@@ -9,7 +9,10 @@ $catalog = yscat_store_get('movie_catalog', []);
 $excluded = yscat_store_get('movie_exclusions', []);
 if (!is_array($catalog)) $catalog = [];
 if (!is_array($excluded)) $excluded = [];
-$entries = [['url'=>'https://yscat.cc/','image'=>'','title'=>'影视猫']];
+$entries = [
+    ['url'=>'https://yscat.cc/','image'=>'','title'=>'影视猫'],
+    ['url'=>'https://yscat.cc/library.php','image'=>'','title'=>'影视片库']
+];
 foreach ($catalog as $id => $item) {
     $id = (string)$id;
     if (!preg_match('/^[1-9][0-9]{0,15}$/D', $id) || !is_array($item) || isset($excluded[$id])) continue;
@@ -28,6 +31,11 @@ foreach ($catalog as $id => $item) {
 $xml = static function ($value): string {
     return htmlspecialchars((string)$value, ENT_XML1 | ENT_QUOTES, 'UTF-8');
 };
+$detailCount = max(0, count($entries) - 2);
+$totalLibraryPages = (int)ceil($detailCount / 40);
+for ($page = 2; $page <= $totalLibraryPages; $page++) {
+    $entries[] = ['url'=>'https://yscat.cc/library.php?page=' . $page,'image'=>'','title'=>'影视片库第' . $page . '页'];
+}
 echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
 echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">' . "\n";
 foreach ($entries as $entry) {
