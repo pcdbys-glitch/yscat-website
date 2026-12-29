@@ -8,6 +8,7 @@ on:
       - main
     paths:
       - VERSION
+      - .github/workflows/publish-update.yml
   workflow_dispatch:
     inputs:
       release_tag:
