@@ -13,11 +13,18 @@ $entries = [
     ['url'=>'https://yscat.cc/','image'=>'','title'=>'影视猫'],
     ['url'=>'https://yscat.cc/library.php','image'=>'','title'=>'影视片库']
 ];
+$seenIds = [];
+$seenTitles = [];
 foreach ($catalog as $id => $item) {
     $id = (string)$id;
     if (!preg_match('/^[1-9][0-9]{0,15}$/D', $id) || !is_array($item) || isset($excluded[$id])) continue;
     $title = trim((string)($item['title'] ?? ''));
-    if ((string)($item['id'] ?? '') !== $id || $title === '') continue;
+    if ((string)($item['id'] ?? '') !== $id || $title === '' || isset($seenIds[$id])) continue;
+    $normalized = mb_strtolower($title, 'UTF-8');
+    $normalized = preg_replace('/[\\s\\p{P}\\p{S}]+/u', '', $normalized) ?? $normalized;
+    if ($normalized === '' || isset($seenTitles[$normalized])) continue;
+    $seenIds[$id] = true;
+    $seenTitles[$normalized] = true;
     $image = '';
     $candidate = $item['pic'] ?? '';
     if (is_string($candidate)) {
