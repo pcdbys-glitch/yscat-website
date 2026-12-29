@@ -81,9 +81,9 @@ $detailUrl = $validId ? 'https://ysmao.cc/xq/' . rawurlencode($id) . '.html' : '
 <body>
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand" href="index.html"><img class="brand-logo" src="assets/img/yscat-logo.svg" alt="" width="38" height="38" /> 影视猫</a>
+      <a class="brand" href="/"><img class="brand-logo" src="assets/img/yscat-logo.svg" alt="" width="38" height="38" /> 影视猫</a>
       <nav class="main-nav" aria-label="主导航">
-        <a href="index.html">首页</a>
+        <a href="/">首页</a>
         <a href="https://ysmao.cc/vodtype/2.html">电视剧</a>
         <a href="https://ysmao.cc/vodtype/1.html">电影</a>
         <a href="https://ysmao.cc/vodtype/4.html">动漫</a>
@@ -97,7 +97,7 @@ $detailUrl = $validId ? 'https://ysmao.cc/xq/' . rawurlencode($id) . '.html' : '
     <div class="detail-shell" id="detail-root" data-server-rendered="<?= $item ? 1 : 0 ?>">
       <div class="detail-backdrop" id="detail-backdrop" aria-hidden="true"<?= $pic !== '' ? ' style="background-image:url(&quot;' . $escape($pic) . '&quot;)"' : '' ?>></div>
       <div class="container detail-content">
-        <nav class="detail-breadcrumb" aria-label="当前位置"><a href="index.html">首页</a><span>/</span><span><?= $escape($title) ?></span></nav>
+        <nav class="detail-breadcrumb" aria-label="当前位置"><a href="/">首页</a><span>/</span><span><?= $escape($title) ?></span></nav>
         <section class="detail-hero">
           <div class="detail-poster-wrap"><div class="detail-poster" id="detail-poster"><?php if ($pic !== ''): ?><img src="<?= $escape($pic) ?>" alt="<?= $escape($title) ?> 海报" loading="eager" fetchpriority="high" referrerpolicy="no-referrer" /><?php endif; ?></div></div>
           <div class="detail-info">
