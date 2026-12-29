@@ -19,3 +19,7 @@
 @media(max-width:960px){.detail-page .detail-content{grid-template-columns:minmax(0,1fr) 220px;column-gap:24px}.detail-page .detail-hero{grid-template-columns:150px minmax(0,1fr);gap:20px}.detail-page .detail-poster-wrap{max-width:150px}}
 @media(max-width:760px){.detail-page .detail-content{display:grid;grid-template-columns:minmax(0,1fr)}.detail-page .detail-hero{display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px}.detail-page .detail-poster-wrap{max-width:110px}#detail-sidebar{display:block;order:3;padding:20px 0 0;border:0;border-top:1px solid rgba(255,255,255,.09);margin-top:28px}#detail-side-list{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.detail-page .detail-breadcrumb,.detail-page .detail-loading-status{order:0}.detail-page .detail-hero{order:1}.detail-page .detail-description{order:2;margin-top:28px;padding-top:20px}#detail-related{order:4;margin-top:28px;padding-top:20px}#detail-related-list{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}#detail-related-list .recommend-poster{max-width:none}}
 @media(max-width:360px){.detail-page .detail-hero{grid-template-columns:92px minmax(0,1fr);gap:12px}}
+
+/* Keep the heading accent vertical, matching the original section heading. */
+#detail-sidebar h2,#detail-related h2{display:flex;align-items:center;gap:8px}
+#detail-sidebar h2::before,#detail-related h2::before{content:"";display:block;width:3px;height:18px;flex:0 0 3px;border-radius:3px;background:#e35a62}
