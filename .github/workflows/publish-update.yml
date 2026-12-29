@@ -4,6 +4,12 @@ on:
   push:
     tags:
       - 'v*'
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Existing release tag to build/upload (for example v0.1.1)
+        required: true
+        type: string
 
 permissions:
   contents: write
@@ -12,15 +18,29 @@ jobs:
   release:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout tagged source
+      # The maintenance branch is the deployment source. Keep this workflow
+      # on the default branch so GitHub can discover tag pushes.
+      - name: Checkout maintenance source
         uses: actions/checkout@v4
+        with:
+          ref: maintenance/backend-foundation
       - name: Build deployment archive
         shell: bash
         run: |
           git archive --format=zip --prefix=yscat-website/ HEAD -o site-update.zip
           sha256sum site-update.zip > site-update.zip.sha256
-      - name: Publish GitHub Release
+      - name: Upload package to existing release (or create it)
         env:
           GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release_tag || github.ref_name }}
+        shell: bash
         run: |
-          gh release create "${GITHUB_REF_NAME}" site-update.zip site-update.zip.sha256 --title "${GITHUB_REF_NAME}" --generate-notes
+          if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]]; then
+            echo "Invalid release tag: $RELEASE_TAG" >&2
+            exit 1
+          fi
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" site-update.zip site-update.zip.sha256 --clobber
+          else
+            gh release create "$RELEASE_TAG" site-update.zip site-update.zip.sha256 --title "$RELEASE_TAG" --generate-notes
+          fi
