@@ -773,6 +773,8 @@ button, input, textarea, select { font: inherit; }
 .recommend-refresh { flex:0 0 auto; border:1px solid var(--border-strong); border-radius:999px; padding:8px 16px; background:var(--bg-card); color:var(--text-secondary); font-size:13px; cursor:pointer; transition:background .18s,border-color .18s,color .18s,transform .18s; }
 .recommend-refresh:hover:not(:disabled) { color:var(--text-primary); border-color:var(--accent); background:var(--accent-soft); transform:translateY(-1px); }
 .recommend-refresh:disabled { opacity:.6; cursor:wait; }
-.recommend-posters { gap:18px; padding:8px 2px 18px; }
-.recommend-posters .poster-card { flex:0 0 164px; }
-@media (max-width:560px) { .recommend-posters { gap:13px; } .recommend-posters .poster-card { flex-basis:138px; } }
+.recommend-chips { display:flex; flex-wrap:wrap; gap:10px; padding:4px 0 8px; }
+.recommend-chips .recommend-chip { display:inline-flex; align-items:center; max-width:100%; min-height:38px; padding:8px 16px; border:1px solid var(--border-strong); border-radius:999px; background:var(--bg-card); color:var(--text-secondary); font-size:14px; line-height:1.4; text-decoration:none; overflow-wrap:anywhere; transition:color .18s,background .18s,border-color .18s,transform .18s; }
+.recommend-chips .recommend-chip:hover { color:var(--text-primary); border-color:var(--accent); background:var(--accent-soft); transform:translateY(-2px); }
+.recommend-chips .recommend-chip:focus-visible,.recommend-refresh:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+@media (max-width:560px) { .recommend-chips { gap:8px; } .recommend-chips .recommend-chip { padding:7px 12px; font-size:13px; } }
