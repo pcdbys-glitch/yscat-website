@@ -24,6 +24,7 @@ register_shutdown_function(static function (): void {
 // API entry point. Persistent state is stored in storage/data/state.php.
 require_once __DIR__ . '/../admin/includes/file-store.php';
 require_once __DIR__ . '/../admin/includes/movie-stats.php';
+require_once __DIR__ . '/../admin/includes/home-settings.php';
 require_once __DIR__ . '/poster-url.php';
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
@@ -275,6 +276,8 @@ try {
     // Random recommendations are selected only from verified catalogue records.
     if ($route === 'recommend') {
         requireMethod('GET');
+        $home = yscat_home_settings();
+        if (!$home['recommendEnabled']) reply(200, ['items'=>[], 'total'=>0]);
         $catalog = yscat_store_get('movie_catalog', []);
         if (!is_array($catalog)) $catalog = [];
         $candidates = [];
@@ -296,12 +299,14 @@ try {
             $candidates[] = ['id'=>$id, 'title'=>$title];
         }
         if (count($candidates) > 1) shuffle($candidates);
-        reply(200, ['items'=>array_slice($candidates, 0, 12), 'total'=>count($candidates)]);
+        reply(200, ['items'=>array_slice($candidates, 0, $home['recommendCount']), 'total'=>count($candidates)]);
     }
 
     // Global movie click ranking. Only IDs previously returned by the content API are accepted.
     if ($route === 'hot') {
         requireMethod('GET');
+        $home = yscat_home_settings();
+        if (!$home['hotEnabled']) reply(200, ['items'=>[]]);
         $stats = yscat_store_get('movie_clicks', []);
         $catalog = yscat_store_get('movie_catalog', []);
         if (!is_array($stats)) $stats = [];
@@ -335,7 +340,7 @@ try {
             $seenTitles[$normalizedTitle] = true;
             $item['id'] = $id;
             $items[] = $item;
-            if (count($items) >= 10) break;
+            if (count($items) >= $home['hotCount']) break;
         }
         reply(200, ['items'=>$items]);
     }
