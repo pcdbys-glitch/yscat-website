@@ -23,6 +23,7 @@ register_shutdown_function(static function (): void {
 
 // API entry point. Persistent state is stored in storage/data/state.php.
 require_once __DIR__ . '/../admin/includes/file-store.php';
+require_once __DIR__ . '/poster-url.php';
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
@@ -239,7 +240,7 @@ try {
             $title=$vod['vod_name']??'';
             if (!preg_match('/^[1-9][0-9]{0,15}$/D',$id) || !is_string($title) || trim($title)==='') continue;
             $clean=static function($v,$limit) { return is_string($v) ? mb_substr(trim(strip_tags($v)),0,$limit,'UTF-8') : ''; };
-            $items[]=['id'=>$id,'title'=>$clean($title,200),'pic'=>$clean($vod['vod_pic']??'',2000),'rate'=>$clean((string)(($vod['vod_douban_score']??'')?:($vod['vod_score']??'')),20),'cast'=>$clean($vod['vod_actor']??'',500),'desc'=>$clean($vod['vod_content']??$vod['vod_blurb']??'',3000)];
+            $items[]=['id'=>$id,'title'=>$clean($title,200),'pic'=>yscat_poster_url($vod['vod_pic']??'', $endpoint),'rate'=>$clean((string)(($vod['vod_douban_score']??'')?:($vod['vod_score']??'')),20),'cast'=>$clean($vod['vod_actor']??'',500),'desc'=>$clean($vod['vod_content']??$vod['vod_blurb']??'',3000)];
         }
         if (count($items) > 0) {
             yscat_store_update(static function (&$state) use ($kw): void {
@@ -288,7 +289,7 @@ try {
         };
         reply(200,['item'=>[
             'id'=>$id,'title'=>$field($vod['vod_name']??'',200),
-            'pic'=>$field($vod['vod_pic']??'',2000),
+            'pic'=>yscat_poster_url($vod['vod_pic']??'', $endpoint),
             'rate'=>$field((string)(($vod['vod_douban_score']??'') ?: ($vod['vod_score']??'')),20),
             'cast'=>$field($vod['vod_actor']??'',500),
             'desc'=>$field($vod['vod_content']??$vod['vod_blurb']??'',3000)
