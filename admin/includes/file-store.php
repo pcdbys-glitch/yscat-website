@@ -109,7 +109,7 @@ function yscat_store_rate_limit(string $bucket, string $identity, int $window, i
     return yscat_store_update(static function (&$state) use ($bucket, $identity, $window, $maximum, $now): bool {
         $items = $state['limits'][$bucket][$identity] ?? [];
         if (!is_array($items)) $items = [];
-        $items = array_values(array_filter($items, static function ($t) use ($now) { return is_int($t) && $t >= $now - $window; }));
+        $items = array_values(array_filter($items, static function ($t) use ($now, $window) { return is_int($t) && $t >= $now - $window; }));
         $allowed = count($items) < $maximum;
         if ($allowed) $items[] = $now;
         $state['limits'][$bucket][$identity] = $items;
