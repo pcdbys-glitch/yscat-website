@@ -75,14 +75,24 @@
         <h1 class="hero-title">海量影视资源，<span class="hero-title-accent">一网打尽</span></h1>
         <p class="hero-sub">最新最热的电视剧、电影、动漫、短剧、综艺，尽在影视猫</p>
 
-        <!-- 主搜索框（跳搜索页） -->
+        <!-- 首页原地搜索 -->
         <form class="search-box search-box--hero" id="hero-search" action="search.html" method="get">
           <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true">
             <path fill="currentColor" d="M10 2a8 8 0 1 0 4.9 14.3l5.4 5.4 1.4-1.4-5.4-5.4A8 8 0 0 0 10 2zm0 2a6 6 0 1 1 0 12 6 6 0 0 1 0-12z"/>
           </svg>
-          <input type="text" aria-label="搜索剧名" name="q" placeholder="输入剧名搜索" autocomplete="off" maxlength="30" />
+          <input type="text" id="hero-search-input" aria-label="搜索剧名" name="q" placeholder="输入剧名搜索" autocomplete="off" maxlength="30" />
           <button type="submit" class="search-btn">搜索</button>
         </form>
+      </div>
+    </section>
+
+    <section class="container section search-page home-search-results" id="search-results-panel" hidden aria-label="搜索结果">
+      <div class="search-msg" id="search-msg" role="status" aria-live="polite"></div>
+      <div class="result-count" id="result-count"></div>
+      <div class="search-results-grid" id="result-grid"></div>
+      <div class="empty-state" id="empty-state" style="display:none;">
+        <div class="empty-icon">🎬</div>
+        <div id="empty-text">没有找到相关内容，换个剧名试试</div>
       </div>
     </section>
 
