@@ -27,7 +27,7 @@ function searchImage($v): string {
   <meta name="description" content="按剧名搜索影视猫站内电视剧、电影、动漫、短剧与综艺。" />
   <meta name="robots" content="noindex,follow" />
   <link rel="canonical" href="https://yscat.cc/search.html" />
-  <link rel="stylesheet" href="assets/css/style.css?v=0.1.45" />
+  <link rel="stylesheet" href="assets/css/style.css?v=0.1.46" />
   <link rel="stylesheet" href="assets/css/search-animation.css" />
   <link rel="icon" type="image/svg+xml" href="assets/img/yscat-logo.svg" />
   <link rel="apple-touch-icon" href="assets/img/yscat-logo.svg" />
@@ -50,6 +50,11 @@ function searchImage($v): string {
   </header>
 
   <main class="container section search-page">
+    <section class="search-page-intro" aria-labelledby="search-page-title">
+      <div class="search-page-kicker">DISCOVER YOUR NEXT STORY</div>
+      <h1 class="search-page-title" id="search-page-title">探索更多<span>精彩</span></h1>
+      <p class="search-page-subtitle">搜索电影、剧集、动漫与综艺，发现下一部想看的作品</p>
+    </section>
     <form class="search-box search-box--hero search-box--page" id="search-form" action="search.php" method="get">
       <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true">
         <path fill="currentColor" d="M10 2a8 8 0 1 0 4.9 14.3l5.4 5.4 1.4-1.4-5.4-5.4A8 8 0 0 0 10 2zm0 2a6 6 0 1 1 0 12 6 6 0 0 1 0-12z"/>
@@ -59,7 +64,7 @@ function searchImage($v): string {
     </form>
 
     <div class="search-msg" id="search-msg" role="alert"></div>
-    <div class="result-count" id="result-count"><?= $entry ? searchEsc("“{$keyword}” 的搜索结果（" . count($items) . " 条）") : "" ?></div>
+    <div class="result-count" id="result-count" aria-live="polite"><?= $entry ? searchEsc("“{$keyword}” 的搜索结果（" . count($items) . " 条）") : "" ?></div>
     <div class="search-results-grid" id="result-grid">
       <?php foreach ($items as $item): if (!is_array($item)) continue; $pic = searchImage($item['pic'] ?? ''); ?>
       <a class="poster-card" href="xq.html?id=<?= rawurlencode((string)($item['id'] ?? '')) ?>" data-id="<?= searchEsc($item['id'] ?? '') ?>">
@@ -84,7 +89,7 @@ function searchImage($v): string {
   </footer>
 
   <script src="assets/js/search-animation.js"></script>
-  <script src="assets/js/app.js?v=0.1.44"></script>
+  <script src="assets/js/app.js?v=0.1.46"></script>
   <script type="module" src="assets/js/public-config.js"></script>
 </body>
 </html>
