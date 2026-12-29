@@ -1,7 +1,7 @@
 /* ============================================================
    影视猫前台交互
    - 首页最近浏览使用 localStorage；影片搜索与详情数据由本站 PHP API 提供；
-   - 首页搜索词通过一次性 sessionStorage 交接，不写入 URL，也不接受任意 q 参数自动搜索；
+   - 首页原地搜索；搜索页支持手动搜索，不接受任意 URL 参数自动搜索；
    - 搜索限流、内容 API 请求和人机验证票据校验均由服务端执行；
    - 详情页只展示海报、评分、主演、简介，并跳转主站播放页。
    ============================================================ */
@@ -10,7 +10,6 @@
 const RECENT_KEY = "yscat_recent_items";
 const RECENT_MAX = 10;
 const MAX_KEYWORD_LEN = 30;
-const SEARCH_HANDOFF_KEY = "yscat_pending_search";
 // 人机验证官方 CDN（按需动态加载，不在首页常驻两家脚本）
 const CAPTCHALA_CDN = "https://cdn.captcha-cdn.net/captchala-loader.js";
 const VAPTCHA_CDN = "https://c4.vaptcha.com/src/v4.js";
@@ -320,31 +319,6 @@ function bindRecentTrack(containerId) {
 function initHome() {
   renderChips("guess-words", GUESS_WORDS.slice(0, 12));
 
-  // One-time handoff avoids putting search terms in URLs or triggering searches
-  // from arbitrary query strings.
-  const homeForm = document.getElementById("hero-search");
-  if (homeForm) {
-    homeForm.addEventListener("submit", (event) => {
-      event.preventDefault();
-      const input = homeForm.querySelector('input[name="q"]');
-      const keyword = sanitizeKeyword(input ? input.value : "");
-      if (!keyword) {
-        if (input) input.focus();
-        return;
-      }
-      try {
-        sessionStorage.setItem(SEARCH_HANDOFF_KEY, keyword);
-        location.assign("search.html");
-      } catch (_) {
-        if (input) {
-          input.setCustomValidity("当前浏览器无法暂存搜索词，请检查隐私或存储设置后重试。");
-          input.reportValidity();
-          input.addEventListener("input", () => input.setCustomValidity(""), {once:true});
-        }
-      }
-    });
-  }
-
   const recent = loadRecent();
   const recentSection = document.getElementById("recent-section");
   if (recent.length && recentSection) {
@@ -407,8 +381,10 @@ function setSubmitBusy(btn, busy, busyText) {
 }
 
 function initSearch() {
-  const form = document.getElementById("search-form");
-  const input = document.getElementById("search-input");
+  const home = Boolean(document.getElementById("hero-search"));
+  const form = document.getElementById(home ? "hero-search" : "search-form");
+  const input = document.getElementById(home ? "hero-search-input" : "search-input");
+  const panel = document.getElementById("search-results-panel");
   const grid = document.getElementById("result-grid");
   const countEl = document.getElementById("result-count");
   const emptyEl = document.getElementById("empty-state");
@@ -441,6 +417,8 @@ function initSearch() {
 
   let searching = false;
   function showSearchStatus(message) {
+    if (panel) panel.hidden = false;
+    if (home) document.body.classList.add("home-search-active");
     currentList = [];
     grid.replaceChildren();
     if (countEl) countEl.textContent = "";
@@ -466,6 +444,7 @@ function initSearch() {
       setMsg("请输入剧名后再搜索");
       return;
     }
+    if (input) input.value = kw;
     searching = true;
     showSearchStatus("正在准备搜索…");
 
@@ -493,19 +472,8 @@ function initSearch() {
     if (item) pushRecent(item);
   });
 
-  // Consume only the one-time homepage handoff. URL parameters never trigger
-  // a search, preventing arbitrary query-string requests.
-  renderResults([], "");
-  try {
-    const pendingKeyword = sanitizeKeyword(sessionStorage.getItem(SEARCH_HANDOFF_KEY) || "");
-    sessionStorage.removeItem(SEARCH_HANDOFF_KEY);
-    if (pendingKeyword && input) {
-      input.value = pendingKeyword;
-      form.requestSubmit();
-    }
-  } catch (_) {
-    // Manual search remains available when browser storage is restricted.
-  }
+  // URL parameters do not trigger searches; only explicit user submission does.
+  if (panel) panel.hidden = true;
 }
 
 // ---------- 自有详情页（无选集） ----------
