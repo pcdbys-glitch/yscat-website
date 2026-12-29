@@ -851,3 +851,7 @@ button, input, textarea, select { font: inherit; }
  .detail-page .detail-play-btn,.detail-page .detail-back-btn{transition:none}
  .detail-page .detail-loading-status:before,.detail-page #detail-root[aria-busy="true"] .detail-poster{animation:none}
 }
+
+/* Detail poster: remove the top-right star/rating badge only on the detail page. */
+.detail-page .detail-poster-wrap .badge-rate,
+.detail-page .detail-poster .badge-rate { display: none !important; }
