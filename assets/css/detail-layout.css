@@ -22,4 +22,4 @@
 
 /* Keep the heading accent vertical, matching the original section heading. */
 #detail-sidebar h2,#detail-related h2{display:flex;align-items:center;gap:8px}
-#detail-sidebar h2::before,#detail-related h2::before{content:"";display:block;width:3px;height:18px;flex:0 0 3px;border-radius:3px;background:#e35a62}
+#detail-sidebar h2::before,#detail-related h2::before{content:"";display:block;width:3px;height:16px;flex:0 0 3px;border-radius:2px;background:var(--accent)}
