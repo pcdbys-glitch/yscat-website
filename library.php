@@ -64,7 +64,7 @@ $schemaJson = json_encode($schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASH
   <meta property="og:title" content="<?= $escape($title) ?>" />
   <meta property="og:description" content="<?= $escape($description) ?>" />
   <meta property="og:url" content="<?= $escape($canonical) ?>" />
-  <link rel="stylesheet" href="assets/css/style.css?v=0.1.49" />
+  <link rel="stylesheet" href="assets/css/style.css?v=0.1.53" />
   <link rel="icon" type="image/svg+xml" href="assets/img/yscat-logo.svg" />
   <link rel="apple-touch-icon" href="assets/img/yscat-logo.svg" />
   <script type="application/ld+json"><?= $schemaJson ?></script>
@@ -94,7 +94,7 @@ $schemaJson = json_encode($schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASH
     <?php if ($visible): ?>
     <div class="search-results-grid library-grid">
       <?php foreach ($visible as $item): $pic = $imageUrl($item['pic'] ?? ''); $id = (string)$item['id']; $name = (string)$item['title']; ?>
-      <a class="poster-card" href="detail.php?id=<?= rawurlencode($id) ?>" title="<?= $escape($name) ?>">
+      <a class="poster-card" href="detail.php?id=<?= rawurlencode($id) ?>" data-id="<?= $escape($id) ?>" data-server-detail="1" title="<?= $escape($name) ?>">
         <div class="poster-thumb">
           <?php if ($pic !== ''): ?><img src="<?= $escape($pic) ?>" alt="<?= $escape($name) ?> 海报" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
           <?php else: ?><span class="thumb-placeholder">暂无海报</span><?php endif; ?>
