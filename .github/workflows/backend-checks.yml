@@ -25,6 +25,8 @@ jobs:
         run: node tests/search-flow.test.js
       - name: Poster URL regression test
         run: php tests/poster-url.test.php
+      - name: Movie click window regression test
+        run: php tests/movie-stats.test.php
       - name: Protected installer key regression test
         run: php tests/install-key.test.php
       - name: Syntax checks
