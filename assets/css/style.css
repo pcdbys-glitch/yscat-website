@@ -923,3 +923,48 @@ button, input, textarea, select { font: inherit; }
 .detail-page .detail-desc{font-size:14px}
 }
 @media(max-width:360px){.detail-page .detail-hero{grid-template-columns:92px minmax(0,1fr);gap:12px}.detail-page .detail-poster-wrap{width:92px}}
+
+
+/* Desktop first-screen balance: reduce oversized hero whitespace without tightening mobile. */
+@media (min-width: 901px) {
+  .hero {
+    padding: 34px 0 20px;
+  }
+  .hero-title {
+    font-size: clamp(36px, 3.4vw, 48px);
+    line-height: 1.12;
+    margin-bottom: 10px;
+  }
+  .hero-sub {
+    font-size: 15px;
+    line-height: 1.5;
+    margin-bottom: 18px;
+  }
+  .search-box--hero {
+    height: 54px;
+    max-width: 620px;
+  }
+  .search-box--hero .search-btn {
+    height: 42px;
+  }
+  main > .section {
+    margin-top: 30px;
+  }
+  main > .section .section-head {
+    margin-bottom: 14px;
+  }
+  main > .section .section-title {
+    font-size: 23px;
+  }
+  #hot-posters {
+    gap: 16px;
+    padding: 8px 4px 18px;
+  }
+  #hot-posters > .poster-card {
+    flex-basis: 150px;
+  }
+  #recommend-section .recommend-head {
+    min-height: 36px;
+    margin-bottom: 16px;
+  }
+}
