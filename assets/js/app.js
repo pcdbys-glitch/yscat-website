@@ -89,9 +89,15 @@ function loadScript(src) {
 function runCaptchaLa(cfg) {
   return new Promise((resolve, reject) => {
     let inst;
+    let settled = false;
+    let closeTimer;
     const finish = (error, value) => {
+      if (settled) return;
+      settled = true;
       clearTimeout(timer);
-      if (inst && typeof inst.destroy === "function") inst.destroy();
+      clearTimeout(closeTimer);
+      // Destroy can itself emit close; mark settled before calling it.
+      try { if (inst && typeof inst.destroy === "function") inst.destroy(); } catch (_) {}
       error ? reject(error) : resolve(value);
     };
     const timer = setTimeout(() => finish(new Error("验证超时，请重试")), 60000);
@@ -107,7 +113,11 @@ function runCaptchaLa(cfg) {
           if (!inst || typeof inst.verify !== "function") throw new Error("instance_unavailable");
           inst.onSuccess(res => res && res.token ? finish(null,res.token) : finish(new Error("验证票据无效")));
           inst.onError(() => finish(new Error("验证失败，请重试")));
-          inst.onClose(() => finish(new Error("已取消验证")));
+          inst.onClose(() => {
+            // A successful popup may close just before onSuccess arrives.
+            // Defer cancellation briefly so the pass token wins that race.
+            if (!settled) closeTimer = setTimeout(() => finish(new Error("已取消验证")), 500);
+          });
           inst.verify();
         } catch (_) { finish(new Error("验证码初始化失败")); }
       });
@@ -488,11 +498,11 @@ function bindSearchSubmit(form, input, setMsg, onSuccess, onStart) {
     setMsg("");
     setSubmitBusy(btn, true);
     const animation = window.YSCatSearchAnimation;
-    animation?.show(kw, "正在准备搜索");
+    animation?.stage("正在准备验证");
     let keepTransition = false;
     try {
       const captcha = await requestCaptcha(btn);
-      animation?.stage("正在搜寻精彩内容");
+      animation?.show(kw, "正在搜寻精彩内容");
       const items = await fetchSearchResults(kw, captcha);
       animation?.stage("正在整理影片信息");
       keepTransition = (await onSuccess(kw, items)) === true;
