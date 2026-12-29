@@ -27,14 +27,16 @@ function searchImage($v): string {
   <meta name="description" content="按剧名搜索影视猫站内电视剧、电影、动漫、短剧与综艺。" />
   <meta name="robots" content="noindex,follow" />
   <link rel="canonical" href="https://yscat.cc/search.html" />
-  <link rel="stylesheet" href="assets/css/style.css?v=0.1.35" />
+  <link rel="stylesheet" href="assets/css/style.css?v=0.1.43" />
   <link rel="stylesheet" href="assets/css/search-animation.css" />
+  <link rel="icon" type="image/svg+xml" href="assets/img/yscat-logo.svg" />
+  <link rel="apple-touch-icon" href="assets/img/yscat-logo.svg" />
 </head>
 <body>
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="index.html">
-        <span class="logo-mark">▶</span> 影视猫
+        <img class="brand-logo" src="assets/img/yscat-logo.svg" alt="" width="38" height="38" /> 影视猫
       </a>
       <nav class="main-nav" aria-label="主导航">
         <a href="index.html">首页</a>
