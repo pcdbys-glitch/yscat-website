@@ -39,19 +39,23 @@ async function bootPage(kind, initialStorage = null, search = "") {
   const count = {textContent: ""};
   const emptyText = {textContent: ""};
   const msg = {textContent: ""};
+  const panel = {hidden: true};
+  const active = new Set();
   const recent = {addEventListener() {}};
   const document = {
     head: {appendChild() {}},
+    body: {classList:{add(value){active.add(value);}}},
     createElement() { return {addEventListener() {}, remove() {}}; },
     addEventListener(name, fn) { handlers[name] = fn; },
     getElementById(id) {
       if (kind === "home") {
         if (id === "recent-posters") return recent;
         if (id === "hero-search") return form;
-        return null;
+        if (id === "hero-search-input") return input;
       }
       const map = {
         "search-form": form,
+        "search-results-panel": panel,
         "search-input": input,
         "result-grid": grid,
         "result-count": count,
@@ -83,27 +87,20 @@ async function bootPage(kind, initialStorage = null, search = "") {
   };
   vm.runInNewContext(source, context, {filename: "app.js"});
   handlers.DOMContentLoaded();
-  return {form, input, location, session, values, fetchCalls, grid, count};
+  return {form, input, location, session, values, fetchCalls, grid, count, panel, active};
 }
 
 (async () => {
-// Homepage submission stores a cleaned keyword and navigates without a query string.
+// Homepage starts the API request immediately and never navigates.
 {
   const page = await bootPage("home");
   let prevented = false;
-  page.form.listeners.submit({preventDefault() { prevented = true; }});
+  const pending = page.form.listeners.submit({preventDefault() { prevented = true; }});
   assert.equal(prevented, true);
-  assert.equal(page.values.get("yscat_pending_search"), "庆余年");
-  assert.equal(page.location.assigned, "search.html");
-}
-
-// Search page consumes the one-time value and triggers its normal submit handler.
-{
-  const page = await bootPage("search", "庆余年");
-  assert.equal(page.input.value, "庆余年");
-  assert.equal(page.form.submitted, true);
-  assert.equal(page.values.has("yscat_pending_search"), false);
-  await page.form.pending;
+  assert.equal(page.location.assigned, "");
+  assert.equal(page.panel.hidden, false);
+  assert.equal(page.active.has("home-search-active"), true);
+  await pending;
   assert.equal(page.fetchCalls.length, 2);
   assert.ok(page.fetchCalls[0].url.endsWith("route=search/config"));
   assert.match(page.fetchCalls[1].url, /route=search$/);
@@ -111,6 +108,17 @@ async function bootPage(kind, initialStorage = null, search = "") {
   assert.equal(JSON.parse(page.fetchCalls[1].options.body).q, "庆余年");
   assert.match(page.grid.innerHTML, /测试影片/);
   assert.match(page.count.textContent, /1 条/);
+}
+
+// Search page also searches in place after an explicit submit.
+{
+  const page = await bootPage("search");
+  page.input.value = "庆余年";
+  const pending = page.form.listeners.submit({preventDefault() {}});
+  await pending;
+  assert.equal(page.location.assigned, "");
+  assert.equal(page.fetchCalls.length, 2);
+  assert.match(page.grid.innerHTML, /测试影片/);
 }
 
 // An arbitrary URL query parameter is ignored and cannot trigger a search.
@@ -121,5 +129,5 @@ async function bootPage(kind, initialStorage = null, search = "") {
   assert.equal(page.fetchCalls.length, 0);
 }
 
-process.stdout.write("Search handoff tests passed.\n");
+process.stdout.write("Inline search tests passed.\n");
 })().catch(error => { console.error(error); process.exitCode = 1; });
