@@ -925,46 +925,46 @@ button, input, textarea, select { font: inherit; }
 @media(max-width:360px){.detail-page .detail-hero{grid-template-columns:92px minmax(0,1fr);gap:12px}.detail-page .detail-poster-wrap{width:92px}}
 
 
-/* Desktop first-screen balance: restore comfortable spacing while keeping content in view. */
+/* Desktop homepage rhythm: give each section more breathing room. */
 @media (min-width: 901px) {
   .hero {
-    padding: 52px 0 30px;
+    padding: 62px 0 38px;
   }
   .hero-title {
     font-size: clamp(40px, 3.7vw, 54px);
-    line-height: 1.14;
-    margin-bottom: 14px;
+    line-height: 1.16;
+    margin-bottom: 18px;
   }
   .hero-sub {
     font-size: 16px;
-    line-height: 1.6;
-    margin-bottom: 24px;
+    line-height: 1.65;
+    margin-bottom: 28px;
   }
   .search-box--hero {
-    height: 58px;
+    height: 60px;
     max-width: 640px;
   }
   .search-box--hero .search-btn {
-    height: 46px;
+    height: 48px;
   }
   main > .section {
-    margin-top: 42px;
+    margin-top: 52px;
   }
   main > .section .section-head {
-    margin-bottom: 20px;
+    margin-bottom: 24px;
   }
   main > .section .section-title {
     font-size: 24px;
   }
   #hot-posters {
-    gap: 20px;
-    padding: 12px 4px 22px;
+    gap: 24px;
+    padding: 16px 4px 28px;
   }
   #hot-posters > .poster-card {
-    flex-basis: 156px;
+    flex-basis: 160px;
   }
   #recommend-section .recommend-head {
-    min-height: 38px;
-    margin-bottom: 20px;
+    min-height: 40px;
+    margin-bottom: 24px;
   }
 }
