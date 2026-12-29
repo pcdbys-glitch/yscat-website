@@ -978,3 +978,9 @@ button, input, textarea, select { font: inherit; }
   .category-card:hover,.category-card:focus-visible,.category-card:active { transform:none; }
   .category-card::after { display:none; }
 }
+
+
+/* Unified cat-play brand mark. */
+.brand .logo-mark { display:none; }
+.brand-logo { display:block; width:38px; height:38px; flex:0 0 38px; object-fit:contain; }
+@media (max-width:600px) { .brand-logo { width:34px; height:34px; flex-basis:34px; } }
