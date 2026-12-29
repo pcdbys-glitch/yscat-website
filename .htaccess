@@ -1,2 +1,6 @@
-# Prefer the PHP-rendered homepage when PHP is available.
+# Serve the PHP-rendered homepage and redirect the legacy static entry to it.
 DirectoryIndex index.php index.html
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteRule ^index\.html$ / [R=301,L]
+</IfModule>
