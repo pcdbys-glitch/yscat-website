@@ -51,6 +51,7 @@ function yscat_update_allowed(string $path): bool {
     return strpos($path, '/') === false && preg_match('/\.(php|html|htm|txt|xml|json|webmanifest|ico|svg)$/i', $path);
 }
 function yscat_update_apply(array $release): void {
+    if (version_compare(ltrim($release['tag'],'vV'), ltrim(yscat_update_version(),'vV'), '<=')) throw new RuntimeException('只允许安装更高版本，禁止重复安装或降级。');
     if (!class_exists('ZipArchive')) throw new RuntimeException('服务器未启用 PHP ZipArchive 扩展，无法安全更新。');
     $root = dirname(__DIR__);
     $storage = $root.'/storage';
@@ -78,6 +79,9 @@ function yscat_update_apply(array $release): void {
             $relative = substr($name, strlen($prefix));
             if ($relative === '' || substr($relative,-1)==='/') continue;
             if (!yscat_update_allowed($relative)) continue;
+            $attributes = 0;
+            $opsys = 0;
+            if ($zip->getExternalAttributesIndex($i, $opsys, $attributes) && $opsys === ZipArchive::OPSYS_UNIX && (($attributes >> 16) & 0170000) === 0120000) throw new RuntimeException('更新包包含符号链接。');
             if (isset($files[$relative])) throw new RuntimeException('更新包包含重复文件路径。');
             $files[$relative] = $i;
             if (count($files) > 1000) throw new RuntimeException('更新包文件数量超过限制。');
@@ -89,8 +93,9 @@ function yscat_update_apply(array $release): void {
             $out = fopen($target,'wb');
             if (!$out) { fclose($in); throw new RuntimeException('无法写入暂存文件。'); }
             $copied = stream_copy_to_stream($in,$out,10485760);
+            $complete = feof($in);
             fclose($in); fclose($out);
-            if ($copied === false || $copied > 10485760) throw new RuntimeException('更新文件大小异常。');
+            if ($copied === false || $copied > 10485760 || !$complete) throw new RuntimeException('更新文件大小异常。');
         }
         $zip->close();
         if (!$files) throw new RuntimeException('更新包没有包含可部署的网站文件。');
@@ -100,7 +105,18 @@ function yscat_update_apply(array $release): void {
         $existing = [];
         foreach (array_keys($files) as $relative) {
             $source = $root.'/'.$relative;
-            if (is_file($source) && !is_link($source)) { $backup->addFile($source,$relative); $existing[]=$relative; }
+            $parts = explode('/', $relative);
+            $parent = $root;
+            array_pop($parts);
+            foreach ($parts as $part) {
+                $parent .= '/'.$part;
+                if (is_link($parent)) throw new RuntimeException('目标目录包含符号链接，已中止：'.$relative);
+            }
+            if (is_link($source)) throw new RuntimeException('目标文件是符号链接，已中止：'.$relative);
+            if (is_file($source)) {
+                if (!$backup->addFile($source,$relative)) throw new RuntimeException('无法备份文件：'.$relative);
+                $existing[]=$relative;
+            }
         }
         if (!$backup->close()) throw new RuntimeException('更新前备份未能完成。');
         $written = [];
@@ -190,7 +206,7 @@ layout('系统在线更新',function() use ($release,$error,$history,$checked) {
         }
         echo '<p>最新正式版本：<strong>'.esc($release['tag']).'</strong></p><p>'.nl2br(esc(mb_substr($release['body'],0,8000,'UTF-8'))).'</p>';
         echo '<p><a href="'.esc($release['url']).'" target="_blank" rel="noopener noreferrer">查看 GitHub 发布说明</a></p>';
-        if (!yscat_update_is_current($current, $release['tag'])) {
+        if (version_compare(ltrim($release['tag'],'vV'), ltrim($current,'vV'), '>')) {
             echo '<form method="post" onsubmit="return confirm(\'更新前会自动备份程序文件，确定开始在线更新吗？\')">';
             hiddenToken();
             echo '<input type="hidden" name="action" value="apply"><button class="admin-btn admin-btn--primary" type="submit">下载并安装更新</button></form>';
