@@ -271,6 +271,39 @@ try {
         session_write_close();
         reply(200,['items'=>$items,'handoff'=>$handoff]);
     }
+    // Random recommendations are selected only from verified catalogue records.
+    if ($route === 'recommend') {
+        requireMethod('GET');
+        $catalog = yscat_store_get('movie_catalog', []);
+        if (!is_array($catalog)) $catalog = [];
+        $candidates = [];
+        $seenIds = [];
+        $seenTitles = [];
+        foreach ($catalog as $catalogId => $item) {
+            if (!is_array($item)) continue;
+            $id = (string)$catalogId;
+            $itemId = (string)($item['id'] ?? '');
+            // The catalogue key and the record ID must both exist and match exactly.
+            if (!preg_match('/^[1-9][0-9]{0,15}$/D', $id) || $itemId !== $id || isset($seenIds[$id])) continue;
+            $title = trim((string)($item['title'] ?? ''));
+            $pic = trim((string)($item['pic'] ?? ''));
+            if ($title === '' || $pic === '') continue;
+            $picParts = parse_url($pic);
+            if (!is_array($picParts) || !in_array(strtolower((string)($picParts['scheme'] ?? '')), ['http','https'], true) || empty($picParts['host'])) continue;
+            $normalizedTitle = mb_strtolower($title, 'UTF-8');
+            $normalizedTitle = preg_replace('/[\\s\\p{P}\\p{S}]+/u', '', $normalizedTitle) ?? $normalizedTitle;
+            if ($normalizedTitle === '' || isset($seenTitles[$normalizedTitle])) continue;
+            $seenIds[$id] = true;
+            $seenTitles[$normalizedTitle] = true;
+            $item['id'] = $id;
+            $item['title'] = $title;
+            $item['pic'] = $pic;
+            $candidates[] = $item;
+        }
+        if (count($candidates) > 1) shuffle($candidates);
+        reply(200, ['items'=>array_slice($candidates, 0, 12), 'total'=>count($candidates)]);
+    }
+
     // Global movie click ranking. Only IDs previously returned by the content API are accepted.
     if ($route === 'hot') {
         requireMethod('GET');
