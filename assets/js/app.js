@@ -372,11 +372,20 @@ async function loadRecommendations() {
     ) : [];
     box.replaceChildren(...items.map(item => {
       const link = document.createElement("a");
-      link.className = "recommend-chip";
+      link.className = "recommend-card";
       link.dataset.id = String(item.id);
       link.href = detailUrl(item);
-      link.textContent = item.title;
       link.title = item.title;
+      const thumb = document.createElement("div");
+      thumb.className = "recommend-poster";
+      thumb.appendChild(createPosterImage(item));
+      const info = document.createElement("div");
+      info.className = "recommend-info";
+      const title = document.createElement("div");
+      title.className = "recommend-title";
+      title.textContent = item.title;
+      info.appendChild(title);
+      link.append(thumb, info);
       return link;
     }));
     section.hidden = items.length === 0;

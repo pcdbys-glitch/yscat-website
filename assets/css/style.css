@@ -768,16 +768,35 @@ button, input, textarea, select { font: inherit; }
 }
 
 
-/* Recommendations use real catalogue records and a manual refresh control. */
-.recommend-head { display:flex; align-items:center; justify-content:space-between; gap:16px; }
-.recommend-refresh { flex:0 0 auto; border:1px solid var(--border-strong); border-radius:999px; padding:8px 16px; background:var(--bg-card); color:var(--text-secondary); font-size:13px; cursor:pointer; transition:background .18s,border-color .18s,color .18s,transform .18s; }
-.recommend-refresh:hover:not(:disabled) { color:var(--text-primary); border-color:var(--accent); background:var(--accent-soft); transform:translateY(-1px); }
-.recommend-refresh:disabled { opacity:.6; cursor:wait; }
-.recommend-chips { display:flex; flex-wrap:wrap; gap:10px; padding:4px 0 8px; }
-.recommend-chips .recommend-chip { display:inline-flex; align-items:center; max-width:100%; min-height:38px; padding:8px 16px; border:1px solid var(--border-strong); border-radius:999px; background:var(--bg-card); color:var(--text-secondary); font-size:14px; line-height:1.4; text-decoration:none; overflow-wrap:anywhere; transition:color .18s,background .18s,border-color .18s,transform .18s; }
-.recommend-chips .recommend-chip:hover { color:var(--text-primary); border-color:var(--accent); background:var(--accent-soft); transform:translateY(-2px); }
-.recommend-chips .recommend-chip:focus-visible,.recommend-refresh:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
-@media (max-width:560px) { .recommend-chips { gap:8px; } .recommend-chips .recommend-chip { padding:7px 12px; font-size:13px; } }
+/* Recommendations: centered poster grid, independent from generic keyword chips. */
+#recommend-section { width:100%; }
+#recommend-section .recommend-head { position:relative; display:flex; align-items:center; justify-content:center; min-height:42px; margin-bottom:22px; }
+#recommend-section .recommend-head .section-title { justify-content:center; margin:0; font-size:21px; letter-spacing:.04em; }
+#recommend-section .recommend-head .section-title::before { width:22px; height:3px; border-radius:3px; }
+#recommend-section .recommend-refresh { position:absolute; right:0; top:50%; transform:translateY(-50%); border:1px solid var(--border-strong); border-radius:999px; padding:8px 15px; background:transparent; color:var(--text-secondary); font-size:13px; cursor:pointer; transition:background .18s,border-color .18s,color .18s; }
+#recommend-section .recommend-refresh:hover:not(:disabled) { color:var(--text-primary); border-color:var(--accent); background:var(--accent-soft); }
+#recommend-section .recommend-refresh:disabled { opacity:.6; cursor:wait; }
+#recommend-section .recommend-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(132px,164px)); justify-content:center; align-items:start; gap:22px 18px; width:100%; max-width:1080px; margin:0 auto; padding:4px 0 10px; }
+#recommend-section .recommend-card { display:block; min-width:0; overflow:hidden; color:var(--text-primary); text-decoration:none; border-radius:12px; background:transparent; transition:transform .2s ease; }
+#recommend-section .recommend-card:hover { transform:translateY(-4px); }
+#recommend-section .recommend-poster { position:relative; width:100%; aspect-ratio:2/3; overflow:hidden; border-radius:12px; background:linear-gradient(145deg,#202630,#11151d); border:1px solid rgba(255,255,255,.09); box-shadow:0 8px 22px rgba(0,0,0,.18); }
+#recommend-section .recommend-poster img { display:block; width:100%; height:100%; object-fit:contain; object-position:center; }
+#recommend-section .recommend-poster .thumb-placeholder { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:var(--text-tertiary); font-size:12px; }
+#recommend-section .recommend-info { padding:10px 3px 2px; text-align:center; }
+#recommend-section .recommend-title { overflow:hidden; color:var(--text-primary); font-size:14px; font-weight:600; line-height:1.5; white-space:nowrap; text-overflow:ellipsis; }
+#recommend-section .recommend-card:hover .recommend-title { color:var(--accent); }
+#recommend-section .recommend-card:focus-visible,#recommend-section .recommend-refresh:focus-visible { outline:2px solid var(--accent); outline-offset:4px; }
+@media(max-width:560px) {
+  #recommend-section .recommend-head { margin-bottom:16px; }
+  #recommend-section .recommend-head .section-title { font-size:19px; }
+  #recommend-section .recommend-refresh { padding:7px 11px; font-size:12px; }
+  #recommend-section .recommend-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px 12px; padding-left:2px; padding-right:2px; }
+  #recommend-section .recommend-card { max-width:100%; }
+  #recommend-section .recommend-title { font-size:13px; }
+}
+@media(max-width:360px) {
+  #recommend-section .recommend-grid { gap:15px 9px; }
+}
 
 
 /* ===== Isolated movie detail page ===== */

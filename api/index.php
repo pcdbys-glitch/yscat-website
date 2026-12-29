@@ -343,7 +343,8 @@ try {
             if ($normalizedTitle === '' || isset($seenTitles[$normalizedTitle])) continue;
             $seenIds[$id] = true;
             $seenTitles[$normalizedTitle] = true;
-            $candidates[] = ['id'=>$id, 'title'=>$title];
+            $pic = isset($item['pic']) && is_string($item['pic']) ? $item['pic'] : '';
+            $candidates[] = ['id'=>$id, 'title'=>$title, 'pic'=>$pic];
         }
         if (count($candidates) > 1) shuffle($candidates);
         reply(200, ['items'=>array_slice($candidates, 0, $home['recommendCount']), 'total'=>count($candidates)]);
