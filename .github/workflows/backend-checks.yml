@@ -7,7 +7,7 @@ permissions:
   contents: read
 concurrency:
   group: backend-checks-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   smoke:
     runs-on: ubuntu-22.04
@@ -82,3 +82,33 @@ jobs:
           test "$code" = 400
           code=$(curl -sS -o /dev/null -w '%{http_code}' -X PUT -H 'Content-Type: application/json' --data '{}' 'http://127.0.0.1:8099/api/index.php?route=admin/config')
           test "$code" = 401
+
+  notify-failure:
+    needs: [smoke]
+    if: ${{ always() && needs.smoke.result == 'failure' && github.event_name == 'push' }}
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Send one failure email per commit
+        uses: dawidd6/action-send-mail@v3
+        with:
+          server_address: ${{ secrets.SMTP_SERVER }}
+          server_port: ${{ secrets.SMTP_PORT }}
+          username: ${{ secrets.SMTP_USERNAME }}
+          password: ${{ secrets.SMTP_PASSWORD }}
+          secure: true
+          subject: '[影视猫导航] 代码检测失败 - ${{ github.sha }}'
+          to: ${{ secrets.FAILURE_MAIL_TO }}
+          from: ${{ secrets.SMTP_USERNAME }}
+          body: |
+            影视猫导航项目的代码检测失败。
+
+            分支：${{ github.ref_name }}
+            提交：${{ github.sha }}
+            提交人：${{ github.actor }}
+            检测结果：PHP 兼容性及 API 冒烟测试未全部通过。
+
+            查看完整日志：
+            https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+            提交记录：
+            https://github.com/${{ github.repository }}/commit/${{ github.sha }}
