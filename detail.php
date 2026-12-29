@@ -34,10 +34,20 @@ $schema = $item ? [
     'name'=>$title,
     'description'=>$description,
     'url'=>$canonical,
-    'inLanguage'=>'zh-CN'
+    'inLanguage'=>'zh-CN',
+    'mainEntityOfPage'=>['@type'=>'WebPage','@id'=>$canonical],
+    'isPartOf'=>['@id'=>'https://yscat.cc/#website'],
+    'publisher'=>['@id'=>'https://yscat.cc/#organization']
 ] : null;
 if ($pic !== '' && is_array($schema)) $schema['image'] = $pic;
 $schemaJson = $schema ? json_encode($schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) : '';
+$breadcrumbSchema = $item ? json_encode([
+    '@context'=>'https://schema.org', '@type'=>'BreadcrumbList',
+    'itemListElement'=>[
+        ['@type'=>'ListItem','position'=>1,'name'=>'首页','item'=>'https://yscat.cc/'],
+        ['@type'=>'ListItem','position'=>2,'name'=>$title,'item'=>$canonical]
+    ]
+], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) : '';
 $cast = $item ? (string)($item['cast'] ?? '') : '正在获取演职员信息…';
 $descText = $item ? (string)($item['desc'] ?? '') : '正在从内容源获取影片资料，请稍候…';
 $detailUrl = $validId ? 'https://ysmao.cc/xq/' . rawurlencode($id) . '.html' : '#';
@@ -61,7 +71,7 @@ $detailUrl = $validId ? 'https://ysmao.cc/xq/' . rawurlencode($id) . '.html' : '
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="<?= $escape($title) ?>" />
   <meta name="twitter:description" content="<?= $escape($description) ?>" />
-  <?php if ($schemaJson !== ''): ?><script type="application/ld+json"><?= $schemaJson ?></script><?php endif; ?>
+  <?php if ($schemaJson !== ''): ?><script type="application/ld+json"><?= $schemaJson ?></script><script type="application/ld+json"><?= $breadcrumbSchema ?></script><?php endif; ?>
   <link rel="stylesheet" href="assets/css/style.css?v=0.1.49" />
   <link rel="stylesheet" href="assets/css/detail-layout.css?v=0.1.49" />
   <link rel="icon" type="image/svg+xml" href="assets/img/yscat-logo.svg" />
