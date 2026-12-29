@@ -192,11 +192,14 @@ background: linear-gradient(135deg, #242a36, #161a22);
 overflow: hidden;
 }
 .poster-thumb img {
+position: absolute; inset: 0;
 width: 100%; height: 100%;
-object-fit: cover;
-transition: transform 0.25s;
+object-fit: contain;
+object-position: center;
+display: block;
+image-rendering: auto;
 }
-.poster-card:hover .poster-thumb img { transform: scale(1.05); }
+
 .poster-thumb .thumb-placeholder {
 position: absolute; inset: 0;
 display: flex; align-items: center; justify-content: center;
@@ -306,7 +309,7 @@ border-radius: 14px;
 overflow: hidden;
 background: linear-gradient(135deg, #242a36, #161a22);
 }
-.detail-poster img { width: 100%; height: 100%; object-fit: cover; }
+.detail-poster img { width: 100%; height: 100%; object-fit: contain; display: block; image-rendering: auto; }
 .detail-poster .thumb-placeholder {
 width: 100%; height: 100%;
 display: flex; align-items: center; justify-content: center;
