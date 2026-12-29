@@ -238,10 +238,7 @@ function createSearchPosterCard(item) {
   card.dataset.id = String(item.id);
   const thumb = document.createElement("div");
   thumb.className = "poster-thumb";
-  const badge = document.createElement("span");
-  badge.className = "badge-rate";
-  badge.textContent = "★ " + (item.rate || "");
-  thumb.append(createPosterImage(item), badge);
+  thumb.append(createPosterImage(item));
   const info = document.createElement("div");
   info.className = "poster-info";
   const title = document.createElement("div");
@@ -263,7 +260,6 @@ function posterCardHTML(item) {
     <a class="poster-card" href="${escape(detailUrl(item))}" data-id="${escape(item.id)}">
       <div class="poster-thumb">
         ${pic ? `<img src="${escape(pic)}" alt="${escape(item.title)}" loading="lazy" />` : '<span class="thumb-placeholder">海报占位</span>'}
-        <span class="badge-rate">★ ${escape(item.rate)}</span>
       </div>
       <div class="poster-info">
         <div class="title">${escape(item.title)}</div>
