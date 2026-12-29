@@ -187,10 +187,33 @@ async function requestCaptcha() {
 
 // ---------- 渲染模块 ----------
 function safeImageURL(value) {
+  if (typeof value !== "string" || !value.trim()) return "";
   try {
     const url = new URL(value, location.href);
+    if (url.protocol === "http:" && location.protocol === "https:") url.protocol = "https:";
     return ["http:", "https:"].includes(url.protocol) ? url.href : "";
   } catch { return ""; }
+}
+
+// Try a privacy-preserving request if the default referrer is rejected.
+// A failed poster must not leave a broken-image icon or remove the movie card.
+function watchPosterImages(root) {
+  if (!root || root._posterImagesWatched) return;
+  root._posterImagesWatched = true;
+  root.addEventListener("error", event => {
+    const img = event.target;
+    if (!img || img.tagName !== "IMG") return;
+    if (img.dataset.posterRetry !== "1") {
+      img.dataset.posterRetry = "1";
+      img.referrerPolicy = "no-referrer";
+      img.src = img.src;
+      return;
+    }
+    const placeholder = document.createElement("span");
+    placeholder.className = "thumb-placeholder";
+    placeholder.textContent = "暂无海报";
+    img.replaceWith(placeholder);
+  }, true);
 }
 function posterCardHTML(item) {
   const escape = value => String(value ?? "").replace(/[&<>"']/g, ch =>
@@ -211,6 +234,7 @@ function posterCardHTML(item) {
 function renderPosterRow(containerId, list) {
   const box = document.getElementById(containerId);
   if (!box) return;
+  watchPosterImages(box);
   box.innerHTML = list.map(posterCardHTML).join("");
   if (!box._autoScrollInitialized) {
     box._autoScrollInitialized = true;
@@ -391,6 +415,7 @@ function initSearch() {
   const emptyText = document.getElementById("empty-text");
   const msgEl = document.getElementById("search-msg");
   if (!form || !grid) return;
+  watchPosterImages(grid);
 
   let currentList = [];
 
@@ -521,6 +546,7 @@ async function initDetail() {
   const poster = document.getElementById("detail-poster");
   const pic = safeImageURL(item.pic);
   poster.replaceChildren();
+  watchPosterImages(poster);
   const image = document.createElement(pic ? "img" : "span");
   if (pic) { image.src = pic; image.alt = item.title; }
   else { image.className = "thumb-placeholder"; image.textContent = "海报占位"; }
