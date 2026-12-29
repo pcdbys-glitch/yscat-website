@@ -168,10 +168,23 @@ function yscat_search_block_normalize(string $value): string {
 }
 function yscat_search_block_match(string $query, array $settings): bool {
     $normalized = yscat_search_block_normalize($query);
-    foreach (($settings['blockedKeywords'] ?? []) as $word) {
-        if (!is_string($word)) continue;
-        $word = yscat_search_block_normalize($word);
-        if ($word !== '' && mb_strpos($normalized, $word, 0, 'UTF-8') !== false) return true;
+    // A normalized hash index turns substring checks into at most 465 hash lookups
+    // for the maximum 30-character search query, independent of blacklist size.
+    $index = $settings['blockedKeywordIndex'] ?? null;
+    if (!is_array($index)) {
+        $index = [];
+        foreach (($settings['blockedKeywords'] ?? []) as $word) {
+            if (!is_string($word)) continue;
+            $word = yscat_search_block_normalize($word);
+            if ($word !== '') $index[$word] = true;
+        }
+    }
+    $length = mb_strlen($normalized, 'UTF-8');
+    for ($start = 0; $start < $length; $start++) {
+        for ($size = 1; $size <= $length - $start; $size++) {
+            $part = mb_substr($normalized, $start, $size, 'UTF-8');
+            if (isset($index[$part])) return true;
+        }
     }
     if (!empty($settings['blockDomains'])) {
         return preg_match('/(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+(?:xn--[a-z0-9-]{2,59}|[a-z]{2,63})(?![a-z0-9-])/iu', $normalized) === 1 || preg_match('/(?<![0-9])(?:[0-9]{1,3}\.){3}[0-9]{1,3}(?![0-9])/u', $normalized) === 1;
