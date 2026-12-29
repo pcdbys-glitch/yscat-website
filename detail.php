@@ -1,15 +1,17 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__ . '/admin/includes/file-store.php';
+require_once __DIR__ . '/api/poster-url.php';
 
 $id = $_GET['id'] ?? '';
 $validId = is_string($id) && preg_match('/^[1-9][0-9]{0,15}$/D', $id);
+if (!$validId) http_response_code(404);
 $catalog = yscat_store_get('movie_catalog', []);
 if (!is_array($catalog)) $catalog = [];
 $item = $validId && isset($catalog[$id]) && is_array($catalog[$id]) ? $catalog[$id] : null;
 $excluded = yscat_store_get('movie_exclusions', []);
 if (!is_array($excluded)) $excluded = [];
-if ($validId && isset($excluded[$id])) $item = null;
+if ($validId && isset($excluded[$id])) { $item = null; http_response_code(410); }
 $escape = static function ($value): string {
     return htmlspecialchars((string)$value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 };
@@ -34,7 +36,7 @@ $schema = $item ? [
     'url'=>$canonical,
     'inLanguage'=>'zh-CN'
 ] : null;
-if ($pic !== '') $schema['image'] = $pic;
+if ($pic !== '' && is_array($schema)) $schema['image'] = $pic;
 $schemaJson = $schema ? json_encode($schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) : '';
 $cast = $item ? (string)($item['cast'] ?? '') : '正在获取演职员信息…';
 $descText = $item ? (string)($item['desc'] ?? '') : '正在从内容源获取影片资料，请稍候…';
@@ -53,14 +55,15 @@ $detailUrl = $validId ? 'https://ysmao.cc/xq/' . rawurlencode($id) . '.html' : '
   <meta property="og:site_name" content="影视猫" />
   <meta property="og:title" content="<?= $escape($title) ?>" />
   <meta property="og:description" content="<?= $escape($description) ?>" />
+  <?php if ($pic !== ''): ?><meta property="og:image:alt" content="<?= $escape($title) ?> 海报" /><?php endif; ?>
   <meta property="og:url" content="<?= $escape($canonical) ?>" />
   <?php if ($pic !== ''): ?><meta property="og:image" content="<?= $escape($pic) ?>" /><?php endif; ?>
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="<?= $escape($title) ?>" />
   <meta name="twitter:description" content="<?= $escape($description) ?>" />
   <?php if ($schemaJson !== ''): ?><script type="application/ld+json"><?= $schemaJson ?></script><?php endif; ?>
-  <link rel="stylesheet" href="assets/css/style.css?v=0.1.45" />
-  <link rel="stylesheet" href="assets/css/detail-layout.css?v=0.1.25" />
+  <link rel="stylesheet" href="assets/css/style.css?v=0.1.49" />
+  <link rel="stylesheet" href="assets/css/detail-layout.css?v=0.1.49" />
   <link rel="icon" type="image/svg+xml" href="assets/img/yscat-logo.svg" />
   <link rel="apple-touch-icon" href="assets/img/yscat-logo.svg" />
 </head>
@@ -75,6 +78,7 @@ $detailUrl = $validId ? 'https://ysmao.cc/xq/' . rawurlencode($id) . '.html' : '
         <a href="https://ysmao.cc/vodtype/4.html">动漫</a>
         <a href="https://ysmao.cc/vodtype/29.html">短剧</a>
         <a href="https://ysmao.cc/vodtype/3.html">综艺</a>
+        <a href="library.php">影视片库</a>
       </nav>
     </div>
   </header>
@@ -103,8 +107,8 @@ $detailUrl = $validId ? 'https://ysmao.cc/xq/' . rawurlencode($id) . '.html' : '
     </div>
     <div class="empty-state" id="detail-empty" style="display:none;"><div class="empty-icon">🎬</div><div>未找到该内容，请返回首页重新搜索</div></div>
   </main>
-  <footer class="site-footer"><div class="container">影视猫 · 影视内容聚合入口 · 本站提供搜索与分类导航，详情与播放跳转至对应内容站点</div></footer>
-  <script src="assets/js/app.js?v=0.1.47"></script>
-  <script type="module" src="assets/js/public-config.js?v=0.1.25"></script>
+  <footer class="site-footer"><div class="container">影视猫 · 影视内容聚合入口 · <a href="library.php">浏览影视片库</a> · 本站提供搜索与分类导航，详情与播放跳转至对应内容站点</div></footer>
+  <script src="assets/js/app.js?v=0.1.49"></script>
+  <script type="module" src="assets/js/public-config.js?v=0.1.49"></script>
 </body>
 </html>
