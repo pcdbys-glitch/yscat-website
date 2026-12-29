@@ -97,12 +97,13 @@
       <div class="row-scroll" id="hot-posters"></div>
     </section>
 
-    <!-- ========== 模块 5：猜你喜欢（词条） ========== -->
-    <section class="container section">
-      <div class="section-head">
+    <!-- ========== 猜你喜欢：从已验证影片目录随机推荐 ========== -->
+    <section class="container section" id="recommend-section" hidden>
+      <div class="section-head recommend-head">
         <h2 class="section-title">猜你喜欢</h2>
+        <button type="button" class="recommend-refresh" id="recommend-refresh">换一批</button>
       </div>
-      <div class="chip-row chip-row--inline" id="guess-words"></div>
+      <div class="row-scroll recommend-posters" id="guess-words"></div>
     </section>
 
     <!-- ========== 模块 6：分类入口卡片（静态可抓取内链） ========== -->
