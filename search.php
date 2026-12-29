@@ -35,11 +35,11 @@ function searchImage($v): string {
 <body>
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand" href="index.html">
+      <a class="brand" href="/">
         <img class="brand-logo" src="assets/img/yscat-logo.svg" alt="" width="38" height="38" /> 影视猫
       </a>
       <nav class="main-nav" aria-label="主导航">
-        <a href="index.html">首页</a>
+        <a href="/">首页</a>
         <a href="https://ysmao.cc/vodtype/2.html">电视剧</a>
         <a href="https://ysmao.cc/vodtype/1.html">电影</a>
         <a href="https://ysmao.cc/vodtype/4.html">动漫</a>
