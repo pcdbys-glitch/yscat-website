@@ -409,8 +409,35 @@ function pickRandomWords(words, count) {
   return pool.slice(0, Math.min(count, pool.length));
 }
 
+async function loadRecommendations() {
+  const box = document.getElementById("guess-words");
+  const section = document.getElementById("recommend-section");
+  const button = document.getElementById("recommend-refresh");
+  if (!box || !section) return;
+  if (button) { button.disabled = true; button.textContent = "正在换一批…"; }
+  try {
+    const response = await fetch("api/index.php?route=recommend", { cache: "no-store" });
+    if (!response.ok) throw new Error("recommend_unavailable");
+    const data = await response.json();
+    const items = Array.isArray(data.items) ? data.items.filter(item =>
+      item && /^[1-9][0-9]{0,15}$/.test(String(item.id || "")) &&
+      String(item.title || "").trim() && safeImageURL(item.pic)
+    ) : [];
+    watchPosterImages(box);
+    box.innerHTML = items.map(posterCardHTML).join("");
+    section.hidden = items.length === 0;
+    box.dataset.empty = items.length === 0 ? "1" : "0";
+  } catch (_) {
+    if (!box.children.length) section.hidden = true;
+  } finally {
+    if (button) { button.disabled = false; button.textContent = "换一批"; }
+  }
+}
+
 function initHome() {
-  renderChips("guess-words", pickRandomWords(GUESS_WORDS, 12));
+  const refresh = document.getElementById("recommend-refresh");
+  if (refresh) refresh.addEventListener("click", loadRecommendations);
+  loadRecommendations();
 
   const hotSection = document.getElementById("hot-section");
   if (!hotSection) return;
