@@ -286,10 +286,7 @@ try {
             // The catalogue key and the record ID must both exist and match exactly.
             if (!preg_match('/^[1-9][0-9]{0,15}$/D', $id) || $itemId !== $id || isset($seenIds[$id])) continue;
             $title = trim((string)($item['title'] ?? ''));
-            $pic = trim((string)($item['pic'] ?? ''));
-            if ($title === '' || $pic === '') continue;
-            $picParts = parse_url($pic);
-            if (!is_array($picParts) || !in_array(strtolower((string)($picParts['scheme'] ?? '')), ['http','https'], true) || empty($picParts['host'])) continue;
+            if ($title === '') continue;
             $normalizedTitle = mb_strtolower($title, 'UTF-8');
             $normalizedTitle = preg_replace('/[\\s\\p{P}\\p{S}]+/u', '', $normalizedTitle) ?? $normalizedTitle;
             if ($normalizedTitle === '' || isset($seenTitles[$normalizedTitle])) continue;
