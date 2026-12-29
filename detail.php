@@ -1,0 +1,110 @@
+<?php
+declare(strict_types=1);
+require_once __DIR__ . '/admin/includes/file-store.php';
+
+$id = $_GET['id'] ?? '';
+$validId = is_string($id) && preg_match('/^[1-9][0-9]{0,15}$/D', $id);
+$catalog = yscat_store_get('movie_catalog', []);
+if (!is_array($catalog)) $catalog = [];
+$item = $validId && isset($catalog[$id]) && is_array($catalog[$id]) ? $catalog[$id] : null;
+$excluded = yscat_store_get('movie_exclusions', []);
+if (!is_array($excluded)) $excluded = [];
+if ($validId && isset($excluded[$id])) $item = null;
+$escape = static function ($value): string {
+    return htmlspecialchars((string)$value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+};
+$title = $item ? trim((string)($item['title'] ?? '')) : '';
+if ($title === '') $title = '影片详情 - 影视猫';
+$description = $item ? trim(preg_replace('/\\s+/u', ' ', strip_tags((string)($item['desc'] ?? ''))) ?? '') : '';
+if ($description === '') $description = $item ? $title . ' - 影视猫影片详情，查看影片简介与演职员信息。' : '影视猫影片详情页。';
+$description = mb_substr($description, 0, 180, 'UTF-8');
+$pic = '';
+if ($item && is_string($item['pic'] ?? null)) {
+    $candidate = trim($item['pic']);
+    $parts = parse_url($candidate);
+    if (is_array($parts) && in_array(strtolower((string)($parts['scheme'] ?? '')), ['http','https'], true) && !empty($parts['host']) && !isset($parts['user']) && !isset($parts['pass'])) $pic = $candidate;
+}
+$canonical = 'https://yscat.cc/detail.php' . ($validId ? '?id=' . rawurlencode($id) : '');
+$robots = $item ? 'index,follow,max-image-preview:large,max-snippet:-1' : 'noindex,follow';
+$schema = $item ? [
+    '@context'=>'https://schema.org',
+    '@type'=>'CreativeWork',
+    'name'=>$title,
+    'description'=>$description,
+    'url'=>$canonical,
+    'inLanguage'=>'zh-CN'
+] : null;
+if ($pic !== '') $schema['image'] = $pic;
+$schemaJson = $schema ? json_encode($schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) : '';
+$cast = $item ? (string)($item['cast'] ?? '') : '正在获取演职员信息…';
+$descText = $item ? (string)($item['desc'] ?? '') : '正在从内容源获取影片资料，请稍候…';
+$detailUrl = $validId ? 'https://ysmao.cc/xq/' . rawurlencode($id) . '.html' : '#';
+?>
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><?= $escape($title) ?></title>
+  <meta name="description" content="<?= $escape($description) ?>" />
+  <meta name="robots" content="<?= $robots ?>" />
+  <link rel="canonical" href="<?= $escape($canonical) ?>" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="影视猫" />
+  <meta property="og:title" content="<?= $escape($title) ?>" />
+  <meta property="og:description" content="<?= $escape($description) ?>" />
+  <meta property="og:url" content="<?= $escape($canonical) ?>" />
+  <?php if ($pic !== ''): ?><meta property="og:image" content="<?= $escape($pic) ?>" /><?php endif; ?>
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="<?= $escape($title) ?>" />
+  <meta name="twitter:description" content="<?= $escape($description) ?>" />
+  <?php if ($schemaJson !== ''): ?><script type="application/ld+json"><?= $schemaJson ?></script><?php endif; ?>
+  <link rel="stylesheet" href="assets/css/style.css?v=0.1.45" />
+  <link rel="stylesheet" href="assets/css/detail-layout.css?v=0.1.25" />
+  <link rel="icon" type="image/svg+xml" href="assets/img/yscat-logo.svg" />
+  <link rel="apple-touch-icon" href="assets/img/yscat-logo.svg" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html"><img class="brand-logo" src="assets/img/yscat-logo.svg" alt="" width="38" height="38" /> 影视猫</a>
+      <nav class="main-nav" aria-label="主导航">
+        <a href="index.html">首页</a>
+        <a href="https://ysmao.cc/vodtype/2.html">电视剧</a>
+        <a href="https://ysmao.cc/vodtype/1.html">电影</a>
+        <a href="https://ysmao.cc/vodtype/4.html">动漫</a>
+        <a href="https://ysmao.cc/vodtype/29.html">短剧</a>
+        <a href="https://ysmao.cc/vodtype/3.html">综艺</a>
+      </nav>
+    </div>
+  </header>
+  <main class="detail-page">
+    <div class="detail-shell" id="detail-root">
+      <div class="detail-backdrop" id="detail-backdrop" aria-hidden="true"<?= $pic !== '' ? ' style="background-image:url(&quot;' . $escape($pic) . '&quot;)"' : '' ?>></div>
+      <div class="container detail-content">
+        <nav class="detail-breadcrumb" aria-label="当前位置"><a href="index.html">首页</a><span>/</span><span><?= $escape($title) ?></span></nav>
+        <section class="detail-hero">
+          <div class="detail-poster-wrap"><div class="detail-poster" id="detail-poster"><?php if ($pic !== ''): ?><img src="<?= $escape($pic) ?>" alt="<?= $escape($title) ?> 海报" loading="eager" fetchpriority="high" referrerpolicy="no-referrer" /><?php endif; ?></div></div>
+          <div class="detail-info">
+            <h1 class="detail-title" id="detail-title"><?= $escape($title) ?></h1>
+            <div class="detail-facts"><div class="detail-fact"><span>主演</span><strong id="detail-cast"><?= $escape($cast) ?></strong></div></div>
+            <div class="detail-actions">
+              <a class="detail-play-btn" id="detail-play" href="<?= $escape($detailUrl) ?>"><span aria-hidden="true">▶</span> 立即播放</a>
+              <a class="detail-back-btn" href="api/index.php?route=app/download" rel="nofollow">下载 APP</a>
+            </div>
+          </div>
+        </section>
+        <section class="detail-description">
+          <div class="detail-section-heading"><h2>剧情简介</h2></div>
+          <p class="detail-desc" id="detail-desc"><?= $escape($descText) ?></p>
+          <button type="button" class="detail-expand" hidden>展开全部</button>
+        </section>
+      </div>
+    </div>
+    <div class="empty-state" id="detail-empty" style="display:none;"><div class="empty-icon">🎬</div><div>未找到该内容，请返回首页重新搜索</div></div>
+  </main>
+  <footer class="site-footer"><div class="container">影视猫 · 影视内容聚合入口 · 本站提供搜索与分类导航，详情与播放跳转至对应内容站点</div></footer>
+  <script src="assets/js/app.js?v=0.1.47"></script>
+  <script type="module" src="assets/js/public-config.js?v=0.1.25"></script>
+</body>
+</html>
