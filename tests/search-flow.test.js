@@ -2,7 +2,8 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const vm = require("node:vm");
 const source = fs.readFileSync("assets/js/app.js", "utf8");
-const key = "yscat_search_handoff_v1";
+const page = fs.readFileSync("search.php", "utf8");
+const api = fs.readFileSync("api/index.php", "utf8");
 
 function boot(kind, values = new Map(), fail = false) {
   const handlers = {}, calls = [], events = [];
@@ -23,7 +24,7 @@ function boot(kind, values = new Map(), fail = false) {
     calls.push({url,opts}); events.push(url);
     if(url.includes("search/config"))return {ok:true,json:async()=>({enabled:false})};
     if(fail)return {ok:false,json:async()=>({error:"content_unavailable"})};
-    return {ok:true,json:async()=>({items:[{id:"123",title:"测试影片",pic:"https://example.test/poster.jpg"}]})};
+    return {ok:true,json:async()=>({handoff:"a".repeat(48),items:[{id:"123",title:"测试影片",pic:"https://example.test/poster.jpg"}]})};
   }};
   vm.runInNewContext(source,ctx); handlers.DOMContentLoaded();
   return {form,input,grid,msg,location,calls,events,values};
@@ -34,27 +35,22 @@ function boot(kind, values = new Map(), fail = false) {
   await home.form.submit({preventDefault(){prevented=true;}});
   assert.ok(prevented);
   assert.equal(home.calls.length,2);
-  assert.equal(home.location.assigned,"search.html");
+  assert.equal(home.location.assigned,"search.php?result="+"a".repeat(48));
   assert.ok(home.events[1].includes("route=search"));
   assert.equal(home.events[2],"navigate");
   assert.equal(JSON.parse(home.calls[1].opts.body).q,"庆余年");
-  const result=boot("search",home.values);
-  assert.equal(result.calls.length,0);
-  assert.equal(result.input.value,"庆余年");
-  const card=result.grid.children[0], thumb=card.children[0], image=thumb.children[0];
-  assert.equal(image.tagName,"IMG");
-  assert.equal(image.src,"https://example.test/poster.jpg");
-  assert.equal(image.alt,"测试影片");
-  assert.equal(image.loading,undefined);
-  assert.equal(card.children[1].children[0].textContent,"测试影片");
-  assert.equal(home.values.has(key),false);
   const direct=boot("search",home.values);
   assert.equal(direct.calls.length,0);
   assert.equal(direct.grid.children.length,0);
+  assert.ok(page.includes("foreach ($items as $item)"));
+  assert.ok(page.includes('src="<?= searchEsc($pic) ?>"'));
+  assert.ok(page.includes('referrerpolicy="no-referrer"'));
+  assert.ok(api.includes("session_write_close();"));
+  assert.ok(api.includes("'handoff'=>$handoff"));
   const failed=boot("home",new Map(),true);
   await failed.form.submit({preventDefault(){}});
   assert.equal(failed.location.assigned,"");
-  assert.equal(failed.values.has(key),false);
+
   assert.ok(failed.msg.textContent);
   console.log("Search handoff tests passed.");
 })().catch(e=>{console.error(e);process.exitCode=1;});
