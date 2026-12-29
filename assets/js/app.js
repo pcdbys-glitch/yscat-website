@@ -215,6 +215,44 @@ function watchPosterImages(root) {
     img.replaceWith(placeholder);
   }, true);
 }
+// Search and detail use the same immediate poster loading path.
+function createPosterImage(item) {
+  const pic = safeImageURL(item.pic);
+  const image = document.createElement(pic ? "img" : "span");
+  if (pic) {
+    image.src = pic;
+    image.alt = item.title || "";
+  } else {
+    image.className = "thumb-placeholder";
+    image.textContent = "暂无海报";
+  }
+  return image;
+}
+
+function createSearchPosterCard(item) {
+  const card = document.createElement("a");
+  card.className = "poster-card";
+  card.href = detailUrl(item);
+  card.dataset.id = String(item.id);
+  const thumb = document.createElement("div");
+  thumb.className = "poster-thumb";
+  const badge = document.createElement("span");
+  badge.className = "badge-rate";
+  badge.textContent = "★ " + (item.rate || "");
+  thumb.append(createPosterImage(item), badge);
+  const info = document.createElement("div");
+  info.className = "poster-info";
+  const title = document.createElement("div");
+  title.className = "title";
+  title.textContent = item.title || "";
+  const meta = document.createElement("div");
+  meta.className = "meta";
+  meta.textContent = item.cast || "";
+  info.append(title, meta);
+  card.append(thumb, info);
+  return card;
+}
+
 function posterCardHTML(item) {
   const escape = value => String(value ?? "").replace(/[&<>"']/g, ch =>
     ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[ch]);
@@ -488,7 +526,7 @@ function initSearch() {
   function renderResults(list, kw) {
     currentList = list;
     if (emptyEl) emptyEl.style.display = list.length ? "none" : "block";
-    grid.innerHTML = list.map(posterCardHTML).join("");
+    grid.replaceChildren(...list.map(createSearchPosterCard));
     if (countEl) countEl.textContent = `“${kw}” 的搜索结果（${list.length} 条）`;
     if (emptyText) emptyText.textContent = `没有找到与「${kw}」相关的内容，换个剧名试试`;
   }
@@ -564,10 +602,7 @@ async function initDetail() {
   const pic = safeImageURL(item.pic);
   poster.replaceChildren();
   watchPosterImages(poster);
-  const image = document.createElement(pic ? "img" : "span");
-  if (pic) { image.src = pic; image.alt = item.title; }
-  else { image.className = "thumb-placeholder"; image.textContent = "海报占位"; }
-  poster.append(image);
+  poster.append(createPosterImage(item));
 
   document.getElementById("detail-title").textContent = item.title;
   document.getElementById("detail-rate").textContent = item.rate ? `★ ${item.rate}` : "暂无评分";
