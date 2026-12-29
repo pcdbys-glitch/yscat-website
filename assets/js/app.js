@@ -1,7 +1,7 @@
 /* ============================================================
    影视猫前台交互
    - 首页最近浏览使用 localStorage；影片搜索与详情数据由本站 PHP API 提供；
-   - 首页原地搜索；搜索页支持手动搜索，不接受任意 URL 参数自动搜索；
+   - 首页先搜索再跳转；搜索页消费一次性结果并支持手动搜索；
    - 搜索限流、内容 API 请求和人机验证票据校验均由服务端执行；
    - 详情页只展示海报、评分、主演、简介，并跳转主站播放页。
    ============================================================ */
@@ -404,11 +404,77 @@ function setSubmitBusy(btn, busy, busyText) {
   }
 }
 
+const SEARCH_HANDOFF_KEY = "yscat_search_handoff_v1";
+
+function saveSearchHandoff(keyword, items) {
+  try {
+    sessionStorage.setItem(SEARCH_HANDOFF_KEY, JSON.stringify({keyword, items, time: Date.now()}));
+  } catch (_) {
+    throw new Error("浏览器无法暂存搜索结果，请检查存储设置后重试");
+  }
+}
+
+function takeSearchHandoff() {
+  try {
+    const raw = sessionStorage.getItem(SEARCH_HANDOFF_KEY);
+    sessionStorage.removeItem(SEARCH_HANDOFF_KEY);
+    if (!raw) return null;
+    const data = JSON.parse(raw);
+    if (!data || typeof data.keyword !== "string" || !Array.isArray(data.items) ||
+        !Number.isFinite(data.time) || Date.now() - data.time > 120000 || data.time > Date.now() + 5000) return null;
+    return data;
+  } catch (_) { return null; }
+}
+
+function bindSearchSubmit(form, input, setMsg, onSuccess, onStart) {
+  let searching = false;
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (searching) return;
+    const kw = sanitizeKeyword(input ? input.value : "");
+    if (!kw) { setMsg("请输入剧名后再搜索"); return; }
+    if (input) input.value = kw;
+    const btn = form.querySelector(".search-btn");
+    searching = true;
+    if (onStart) onStart();
+    setMsg("正在准备搜索…");
+    setSubmitBusy(btn, true);
+    try {
+      const captcha = await requestCaptcha(btn);
+      setMsg("正在搜索…");
+      const items = await fetchSearchResults(kw, captcha);
+      await onSuccess(kw, items);
+    } catch (err) {
+      setMsg(err.message || "搜索失败，请稍后再试");
+    } finally {
+      searching = false;
+      setSubmitBusy(btn, false);
+    }
+  });
+}
+
 function initSearch() {
-  const home = false;
-  const form = document.getElementById(home ? "hero-search" : "search-form");
-  const input = document.getElementById(home ? "hero-search-input" : "search-input");
-  const panel = document.getElementById("search-results-panel");
+  const homeForm = document.getElementById("hero-search");
+  if (homeForm) {
+    const input = document.getElementById("hero-search-input");
+    let msg = document.getElementById("home-search-msg");
+    if (!msg) {
+      msg = document.createElement("div");
+      msg.id = "home-search-msg";
+      msg.className = "search-msg";
+      msg.setAttribute("role", "alert");
+      homeForm.insertAdjacentElement("afterend", msg);
+    }
+    bindSearchSubmit(homeForm, input, (text) => { msg.textContent = text || ""; },
+      (kw, items) => {
+        saveSearchHandoff(kw, items);
+        window.location.assign("search.html");
+      });
+    return;
+  }
+
+  const form = document.getElementById("search-form");
+  const input = document.getElementById("search-input");
   const grid = document.getElementById("result-grid");
   const countEl = document.getElementById("result-count");
   const emptyEl = document.getElementById("empty-state");
@@ -416,104 +482,40 @@ function initSearch() {
   const msgEl = document.getElementById("search-msg");
   if (!form || !grid) return;
   watchPosterImages(grid);
-
   let currentList = [];
 
-  function setMsg(text) {
-    if (msgEl) msgEl.textContent = text || "";
-  }
-
+  function setMsg(text) { if (msgEl) msgEl.textContent = text || ""; }
   function renderResults(list, kw) {
     currentList = list;
-    const has = list.length > 0;
-    emptyEl.style.display = has ? "none" : "block";
-    grid.innerHTML = has ? list.map(posterCardHTML).join("") : "";
-    if (countEl) {
-      countEl.textContent = kw
-        ? `“${kw}” 的搜索结果（${list.length} 条）`
-        : "";
-    }
-    if (emptyText) {
-      emptyText.textContent = kw
-        ? `没有找到与「${kw}」相关的内容，换个剧名试试`
-        : "没有找到相关内容，换个剧名试试";
-    }
+    if (emptyEl) emptyEl.style.display = list.length ? "none" : "block";
+    grid.innerHTML = list.map(posterCardHTML).join("");
+    if (countEl) countEl.textContent = `“${kw}” 的搜索结果（${list.length} 条）`;
+    if (emptyText) emptyText.textContent = `没有找到与「${kw}」相关的内容，换个剧名试试`;
   }
-
-  let searching = false;
-  function showSearchStatus(message) {
-    if (panel) panel.hidden = false;
-    if (home) document.body.classList.add("home-search-active");
+  function clearResults() {
     currentList = [];
     grid.replaceChildren();
     if (countEl) countEl.textContent = "";
     if (emptyEl) emptyEl.style.display = "none";
-    setMsg(message);
   }
-
-  async function doSearch(kw, captcha) {
-    showSearchStatus("正在搜索…");
-    const list = await fetchSearchResults(kw, captcha);
+  bindSearchSubmit(form, input, setMsg, (kw, items) => {
     setMsg("");
-    renderResults(list, kw);
-  }
+    renderResults(items, kw);
+  }, clearResults);
 
-  form.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    if (searching) return;
-    const kw = sanitizeKeyword(input ? input.value : "");
-    const btn = form.querySelector(".search-btn");
-
-    // 1. 空词拦截：不请求、不记日志
-    if (!kw) {
-      setMsg("请输入剧名后再搜索");
-      return;
-    }
-    if (input) input.value = kw;
-    searching = true;
-    showSearchStatus("正在准备搜索…");
-
-    // 2. 若后台开启人机验证，先过验证拿到票据；未通过则不发请求
-    setSubmitBusy(btn, true);
-    try {
-      const captcha = await requestCaptcha(btn);
-      // 3. 验证通过（或未启用）：记录搜索词并请求接口
-      await doSearch(kw, captcha);
-    } catch (err) {
-      // 验证失败 / 关闭 / 脚本加载失败：提示后可重新提交，不放出请求
-      showSearchStatus(err.message || "搜索失败，请稍后再试");
-    } finally {
-      searching = false;
-      setSubmitBusy(btn, false);
-    }
-  });
-
-  // 点击结果：记录整条到最近浏览，再跳自有详情页
-  grid.addEventListener("click", (e) => {
-    const card = e.target.closest(".poster-card");
+  grid.addEventListener("click", (event) => {
+    const card = event.target.closest(".poster-card");
     if (!card) return;
-    const id = card.dataset.id;
-    const item = currentList.find((it) => String(it.id) === String(id));
+    const item = currentList.find((it) => String(it.id) === String(card.dataset.id));
     if (item) pushRecent(item);
   });
 
-  // URL parameters do not trigger searches; only explicit user submission does.
-  const handoffKey = "yscat.search.handoff";
-  const takeHandoff = () => {
-    try {
-      const raw = sessionStorage.getItem(handoffKey);
-      sessionStorage.removeItem(handoffKey);
-      const data = raw ? JSON.parse(raw) : null;
-      return data && Date.now() - data.time < 60000 ? data : null;
-    } catch { return null; }
-  };
-  const pending = takeHandoff();
-  if (pending && sanitizeKeyword(pending.q)) {
-    if (input) input.value = pending.q;
-    if (Array.isArray(pending.items)) renderResults(pending.items, pending.q);
-    else form.requestSubmit();
+  const handoff = takeSearchHandoff();
+  if (handoff) {
+    if (input) input.value = handoff.keyword;
+    renderResults(handoff.items, handoff.keyword);
   }
-  if (panel) panel.hidden = true;
+  // Direct visits and arbitrary URL parameters never trigger an API request.
 }
 
 // ---------- 自有详情页（无选集） ----------
