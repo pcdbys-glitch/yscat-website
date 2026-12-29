@@ -706,7 +706,6 @@ button, input, textarea, select { font: inherit; }
 #hot-posters > .poster-card {
   position: relative;
   flex: 0 0 164px;
-  counter-increment: hot-rank;
   box-shadow: 0 8px 24px rgba(0,0,0,.2);
   animation: hot-card-enter .65s cubic-bezier(.2,.75,.25,1) both;
 }
@@ -716,7 +715,7 @@ button, input, textarea, select { font: inherit; }
 #hot-posters > .poster-card:nth-child(5) { animation-delay: .2s; }
 #hot-posters > .poster-card:nth-child(6) { animation-delay: .25s; }
 #hot-posters > .poster-card::before {
-  content: counter(hot-rank, decimal-leading-zero);
+  content: attr(data-rank);
   position: absolute;
   z-index: 3;
   top: 9px;
