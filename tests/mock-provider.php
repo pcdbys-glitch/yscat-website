@@ -1,7 +1,7 @@
 <?php
 header('Content-Type: application/json; charset=utf-8');
 if (($_GET['ac'] ?? '') === 'detail' && (string)($_GET['ids'] ?? '') === '123') {
-    echo json_encode(['code'=>1,'list'=>[['vod_id'=>123,'vod_name'=>'测试影片','vod_pic'=>'https://example.test/poster.jpg','vod_douban_score'=>'8.1','vod_actor'=>'测试演员','vod_content'=>'搜索代理自动化测试数据']]], JSON_UNESCAPED_UNICODE);
+    echo json_encode(['code'=>1,'list'=>[['vod_id'=>123,'vod_name'=>'测试影片','vod_pic'=>'/upload/vod/poster.jpg','vod_douban_score'=>'8.1','vod_actor'=>'测试演员','vod_content'=>'搜索代理自动化测试数据']]], JSON_UNESCAPED_UNICODE);
     exit;
 }
 if (($_GET['ac'] ?? '') !== 'list' || !isset($_GET['wd']) || trim((string)$_GET['wd']) === '') {
@@ -19,7 +19,7 @@ echo json_encode([
     'list' => [[
         'vod_id' => 123,
         'vod_name' => '测试影片',
-        'vod_pic' => 'https://example.test/poster.jpg',
+        'vod_pic' => '/upload/vod/poster.jpg',
         'vod_douban_score' => '8.1',
         'vod_actor' => '测试演员',
         'vod_content' => '搜索代理自动化测试数据'
