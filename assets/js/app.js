@@ -302,24 +302,30 @@ function initAutoScroll(box) {
   if (!box) return;
   const originals = Array.from(box.children);
   if (originals.length < 2) return;
-  let paused = false, rafId = 0, lastTime = 0, loopWidth = 0, resumeTimer = 0;
-  let clones = [];
-  const touchMode = window.matchMedia("(hover: none), (pointer: coarse)").matches;
+  let paused = false, rafId = 0, lastTime = 0, resumeTimer = 0;
   const listeners = [];
   const listen = (target, type, handler, options) => {
     target.addEventListener(type, handler, options);
     listeners.push(() => target.removeEventListener(type, handler, options));
   };
   originals.forEach((card, index) => { card.dataset.rank = String(index + 1).padStart(2, "0"); });
-  const width = () => {
-    const last = originals[originals.length - 1];
-    return last.offsetLeft + last.offsetWidth - originals[0].offsetLeft;
-  };
-  const maxScroll = () => Math.max(0, box.scrollWidth - box.clientWidth);
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
   function stop() {
     if (rafId) cancelAnimationFrame(rafId);
-    rafId = 0; lastTime = 0;
+    rafId = 0;
+    lastTime = 0;
+  }
+  function recyclePassedCards() {
+    // Move the actual first card to the end; never create duplicate poster nodes.
+    let guard = 0;
+    while (box.children.length > 1 && guard++ < originals.length) {
+      const first = box.children[0];
+      const next = box.children[1];
+      const step = next.offsetLeft - first.offsetLeft;
+      if (step <= 0 || box.scrollLeft < step) break;
+      box.appendChild(first);
+      box.scrollLeft = Math.max(0, box.scrollLeft - step);
+    }
   }
   function tick(now) {
     if (paused || document.hidden || reduced.matches) {
@@ -328,42 +334,19 @@ function initAutoScroll(box) {
       return;
     }
     if (lastTime) {
-      const delta = AUTO_SCROLL_SPEED * Math.min(now - lastTime, 100) / 1000;
-      if (touchMode) {
-        const limit = maxScroll();
-        if (limit > 2) {
-          box.scrollLeft += delta;
-          if (box.scrollLeft >= limit - 1) box.scrollLeft = 0;
-        }
-      } else {
-        box.scrollLeft += delta;
-        if (loopWidth > 0 && box.scrollLeft >= loopWidth) box.scrollLeft -= loopWidth;
+      const max = box.scrollWidth - box.clientWidth;
+      if (max > 2) {
+        box.scrollLeft += AUTO_SCROLL_SPEED * Math.min(now - lastTime, 100) / 1000;
+        recyclePassedCards();
       }
     }
     lastTime = now;
     rafId = requestAnimationFrame(tick);
   }
-  function rebuild() {
-    stop();
-    clones.forEach(node => node.remove());
-    clones = [];
-    loopWidth = 0;
-    if (width() <= box.clientWidth + 4) return;
-    if (!touchMode) {
-      originals.forEach(card => {
-        const clone = card.cloneNode(true);
-        clone.setAttribute("aria-hidden", "true");
-        clone.dataset.loopClone = "1";
-        clone.querySelectorAll("a,button,[tabindex]").forEach(node => node.setAttribute("tabindex", "-1"));
-        clones.push(clone); box.appendChild(clone);
-      });
-      loopWidth = clones[0].offsetLeft - originals[0].offsetLeft;
-    }
-    rafId = requestAnimationFrame(tick);
-  }
   const pauseBriefly = () => {
-    paused = true; clearTimeout(resumeTimer);
-    resumeTimer = setTimeout(() => { paused = false; lastTime = 0; }, 1400);
+    paused = true;
+    clearTimeout(resumeTimer);
+    resumeTimer = setTimeout(() => { paused = false; lastTime = 0; }, 1200);
   };
   listen(box, "mouseenter", () => { paused = true; });
   listen(box, "mouseleave", () => { paused = false; lastTime = 0; });
@@ -372,16 +355,13 @@ function initAutoScroll(box) {
   listen(box, "pointercancel", pauseBriefly);
   listen(box, "wheel", pauseBriefly, {passive:true});
   listen(document, "visibilitychange", () => { lastTime = 0; });
-  let observer = null;
-  if (typeof ResizeObserver !== "undefined") {
-    observer = new ResizeObserver(rebuild); observer.observe(box);
-  } else listen(window, "resize", rebuild, {passive:true});
+  rafId = requestAnimationFrame(tick);
   box._destroyAutoScroll = () => {
-    stop(); clearTimeout(resumeTimer); if (observer) observer.disconnect();
-    listeners.forEach(remove => remove()); clones.forEach(node => node.remove());
+    stop();
+    clearTimeout(resumeTimer);
+    listeners.forEach(remove => remove());
     delete box._destroyAutoScroll;
   };
-  rebuild();
 }
 
 // 委托记录点击
