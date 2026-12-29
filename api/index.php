@@ -284,8 +284,9 @@ try {
         });
         $items = [];
         foreach ($stats as $id => $stat) {
-            if (!isset($catalog[$id]) || !is_array($catalog[$id])) continue;
-            $items[] = $catalog[$id];
+            $item = $catalog[$id] ?? ($stat['item'] ?? null);
+            if (!is_array($item)) continue;
+            $items[] = $item;
             if (count($items) >= 10) break;
         }
         reply(200, ['items'=>$items]);
@@ -304,7 +305,12 @@ try {
             $entry = $stats[$id] ?? ['count'=>0,'last_at'=>0];
             $entry['count'] = (int)($entry['count'] ?? 0) + 1;
             $entry['last_at'] = time();
+            $entry['item'] = $state['movie_catalog'][$id];
             $stats[$id] = $entry;
+            if (count($stats) > 5000) {
+                uasort($stats, static function ($a, $b) { return (int)($b['count'] ?? 0) <=> (int)($a['count'] ?? 0); });
+                $stats = array_slice($stats, 0, 4000, true);
+            }
             $state['movie_clicks'] = $stats;
             return true;
         });
