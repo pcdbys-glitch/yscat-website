@@ -243,7 +243,12 @@ try {
             $items[]=['id'=>$id,'title'=>$clean($title,200),'pic'=>yscat_poster_url($vod['vod_pic']??'', $endpoint),'rate'=>$clean((string)(($vod['vod_douban_score']??'')?:($vod['vod_score']??'')),20),'cast'=>$clean($vod['vod_actor']??'',500),'desc'=>$clean($vod['vod_content']??$vod['vod_blurb']??'',3000)];
         }
         if (count($items) > 0) {
-            yscat_store_update(static function (&$state) use ($kw): void {
+            yscat_store_update(static function (&$state) use ($kw, $items): void {
+                $catalog = $state['movie_catalog'] ?? [];
+                if (!is_array($catalog)) $catalog = [];
+                foreach ($items as $item) $catalog[(string)$item['id']] = $item;
+                if (count($catalog) > 5000) $catalog = array_slice($catalog, -4000, null, true);
+                $state['movie_catalog'] = $catalog;
                 if (!isset($state['search_stats']) || !is_array($state['search_stats'])) $state['search_stats'] = [];
                 $entry = $state['search_stats'][$kw] ?? ['count'=>0,'last_at'=>0];
                 if (!is_array($entry)) $entry = ['count'=>0,'last_at'=>0];
@@ -265,6 +270,46 @@ try {
         $_SESSION['search_handoffs'][$handoff] = ['keyword'=>$kw,'items'=>$items,'time'=>time()];
         session_write_close();
         reply(200,['items'=>$items,'handoff'=>$handoff]);
+    }
+    // Global movie click ranking. Only IDs previously returned by the content API are accepted.
+    if ($route === 'hot') {
+        requireMethod('GET');
+        $stats = yscat_store_get('movie_clicks', []);
+        $catalog = yscat_store_get('movie_catalog', []);
+        if (!is_array($stats)) $stats = [];
+        if (!is_array($catalog)) $catalog = [];
+        uasort($stats, static function ($a, $b) {
+            $count = (int)($b['count'] ?? 0) <=> (int)($a['count'] ?? 0);
+            return $count ?: ((int)($b['last_at'] ?? 0) <=> (int)($a['last_at'] ?? 0));
+        });
+        $items = [];
+        foreach ($stats as $id => $stat) {
+            if (!isset($catalog[$id]) || !is_array($catalog[$id])) continue;
+            $items[] = $catalog[$id];
+            if (count($items) >= 10) break;
+        }
+        reply(200, ['items'=>$items]);
+    }
+    if ($route === 'movie-click') {
+        requireMethod('POST');
+        $data = body();
+        $id = $data['id'] ?? '';
+        if (!is_string($id) || !preg_match('/^[1-9][0-9]{0,15}$/D', $id)) reply(400,['error'=>'invalid_id']);
+        $ip = hash('sha256', $_SERVER['REMOTE_ADDR'] ?? 'unknown');
+        if (!yscat_store_rate_limit('movie-click', $ip, 60, 60)) reply(429,['error'=>'rate_limited']);
+        $recorded = yscat_store_update(static function (&$state) use ($id): bool {
+            if (!isset($state['movie_catalog'][$id])) return false;
+            $stats = $state['movie_clicks'] ?? [];
+            if (!is_array($stats)) $stats = [];
+            $entry = $stats[$id] ?? ['count'=>0,'last_at'=>0];
+            $entry['count'] = (int)($entry['count'] ?? 0) + 1;
+            $entry['last_at'] = time();
+            $stats[$id] = $entry;
+            $state['movie_clicks'] = $stats;
+            return true;
+        });
+        if (!$recorded) reply(404,['error'=>'unknown_movie']);
+        reply(200,['ok'=>true]);
     }
     if ($route === 'detail') {
         requireMethod('GET');
