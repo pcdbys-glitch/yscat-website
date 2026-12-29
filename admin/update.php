@@ -21,6 +21,9 @@ function yscat_update_http(string $url, int $limit = 1048576): string {
         if (preg_match('~^HTTP/\\S+\\s+(\\d{3})\\b~', $headerLine, $statusMatch)) $statusLines[] = (int)$statusMatch[1];
     }
     $finalStatus = $statusLines ? end($statusLines) : 0;
+    if ($finalStatus === 404 && strpos($url, '/releases/latest') !== false) {
+        throw new RuntimeException('尚未发布首个正式更新版本。请先在 GitHub 为 maintenance/backend-foundation 发布一个 v 开头的正式版本标签；发布完成后这里会自动显示更新。');
+    }
     if ($finalStatus !== 200) throw new RuntimeException('GitHub 返回异常状态：HTTP '.$finalStatus);
     return $data;
 }
