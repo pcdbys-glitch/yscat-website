@@ -290,98 +290,94 @@ function posterCardHTML(item) {
 function renderPosterRow(containerId, list) {
   const box = document.getElementById(containerId);
   if (!box) return;
-  watchPosterImages(box);
-  box.innerHTML = list.map(posterCardHTML).join("");
   if (box._destroyAutoScroll) box._destroyAutoScroll();
+  watchPosterImages(box);
+  box.replaceChildren(...list.map(item => {
+    const template = document.createElement('template');
+    template.innerHTML = posterCardHTML(item).trim();
+    return template.content.firstElementChild;
+  }));
   initAutoScroll(box);
 }
 
-// ---------- 热播横向无缝滚动 ----------
+// ---------- 热播横向无缝滚动：独立轨道循环 ----------
 const AUTO_SCROLL_SPEED = 25; // 像素/秒
 function initAutoScroll(box) {
-  if (!box) return;
-  // 宽屏或热播数量较少时，原始卡片可能不足以产生可滚动距离。
-  // 仅补充 aria-hidden、不可交互的视觉克隆，不增加真实影片数据。
-  box.querySelectorAll("[data-auto-scroll-clone='1']").forEach(node => node.remove());
-  const originals = Array.from(box.children);
+  if (!box || box._destroyAutoScroll) return;
+  const originals = Array.from(box.children).filter(node => node.classList.contains('poster-card'));
   if (originals.length < 2) return;
-  const firstWidth = originals[0].getBoundingClientRect().width;
-  let copies = 0;
-  while (box.scrollWidth <= box.clientWidth + firstWidth && copies < 8) {
-    originals.forEach(card => {
-      const clone = card.cloneNode(true);
-      clone.dataset.autoScrollClone = "1";
-      clone.setAttribute("aria-hidden", "true");
-      clone.setAttribute("tabindex", "-1");
-      clone.style.pointerEvents = "none";
-      clone.querySelectorAll("a,button,[tabindex]").forEach(el => el.setAttribute("tabindex", "-1"));
-      box.appendChild(clone);
-    });
-    copies++;
-  }
-  let paused = false, rafId = 0, lastTime = 0, resumeTimer = 0;
+  originals.forEach((card, index) => { card.dataset.rank = String(index + 1).padStart(2, '0'); });
+  const track = document.createElement('div');
+  track.className = 'hot-track';
+  box.classList.add('hot-marquee');
+  box.replaceChildren(track);
+  originals.forEach(card => track.appendChild(card));
+  originals.forEach(card => {
+    const clone = card.cloneNode(true);
+    clone.dataset.autoScrollClone = '1';
+    clone.removeAttribute('data-rank');
+    clone.setAttribute('aria-hidden', 'true');
+    clone.setAttribute('tabindex', '-1');
+    clone.style.pointerEvents = 'none';
+    clone.querySelectorAll('a,button,[tabindex]').forEach(el => el.setAttribute('tabindex', '-1'));
+    clone.querySelectorAll('img').forEach(img => { img.loading = 'eager'; });
+    track.appendChild(clone);
+  });
+  let cycleWidth = 0, offset = 0, lastTime = 0, rafId = 0, resumeTimer = 0;
+  let paused = false;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   const listeners = [];
   const listen = (target, type, handler, options) => {
     target.addEventListener(type, handler, options);
     listeners.push(() => target.removeEventListener(type, handler, options));
   };
-  originals.forEach((card, index) => { card.dataset.rank = String(index + 1).padStart(2, "0"); });
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-  function stop() {
-    if (rafId) cancelAnimationFrame(rafId);
-    rafId = 0;
-    lastTime = 0;
-  }
-  function recyclePassedCards() {
-    // Move the actual first card to the end; never create duplicate poster nodes.
-    let guard = 0;
-    while (box.children.length > 1 && guard++ < box.children.length) {
-      const first = box.children[0];
-      const next = box.children[1];
-      const step = next.offsetLeft - first.offsetLeft;
-      if (step <= 0 || box.scrollLeft < step) break;
-      box.appendChild(first);
-      box.scrollLeft = Math.max(0, box.scrollLeft - step);
-    }
-  }
+  const measure = () => {
+    const secondSet = track.children[originals.length];
+    if (!secondSet) return;
+    cycleWidth = secondSet.offsetLeft;
+    offset = cycleWidth > 0 ? offset % cycleWidth : 0;
+    track.style.transform = `translate3d(${-offset}px,0,0)`;
+  };
+  const pause = () => { paused = true; lastTime = 0; };
+  const resume = () => { paused = false; lastTime = 0; };
+  const pauseBriefly = () => {
+    pause();
+    clearTimeout(resumeTimer);
+    resumeTimer = setTimeout(resume, 900);
+  };
   function tick(now) {
-    if (paused || document.hidden || reduced.matches) {
-      lastTime = 0;
-      rafId = requestAnimationFrame(tick);
-      return;
+    if (!paused && !document.hidden && !reduced.matches && cycleWidth > 0) {
+      if (lastTime) offset += AUTO_SCROLL_SPEED * Math.min(now - lastTime, 80) / 1000;
+      if (offset >= cycleWidth) offset -= cycleWidth;
+      track.style.transform = `translate3d(${-offset}px,0,0)`;
     }
-    if (lastTime) {
-      const max = box.scrollWidth - box.clientWidth;
-      if (max > 2) {
-        box.scrollLeft += AUTO_SCROLL_SPEED * Math.min(now - lastTime, 100) / 1000;
-        recyclePassedCards();
-      }
-    }
-    lastTime = now;
+    lastTime = (!paused && !document.hidden && !reduced.matches) ? now : 0;
     rafId = requestAnimationFrame(tick);
   }
-  const pauseBriefly = () => {
-    paused = true;
-    clearTimeout(resumeTimer);
-    resumeTimer = setTimeout(() => { paused = false; lastTime = 0; }, 1200);
-  };
-  listen(box, "mouseenter", () => { paused = true; });
-  listen(box, "mouseleave", () => { paused = false; lastTime = 0; });
-  listen(box, "pointerdown", () => { paused = true; });
-  listen(box, "pointerup", pauseBriefly);
-  listen(box, "pointercancel", pauseBriefly);
-  listen(box, "wheel", pauseBriefly, {passive:true});
-  listen(document, "visibilitychange", () => { lastTime = 0; });
+  listen(box, 'mouseenter', pause);
+  listen(box, 'mouseleave', resume);
+  listen(box, 'pointerdown', pause);
+  listen(box, 'pointerup', pauseBriefly);
+  listen(box, 'pointercancel', pauseBriefly);
+  listen(box, 'wheel', pauseBriefly, {passive:true});
+  listen(document, 'visibilitychange', () => { lastTime = 0; });
+  if (typeof reduced.addEventListener === 'function') listen(reduced, 'change', () => { lastTime = 0; });
+  const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : null;
+  if (observer) observer.observe(box);
+  measure();
   rafId = requestAnimationFrame(tick);
   box._destroyAutoScroll = () => {
-    stop();
+    cancelAnimationFrame(rafId);
     clearTimeout(resumeTimer);
     listeners.forEach(remove => remove());
-    box.querySelectorAll("[data-auto-scroll-clone='1']").forEach(node => node.remove());
+    if (observer) observer.disconnect();
+    track.querySelectorAll('[data-auto-scroll-clone="1"]').forEach(node => node.remove());
+    originals.forEach(card => box.appendChild(card));
+    track.remove();
+    box.classList.remove('hot-marquee');
     delete box._destroyAutoScroll;
   };
 }
-
 // 委托记录点击
 function bindRecentTrack(containerId) {
   const box = document.getElementById(containerId);
