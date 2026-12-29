@@ -2,9 +2,5 @@ User-agent: *
 Allow: /
 Disallow: /admin/
 Disallow: /api/
-Disallow: /search.php
-Disallow: /search.html
-Disallow: /*?q=
-Disallow: /*&q=
 
 Sitemap: https://yscat.cc/sitemap.xml
