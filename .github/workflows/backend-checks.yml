@@ -21,8 +21,10 @@ jobs:
         with:
           php-version: ${{ matrix.php-version }}
           extensions: mbstring
-      - name: Frontend search handoff regression test
+      - name: Frontend inline search regression test
         run: node tests/search-flow.test.js
+      - name: Poster URL regression test
+        run: php tests/poster-url.test.php
       - name: Protected installer key regression test
         run: php tests/install-key.test.php
       - name: Syntax checks
@@ -51,7 +53,7 @@ jobs:
           php -r '$v=json_decode(file_get_contents($argv[1]),true); if (($v["enabled"] ?? null) !== false) exit(1);' "$RUNNER_TEMP/search-config.json"
           # Public search must work before an admin account is installed or logged in.
           curl -fsS -H 'Content-Type: application/json' --data '{"q":"测试影片","captcha":{}}' 'http://127.0.0.1:8099/api/index.php?route=search' > "$RUNNER_TEMP/anonymous-search.json"
-          php -r '$v=json_decode(file_get_contents($argv[1]),true); if (($v["items"][0]["id"] ?? null) !== "123") exit(1);' "$RUNNER_TEMP/anonymous-search.json"
+          php -r '$v=json_decode(file_get_contents($argv[1]),true); if (($v["items"][0]["id"] ?? null) !== "123" || ($v["items"][0]["pic"] ?? null) !== "http://127.0.0.1:8100/upload/vod/poster.jpg") exit(1);' "$RUNNER_TEMP/anonymous-search.json"
           curl -fsS -c "$RUNNER_TEMP/cookies" 'http://127.0.0.1:8099/api/index.php?route=session' > "$RUNNER_TEMP/session.json"
           token=$(php -r '$v=json_decode(file_get_contents($argv[1]),true); echo $v["csrf"];' "$RUNNER_TEMP/session.json")
           curl -fsS -b "$RUNNER_TEMP/cookies" -c "$RUNNER_TEMP/cookies" -H "X-CSRF-Token: $token" -H 'Content-Type: application/json' --data '{"username":"test-admin","password":"test-password"}' 'http://127.0.0.1:8099/api/index.php?route=login' > "$RUNNER_TEMP/login.json"
@@ -59,7 +61,7 @@ jobs:
           curl -fsS -b "$RUNNER_TEMP/cookies" -H 'Content-Type: application/json' --data '{"q":"测试影片","captcha":{}}' 'http://127.0.0.1:8099/api/index.php?route=search' > "$RUNNER_TEMP/search.json"
           php -r '$v=json_decode(file_get_contents($argv[1]),true); if (($v["items"][0]["id"] ?? null) !== "123" || ($v["items"][0]["title"] ?? null) !== "测试影片") exit(1);' "$RUNNER_TEMP/search.json"
           curl -fsS 'http://127.0.0.1:8099/api/index.php?route=detail&id=123' > "$RUNNER_TEMP/detail.json"
-          php -r '$v=json_decode(file_get_contents($argv[1]),true); if (($v["item"]["id"] ?? null) !== "123" || ($v["item"]["title"] ?? null) !== "测试影片") exit(1);' "$RUNNER_TEMP/detail.json"
+          php -r '$v=json_decode(file_get_contents($argv[1]),true); if (($v["item"]["id"] ?? null) !== "123" || ($v["item"]["title"] ?? null) !== "测试影片" || ($v["item"]["pic"] ?? null) !== "http://127.0.0.1:8100/upload/vod/poster.jpg") exit(1);' "$RUNNER_TEMP/detail.json"
           curl -fsS -b "$RUNNER_TEMP/cookies" 'http://127.0.0.1:8099/api/index.php?route=admin/search' > "$RUNNER_TEMP/search-admin.json"
           php -r '$v=json_decode(file_get_contents($argv[1]),true); if (($v["stats"]["测试影片"]["count"] ?? 0) !== 2) exit(1);' "$RUNNER_TEMP/search-admin.json"
           curl -fsS -b "$RUNNER_TEMP/cookies" -X PUT -H "X-CSRF-Token: $token" -H 'Content-Type: application/json' --data '{"siteName":"test"}' 'http://127.0.0.1:8099/api/index.php?route=admin/config' > /dev/null
