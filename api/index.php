@@ -216,13 +216,14 @@ try {
         if (!is_string($kw)) reply(400,['error'=>'invalid_keyword']);
         $kw = trim(preg_replace('/[\\x00-\\x1F\\x7F]/u','',$kw) ?? '');
         if ($kw === '' || mb_strlen($kw, 'UTF-8') > 30) reply(400,['error'=>'invalid_keyword']);
+        $searchSettings = yscat_search_settings();
+        if (yscat_search_block_match($kw, $searchSettings)) reply(403,['error'=>'search_blocked','message'=>'该关键词不允许搜索。']);
         $ip = hash('sha256', $_SERVER['REMOTE_ADDR'] ?? 'unknown');
         $now = time();
         if (!yscat_api_rate_limit('search', $ip)) reply(429,['error'=>'rate_limited']);
         // Verification is optional by default and enforced server-side when enabled.
         // A browser-supplied token is not proof of verification.
         verifySearchCaptcha(is_array($data['captcha'] ?? null) ? $data['captcha'] : []);
-        $searchSettings = yscat_search_settings();
         $endpoint = trim((string)($searchSettings['contentApi'] ?? ''));
         if ($endpoint === '') reply(503,['error'=>'content_not_configured']);
         $url=filter_var($endpoint,FILTER_VALIDATE_URL);
@@ -245,7 +246,9 @@ try {
             $items[]=['id'=>$id,'title'=>$clean($title,200),'pic'=>yscat_poster_url($vod['vod_pic']??'', $endpoint),'rate'=>$clean((string)(($vod['vod_douban_score']??'')?:($vod['vod_score']??'')),20),'cast'=>$clean($vod['vod_actor']??'',500),'desc'=>$clean($vod['vod_content']??$vod['vod_blurb']??'',3000)];
         }
         if (count($items) > 0) {
-            $items = yscat_store_update(static function (&$state) use ($kw, $items): array {
+            $items = yscat_store_update(static function (&$state) use ($kw, $items, $searchSettings): array {
+                $currentSearchSettings = is_array($state['search'] ?? null) ? $state['search'] : [];
+                if (yscat_search_block_match($kw, $currentSearchSettings)) return [];
                 $excluded = is_array($state['movie_exclusions'] ?? null) ? $state['movie_exclusions'] : [];
                 $items = array_values(array_filter($items, static function ($item) use ($excluded) { return !isset($excluded[(string)$item['id']]); }));
                 if (!$items) return [];
