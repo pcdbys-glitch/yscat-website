@@ -72,9 +72,9 @@ $schemaJson = json_encode($schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASH
 <body>
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand" href="index.html"><img class="brand-logo" src="assets/img/yscat-logo.svg" alt="" width="38" height="38" /> 影视猫</a>
+      <a class="brand" href="/"><img class="brand-logo" src="assets/img/yscat-logo.svg" alt="" width="38" height="38" /> 影视猫</a>
       <nav class="main-nav" aria-label="主导航">
-        <a href="index.html">首页</a>
+        <a href="/">首页</a>
         <a href="https://ysmao.cc/vodtype/2.html">电视剧</a>
         <a href="https://ysmao.cc/vodtype/1.html">电影</a>
         <a href="https://ysmao.cc/vodtype/4.html">动漫</a>
@@ -114,6 +114,6 @@ $schemaJson = json_encode($schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASH
     </nav>
     <?php endif; ?>
   </main>
-  <footer class="site-footer"><div class="container"><a href="index.html">返回首页</a> · 影视猫影视内容导航</div></footer>
+  <footer class="site-footer"><div class="container"><a href="/">返回首页</a> · 影视猫影视内容导航</div></footer>
 </body>
 </html>
