@@ -383,10 +383,23 @@ function bindRecentTrack(containerId) {
 
 // ---------- 首页 ----------
 function validHomeItems(items) {
-  return Array.isArray(items) ? items.filter(item =>
-    item && /^[1-9][0-9]{0,15}$/.test(String(item.id || "")) &&
-    String(item.title || "").trim()
-  ) : [];
+  if (!Array.isArray(items)) return [];
+  const seenIds = new Set();
+  const seenTitles = new Set();
+  const unique = [];
+  for (const item of items) {
+    if (!item || !/^[1-9][0-9]{0,15}$/.test(String(item.id || ""))) continue;
+    const title = String(item.title || "").trim();
+    if (!title) continue;
+    // 去除空白、标点和符号后比较标题，兼容同片不同 ID 或标题格式差异。
+    const normalizedTitle = title.toLocaleLowerCase().replace(/[\\s\\p{P}\\p{S}]+/gu, "");
+    const id = String(item.id);
+    if (!normalizedTitle || seenIds.has(id) || seenTitles.has(normalizedTitle)) continue;
+    seenIds.add(id);
+    seenTitles.add(normalizedTitle);
+    unique.push(item);
+  }
+  return unique;
 }
 
 function renderRecommendations(items) {
