@@ -984,3 +984,56 @@ button, input, textarea, select { font: inherit; }
 .brand .logo-mark { display:none; }
 .brand-logo { display:block; width:38px; height:38px; flex:0 0 38px; object-fit:contain; }
 @media (max-width:600px) { .brand-logo { width:34px; height:34px; flex-basis:34px; } }
+
+
+/* Hot ranking hover fix v0.1.45: keep hover transforms above entrance animation and visible inside scroll viewport. */
+@keyframes hot-card-enter {
+  from { opacity:0; }
+  to { opacity:1; }
+}
+#hot-posters {
+  padding-top:24px;
+  padding-bottom:38px;
+}
+#hot-posters > .poster-card {
+  z-index:0;
+  transform:translateZ(0);
+  transform-origin:center 70%;
+  transition:transform .38s cubic-bezier(.2,.8,.2,1),box-shadow .38s ease,border-color .28s ease,filter .38s ease;
+}
+#hot-posters > .poster-card:hover,
+#hot-posters > .poster-card:focus-visible {
+  z-index:5;
+  transform:translateY(-7px) scale(1.055);
+  filter:drop-shadow(0 14px 16px rgba(229,9,20,.28));
+  box-shadow:0 0 0 1px rgba(229,9,20,.7),0 18px 34px rgba(229,9,20,.24),0 12px 24px rgba(0,0,0,.28);
+}
+#hot-posters > .poster-card:hover .poster-thumb img,
+#hot-posters > .poster-card:focus-visible .poster-thumb img {
+  transform:scale(1.12);
+  filter:brightness(1.12) saturate(1.2) contrast(1.06);
+}
+#hot-posters > .poster-card::after {
+  border-radius:inherit;
+}
+#hot-posters > .poster-card:hover::after,
+#hot-posters > .poster-card:focus-visible::after {
+  opacity:1;
+  transform:translateX(120%);
+  transition:transform .72s ease,opacity .15s ease;
+}
+#hot-posters > .poster-card:hover .poster-info .title,
+#hot-posters > .poster-card:focus-visible .poster-info .title {
+  color:var(--accent);
+  transform:translateX(3px);
+  text-shadow:0 0 14px rgba(229,9,20,.22);
+}
+@media (max-width:560px) {
+  #hot-posters { padding-top:18px; padding-bottom:30px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  #hot-posters > .poster-card:hover,
+  #hot-posters > .poster-card:focus-visible { transform:none; filter:none; }
+  #hot-posters > .poster-card:hover .poster-thumb img,
+  #hot-posters > .poster-card:focus-visible .poster-thumb img { transform:none; filter:none; }
+}
