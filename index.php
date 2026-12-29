@@ -83,7 +83,7 @@ if ($home['hotEnabled']) {
   <meta name="twitter:description" content="搜索电视剧、电影、动漫、短剧与综艺，发现感兴趣的影视作品。" />
   <meta name="twitter:card" content="summary_large_image" />
 
-  <link rel="stylesheet" href="assets/css/style.css?v=0.1.52" />
+  <link rel="stylesheet" href="assets/css/style.css?v=0.1.53" />
   <link rel="stylesheet" href="assets/css/search-animation.css" />
 
   <!-- 结构化数据：站点 + 站点内搜索动作 -->
@@ -174,7 +174,7 @@ if ($home['hotEnabled']) {
       </div>
       <div class="row-scroll" id="hot-posters">
 <?php foreach ($hotItems as $item): $name=trim((string)($item['title'] ?? '')); $pic=$image($item['pic'] ?? ''); ?>
-<a class="poster-card" href="detail.php?id=<?= rawurlencode((string)$item['id']) ?>" data-id="<?= $esc($item['id']) ?>" title="<?= $esc($name) ?>">
+<a class="poster-card" href="detail.php?id=<?= rawurlencode((string)$item['id']) ?>" data-id="<?= $esc($item['id']) ?>" data-server-detail="1" title="<?= $esc($name) ?>">
 <div class="poster-thumb"><?php if ($pic!==''): ?><img src="<?= $esc($pic) ?>" alt="<?= $esc($name) ?>" loading="lazy" decoding="async" referrerpolicy="no-referrer" /><?php else: ?><span class="thumb-placeholder">暂无海报</span><?php endif; ?></div>
 <div class="poster-info"><div class="title"><?= $esc($name) ?></div><div class="meta"><?= $esc($item['cast'] ?? '') ?></div></div>
 </a>
@@ -190,7 +190,7 @@ if ($home['hotEnabled']) {
       </div>
       <div class="recommend-grid" id="guess-words">
 <?php foreach ($recommendItems as $item): $name=trim((string)($item['title'] ?? '')); $pic=$image($item['pic'] ?? ''); ?>
-<a class="recommend-card" href="detail.php?id=<?= rawurlencode((string)$item['id']) ?>" data-id="<?= $esc($item['id']) ?>" title="<?= $esc($name) ?>">
+<a class="recommend-card" href="detail.php?id=<?= rawurlencode((string)$item['id']) ?>" data-id="<?= $esc($item['id']) ?>" data-server-detail="1" title="<?= $esc($name) ?>">
 <div class="recommend-poster"><?php if ($pic!==''): ?><img src="<?= $esc($pic) ?>" alt="<?= $esc($name) ?>" loading="lazy" decoding="async" referrerpolicy="no-referrer" /><?php else: ?><span class="thumb-placeholder">暂无海报</span><?php endif; ?></div>
 <div class="recommend-info"><div class="recommend-title"><?= $esc($name) ?></div></div>
 </a>
@@ -264,7 +264,7 @@ if ($home['hotEnabled']) {
   </footer>
 
   <script src="assets/js/search-animation.js"></script>
-  <script src="assets/js/app.js?v=0.1.52"></script>
+  <script src="assets/js/app.js?v=0.1.53"></script>
   <script type="module" src="assets/js/public-config.js"></script>
 </body>
 </html>
