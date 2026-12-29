@@ -138,38 +138,68 @@ function yscat_update_apply(array $release): void {
     }
 }
 
+function yscat_update_is_current(string $current, string $latest): bool {
+    return ltrim(trim($current), 'vV') === ltrim(trim($latest), 'vV');
+}
+
 $error = '';
 $release = null;
-$result = '';
-try { $release = yscat_update_latest(); } catch (Throwable $e) { $error = $e->getMessage(); }
-if ($_SERVER['REQUEST_METHOD']==='POST') {
+$checked = false;
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     checkCsrf();
-    if (($_POST['action'] ?? '') !== 'apply') { http_response_code(400); exit('Invalid action'); }
-    if (!$release) { $error = $error ?: '无法获取正式版本信息。'; }
-    else {
+    $action = $_POST['action'] ?? '';
+    if ($action === 'check') {
+        $checked = true;
         try {
+            $release = yscat_update_latest();
+        } catch (Throwable $e) {
+            $error = $e->getMessage();
+        }
+    } elseif ($action === 'apply') {
+        try {
+            // Always re-fetch the latest release immediately before installation.
+            $release = yscat_update_latest();
             $current = yscat_update_version();
-            if ($current === $release['tag']) throw new RuntimeException('当前已经是最新版本。');
+            if (yscat_update_is_current($current, $release['tag'])) {
+                throw new RuntimeException('当前已经是最新版本，无需重复更新。');
+            }
             yscat_update_apply($release);
             go('update.php?updated=1');
-        } catch (Throwable $e) { $error = $e->getMessage(); }
+        } catch (Throwable $e) {
+            $error = $e->getMessage();
+        }
+    } else {
+        http_response_code(400);
+        exit('Invalid action');
     }
 }
 $history = yscat_store_get('last_update', []);
-layout('系统在线更新',function() use ($release,$error,$history) {
+layout('系统在线更新',function() use ($release,$error,$history,$checked) {
     $current = yscat_update_version();
     notice($error);
     if (isset($_GET['updated'])) echo '<p class="admin-success">更新已完成。请刷新前台页面检查网站运行情况。</p>';
     echo '<div class="admin-subsection"><h2>版本信息</h2><p>当前版本：<strong>'.esc($current).'</strong></p>';
-    if ($release) {
+    echo '<form method="post" style="margin:12px 0 18px">';
+    hiddenToken();
+    echo '<input type="hidden" name="action" value="check"><button class="admin-btn" type="submit">手动检测更新</button></form>';
+    if ($checked && $release) {
+        if (yscat_update_is_current($current, $release['tag'])) {
+            echo '<p class="admin-success">检测完成：当前已是最新版本（'.esc($release['tag']).'）。</p>';
+        } else {
+            echo '<p class="admin-hint">检测完成：发现新版本，请查看更新说明后决定是否安装。</p>';
+        }
         echo '<p>最新正式版本：<strong>'.esc($release['tag']).'</strong></p><p>'.nl2br(esc(mb_substr($release['body'],0,8000,'UTF-8'))).'</p>';
         echo '<p><a href="'.esc($release['url']).'" target="_blank" rel="noopener noreferrer">查看 GitHub 发布说明</a></p>';
-        if ($current !== $release['tag']) {
+        if (!yscat_update_is_current($current, $release['tag'])) {
             echo '<form method="post" onsubmit="return confirm(\'更新前会自动备份程序文件，确定开始在线更新吗？\')">';
             hiddenToken();
             echo '<input type="hidden" name="action" value="apply"><button class="admin-btn admin-btn--primary" type="submit">下载并安装更新</button></form>';
-        } else echo '<p class="admin-success">当前已是最新版本。</p>';
-    } else echo '<p>暂时无法获取更新信息，请稍后重试。</p>';
+        }
+    } elseif ($checked) {
+        echo '<p>本次检测未能获取可用版本，请根据上方提示检查网络或稍后重试。</p>';
+    } else {
+        echo '<p class="admin-hint">点击“手动检测更新”后，系统会连接 GitHub 查询最新正式版本；不会自动安装。</p>';
+    }
     echo '</div><div class="admin-subsection"><h2>更新安全说明</h2><ul><li>仅接受本项目 GitHub 正式 Release。</li><li>下载后先校验 SHA-256，再暂存文件。</li><li>更新前备份将被替换的程序文件。</li><li>不会覆盖 storage 数据、管理员账号、搜索配置和上传目录。</li><li>服务器需启用 ZipArchive，并允许 PHP 写入网站程序目录。</li></ul></div>';
     if (is_array($history) && !empty($history['version'])) echo '<p class="admin-hint">最近更新：'.esc((string)$history['version']).' · '.esc(date('Y-m-d H:i',(int)$history['at'])).' · 备份：'.esc((string)$history['backup']).'</p>';
     echo '<p class="admin-hint">更新包来自 GitHub 正式发布版本；开发分支提交不会自动推送到网站。</p>';
