@@ -293,7 +293,8 @@ function initAutoScroll(box) {
   let loopWidth = 0;
 
   // 复制一组卡片形成无缝轨道，避免滚到末尾突然跳回开头。
-  originals.forEach(card => {
+  originals.forEach((card, index) => {
+    card.dataset.rank = String(index + 1).padStart(2, "0");
     const clone = card.cloneNode(true);
     clone.setAttribute("aria-hidden", "true");
     clone.querySelectorAll("a,button,[tabindex]").forEach(node => node.setAttribute("tabindex", "-1"));
