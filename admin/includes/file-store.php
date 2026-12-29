@@ -77,6 +77,7 @@ function yscat_limit_defaults(): array {
         'movie-click'=>['window'=>60,'maximum'=>60],
         'recommend'=>['window'=>60,'maximum'=>60],
         'hot'=>['window'=>60,'maximum'=>60],
+        'app-download'=>['window'=>60,'maximum'=>5],
         'dedupeSeconds'=>60
     ];
 }

@@ -3,7 +3,7 @@ require __DIR__.'/includes/bootstrap.php';
 requireAdmin();
 $defaults=yscat_limit_defaults();
 $settings=yscat_limit_settings();
-$labels=['api-login'=>'API 登录','search'=>'影片搜索','detail'=>'影片详情','movie-click'=>'影片点击统计','recommend'=>'猜你喜欢','hot'=>'热播排行'];
+$labels=['api-login'=>'API 登录','search'=>'影片搜索','detail'=>'影片详情','movie-click'=>'影片点击统计','recommend'=>'猜你喜欢','hot'=>'热播排行','app-download'=>'APP 下载'];
 $error='';
 if ($_SERVER['REQUEST_METHOD']==='POST') {
     checkCsrf(); $clean=[];

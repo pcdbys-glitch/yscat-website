@@ -121,6 +121,38 @@ function verifySearchCaptcha(array $captcha): void {
 try {
     $route = $_GET['route'] ?? '';
     if (!is_string($route)) reply(400, ['error'=>'invalid_route']);
+    if ($route === 'app/download') {
+        requireMethod('GET');
+        $source = yscat_store_get('app_download', []);
+        $url = is_array($source) && is_string($source['url'] ?? null) ? trim($source['url']) : '';
+        if ($url === '' || !filter_var($url, FILTER_VALIDATE_URL) || parse_url($url, PHP_URL_SCHEME) !== 'https' || parse_url($url, PHP_URL_USER) || parse_url($url, PHP_URL_PASS)) {
+            reply(503, ['error'=>'app_download_unavailable','message'=>'APP 下载地址尚未配置，请稍后再试。']);
+        }
+        // Trust only the direct peer address. Never accept arbitrary X-Forwarded-For
+        // values here: clients can forge them and bypass IP-based throttling.
+        $ip = (string)($_SERVER['REMOTE_ADDR'] ?? 'unknown');
+        $identity = hash('sha256', $ip);
+        if (!yscat_api_rate_limit('app-download', $identity)) {
+            header('Retry-After: 60');
+            reply(429, ['error'=>'rate_limited','message'=>'下载请求过于频繁，请稍后再试。']);
+        }
+        yscat_store_update(static function (&$state): void {
+            $stats = is_array($state['app_download_stats'] ?? null) ? $state['app_download_stats'] : [];
+            $stats['total'] = (int)($stats['total'] ?? 0) + 1;
+            $today = gmdate('Y-m-d');
+            $daily = is_array($stats['daily'] ?? null) ? $stats['daily'] : [];
+            $daily[$today] = (int)($daily[$today] ?? 0) + 1;
+            $stats['daily'] = array_slice($daily, -30, null, true);
+            $stats['updatedAt'] = time();
+            $state['app_download_stats'] = $stats;
+        });
+        if (ob_get_level()) ob_clean();
+        header('Cache-Control: no-store, private');
+        header('Referrer-Policy: no-referrer');
+        header('X-Robots-Tag: noindex, nofollow');
+        header('Location: ' . $url, true, 302);
+        exit;
+    }
     if (PHP_VERSION_ID < 70200) reply(503, ['error'=>'php_version_unsupported']);
     try {
         yscat_store_paths();
