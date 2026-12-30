@@ -1,83 +1,15 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>影视详情 - 影视猫</title>
-  <meta name="description" content="影视内容详情：海报、评分、主演与简介，影视猫聚合入口。" />
-  <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="影视猫" />
-  <meta property="og:title" content="影视详情 - 影视猫" />
-  <meta property="og:description" content="影视内容详情：海报、评分、主演与简介，影视猫聚合入口。" />
-  <meta property="og:url" content="https://yscat.cc/xq.html" />
-  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1" />
-  <!-- app.js 在取得有效影片详情后，将 canonical 更新为对应影片 ID。 -->
-  <link rel="canonical" href="https://yscat.cc/xq.html" />
-  <link rel="stylesheet" href="assets/css/style.css?v=0.1.49" />
-
-  <!-- 影片结构化数据由 app.js 在成功取得真实详情后生成。 -->
-
-<link rel="stylesheet" href="assets/css/detail-layout.css?v=0.1.25" />  <link rel="icon" type="image/svg+xml" href="assets/img/yscat-logo.svg" />
-  <link rel="apple-touch-icon" href="assets/img/yscat-logo.svg" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,follow">
+  <title>正在打开影片详情 - 影视猫</title>
+  <meta http-equiv="refresh" content="0;url=detail.php">
 </head>
 <body>
-
-  <!-- ========== 模块 1：头部导航 ========== -->
-  <header class="site-header">
-    <div class="container header-inner">
-      <a class="brand" href="index.html">
-        <img class="brand-logo" src="assets/img/yscat-logo.svg" alt="" width="38" height="38" /> 影视猫
-      </a>
-      <nav class="main-nav" aria-label="主导航">
-        <a href="index.html">首页</a>
-        <a href="https://ysmao.cc/vodtype/2.html">电视剧</a>
-        <a href="https://ysmao.cc/vodtype/1.html">电影</a>
-        <a href="https://ysmao.cc/vodtype/4.html">动漫</a>
-        <a href="https://ysmao.cc/vodtype/29.html">短剧</a>
-        <a href="https://ysmao.cc/vodtype/3.html">综艺</a>
-        <a href="https://yscat.cc/library.php">影视片库</a>
-      </nav>
-    </div>
-  </header>
-
-  <main class="detail-page">
-    <div class="detail-shell" id="detail-root">
-      <div class="detail-backdrop" id="detail-backdrop" aria-hidden="true"></div>
-      <div class="container detail-content">
-        <nav class="detail-breadcrumb" aria-label="当前位置"><a href="index.html">首页</a><span>/</span><span>影片详情</span></nav>
-        <section class="detail-hero">
-          <div class="detail-poster-wrap"><div class="detail-poster" id="detail-poster"></div></div>
-          <div class="detail-info">
-            
-            <h1 class="detail-title" id="detail-title">正在加载影片信息…</h1>
-            
-            <div class="detail-facts"><div class="detail-fact"><span>主演</span><strong id="detail-cast">正在获取演职员信息…</strong></div></div>
-            <div class="detail-actions">
-              <a class="detail-play-btn" id="detail-play" href="#"><span aria-hidden="true">▶</span> 立即播放</a>
-              <a class="detail-back-btn" href="api/index.php?route=app/download" rel="nofollow">下载 APP</a>
-            </div>
-            
-          </div>
-        </section>
-        <aside id="detail-sidebar" hidden><h2>猜你喜欢</h2><div id="detail-side-list"></div></aside><section class="detail-description">
-          <div class="detail-section-heading"><h2>剧情简介</h2></div>
-          <p class="detail-desc" id="detail-desc">正在从内容源获取影片资料，请稍候…</p><button type="button" class="detail-expand" hidden>展开全部</button>
-        </section><section id="detail-related" hidden><h2>相关推荐</h2><div id="detail-related-list"></div></section>
-      </div>
-    </div>
-
-    <!-- 空状态：记录与接口都未取到内容时 -->
-    <div class="empty-state" id="detail-empty" style="display:none;">
-      <div class="empty-icon">🎬</div>
-      <div>未找到该内容，请返回首页重新搜索</div>
-    </div>
-  </main>
-
-  <footer class="site-footer">
-    <div class="container">影视猫 · 影视内容聚合入口 · 本站提供搜索与分类导航，详情与播放跳转至对应内容站点</div>
-  </footer>
-
-  <script src="assets/js/app.js?v=0.1.49"></script>
-  <script type="module" src="assets/js/public-config.js?v=0.1.25"></script>
+  <p>正在打开新版影片详情…</p>
+  <p><a href="detail.php">如果页面没有自动跳转，请点击这里</a></p>
+  <script>location.replace("detail.php" + location.search + location.hash);</script>
 </body>
 </html>
