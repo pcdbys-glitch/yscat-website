@@ -30,12 +30,18 @@
       overlay.classList.remove("is-hiding");
       keywordNode.textContent = "“" + keyword + "”";
       this.stage(message);
-      requestAnimationFrame(() => overlay.classList.add("is-visible"));
+      requestAnimationFrame(() => { if (!overlay.hidden && !overlay.classList.contains("is-hiding")) overlay.classList.add("is-visible"); });
     },
     stage(message) {
       if (!overlay) return;
       heading.textContent = message;
       status.textContent = message === "正在搜寻精彩内容" ? "正在匹配影片信息与海报" : "请稍候";
+    },
+    reset() {
+      clearTimeout(hideTimer);
+      if (!overlay) return;
+      overlay.hidden = true;
+      overlay.classList.remove("is-visible", "is-hiding");
     },
     hide() {
       if (!overlay) return;
@@ -48,4 +54,5 @@
       }, 340);
     }
   };
+  window.addEventListener("pageshow", () => window.YSCatSearchAnimation.reset());
 })();
