@@ -23,7 +23,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = '下载地址必须是有效的 HTTPS URL，不能包含账号密码或控制字符。';
     } else {
         try {
-            $enabled = array_values(array_intersect(['ghproxy','ghfast','ghproxynet'], is_array($_POST['mirrors'] ?? null) ? $_POST['mirrors'] : []));
+            $enabled = array_values(array_intersect(['ghproxy','ghfast','ghproxynet','hkhub'], is_array($_POST['mirrors'] ?? null) ? $_POST['mirrors'] : []));
             if ($enabled && !preg_match('~^https://github\\.com/pcdbys-glitch/[^/]+/releases/(?:download/[^/]+|latest/download)/[^/?#]+\\.apk(?:[?#].*)?$~iD', $posted)) throw new RuntimeException('镜像仅支持本账号 GitHub Release APK 直链');
             yscat_store_set('app_download', ['url'=>$posted, 'mirrors'=>$enabled, 'updatedAt'=>time()]);
             go('app-download.php?saved=1');
@@ -56,7 +56,8 @@ layout('APP 下载管理', function () use ($url, $error, $stats, $mirrors) {
         'direct' => ['label'=>'GitHub 原始线路','prefix'=>''],
         'ghproxy' => ['label'=>'GH-Proxy','prefix'=>'https://gh-proxy.com/'],
         'ghfast' => ['label'=>'GHFast','prefix'=>'https://ghfast.top/'],
-        'ghproxynet' => ['label'=>'GHProxy.net','prefix'=>'https://ghproxy.net/']
+        'ghproxynet' => ['label'=>'GHProxy.net','prefix'=>'https://ghproxy.net/'],
+        'hkhub' => ['label'=>'香港节点（HK GH-Proxy）','prefix'=>'https://hk.gh-proxy.org/']
     ];
     echo '<div id="mirror-check-list">';
     foreach ($targets as $key=>$item) {
@@ -70,7 +71,7 @@ layout('APP 下载管理', function () use ($url, $error, $stats, $mirrors) {
     echo '<p class="admin-hint">说明：浏览器跨域策略通常会隐藏第三方站点的 HTTP 状态码和响应内容。检测成功表示管理员当前网络已与目标地址建立请求响应，不等于已验证 APK 内容或所有用户都能访问。结果只保留在当前管理页面，不写入服务器。</p>';
     echo '<div class="admin-section-title">下载加速线路</div>';
     echo '<p>勾选需要用于用户下载的镜像：</p>';
-    foreach (['ghproxy'=>'GH-Proxy','ghfast'=>'GHFast','ghproxynet'=>'GHProxy.net'] as $key=>$label) echo '<label><input type="checkbox" name="mirrors[]" value="'.$key.'" '.(in_array($key,$mirrors,true)?'checked':'').'> '.htmlspecialchars($label, ENT_QUOTES, 'UTF-8').'</label><br>';
+    foreach (['ghproxy'=>'GH-Proxy','ghfast'=>'GHFast','ghproxynet'=>'GHProxy.net','hkhub'=>'香港节点（HK GH-Proxy）'] as $key=>$label) echo '<label><input type="checkbox" name="mirrors[]" value="'.$key.'" '.(in_array($key,$mirrors,true)?'checked':'').'> '.htmlspecialchars($label, ENT_QUOTES, 'UTF-8').'</label><br>';
     echo '<p class="admin-hint">下载时按启用的线路进行跳转，原始 GitHub 地址保留为兜底。用户下载不会触发线路检测。</p>';
     button('保存下载设置');
     echo '</form>';
@@ -85,7 +86,8 @@ layout('APP 下载管理', function () use ($url, $error, $stats, $mirrors) {
         direct: '',
         ghproxy: 'https://gh-proxy.com/',
         ghfast: 'https://ghfast.top/',
-        ghproxynet: 'https://ghproxy.net/'
+        ghproxynet: 'https://ghproxy.net/',
+        hkhub: 'https://hk.gh-proxy.org/'
       };
       const results = [...form.querySelectorAll('.mirror-check-result')];
       const resetResults = () => results.forEach(el => { el.textContent = '未检测'; el.removeAttribute('data-state'); });
@@ -107,30 +109,60 @@ layout('APP 下载管理', function () use ($url, $error, $stats, $mirrors) {
         result.dataset.state = 'checking';
         const started = performance.now();
         const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 10000);
+        const timeout = setTimeout(() => controller.abort(), 12000);
         try {
-          const response = await fetch(target, {
-            method: 'GET',
-            mode: 'no-cors',
-            credentials: 'omit',
-            redirect: 'follow',
-            cache: 'no-store',
-            headers: {'Range': 'bytes=0-3'},
-            signal: controller.signal
-          });
-          const elapsed = Math.round(performance.now() - started);
-          if (response.type === 'opaque') {
-            result.textContent = '网络请求已响应（HTTP 状态码受跨域限制）· ' + elapsed + ' ms';
-            result.dataset.state = 'reachable';
-          } else if (response.ok || response.status === 206) {
-            result.textContent = '可访问 · HTTP ' + response.status + ' · ' + elapsed + ' ms';
+          let response;
+          let ttfb;
+          let transferred = 0;
+          let speed = '';
+          try {
+            response = await fetch(target, {
+              method: 'GET',
+              mode: 'cors',
+              credentials: 'omit',
+              redirect: 'follow',
+              cache: 'no-store',
+              headers: {'Range': 'bytes=0-1048575'},
+              signal: controller.signal
+            });
+            ttfb = Math.round(performance.now() - started);
+            if (!response.ok && response.status !== 206) {
+              result.textContent = 'HTTP ' + response.status + ' · 首响应 ' + ttfb + ' ms';
+              result.dataset.state = 'error';
+              return;
+            }
+            if (response.body) {
+              const reader = response.body.getReader();
+              const bodyStarted = performance.now();
+              while (transferred < 1048576) {
+                const part = await reader.read();
+                if (part.done) break;
+                transferred += part.value.byteLength;
+                if (transferred >= 1048576) { await reader.cancel(); break; }
+              }
+              const seconds = Math.max((performance.now() - bodyStarted) / 1000, 0.001);
+              if (transferred > 0) speed = ' · 传输约 ' + (transferred / 1048576 / seconds).toFixed(2) + ' MB/s';
+            }
+            result.textContent = '可访问 · HTTP ' + response.status + ' · 首响应 ' + ttfb + ' ms' + speed;
             result.dataset.state = 'ok';
-          } else {
-            result.textContent = 'HTTP ' + response.status + ' · ' + elapsed + ' ms';
-            result.dataset.state = 'error';
+          } catch (corsError) {
+            if (corsError && corsError.name === 'AbortError') throw corsError;
+            const fallbackStarted = performance.now();
+            response = await fetch(target, {
+              method: 'GET',
+              mode: 'no-cors',
+              credentials: 'omit',
+              redirect: 'follow',
+              cache: 'no-store',
+              headers: {'Range': 'bytes=0-0'},
+              signal: controller.signal
+            });
+            ttfb = Math.round(performance.now() - fallbackStarted);
+            result.textContent = '网络已响应（状态码/测速受跨域限制）· 首响应约 ' + ttfb + ' ms';
+            result.dataset.state = 'reachable';
           }
         } catch (error) {
-          result.textContent = error && error.name === 'AbortError' ? '检测超时（10 秒）' : '连接失败或被浏览器网络策略拦截';
+          result.textContent = error && error.name === 'AbortError' ? '检测超时（12 秒）' : '连接失败或被浏览器网络策略拦截';
           result.dataset.state = 'error';
         } finally {
           clearTimeout(timeout);
