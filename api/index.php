@@ -171,7 +171,7 @@ try {
         $enabled = is_array($source['mirrors'] ?? null) ? $source['mirrors'] : [];
         $line = $_GET['line'] ?? ($enabled[0] ?? 'direct');
         if (!is_string($line)) $line = 'direct';
-        $githubApk = (bool)preg_match('~^https://github\.com/pcdbys-glitch/[^/]+/releases/download/[^/]+/[^/?#]+\.apk(?:[?#].*)?$~iD', $url);
+        $githubApk = (bool)preg_match('~^https://github\.com/pcdbys-glitch/[^/]+/releases/(?:download/[^/]+|latest/download)/[^/?#]+\.apk(?:[?#].*)?$~iD', $url);
         if ($line !== 'direct' && $githubApk && isset($mirrors[$line]) && in_array($line, $enabled, true)) $url = $mirrors[$line].$url;
         // Trust only the direct peer address. Never accept arbitrary X-Forwarded-For
         // values here: clients can forge them and bypass IP-based throttling.
