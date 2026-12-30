@@ -168,6 +168,10 @@ try {
             reply(503, ['error'=>'app_download_unavailable','message'=>'APP 下载地址尚未配置，请稍后再试。']);
         }
         $mirrors = ['ghproxy'=>'https://gh-proxy.com/', 'ghfast'=>'https://ghfast.top/', 'ghproxynet'=>'https://ghproxy.net/', 'hkhub'=>'https://hk.gh-proxy.org/'];
+        $customPrefix = is_array($source) && is_string($source['customMirror'] ?? null) ? trim($source['customMirror']) : '';
+        if ($customPrefix !== '' && filter_var($customPrefix, FILTER_VALIDATE_URL) && parse_url($customPrefix, PHP_URL_SCHEME) === 'https' && !parse_url($customPrefix, PHP_URL_USER) && !parse_url($customPrefix, PHP_URL_PASS) && !parse_url($customPrefix, PHP_URL_QUERY) && !parse_url($customPrefix, PHP_URL_FRAGMENT)) {
+            $mirrors['custom'] = rtrim($customPrefix, '/') . '/';
+        }
         $enabled = is_array($source['mirrors'] ?? null) ? $source['mirrors'] : [];
         $line = $_GET['line'] ?? ($enabled[0] ?? 'direct');
         if (!is_string($line)) $line = 'direct';
