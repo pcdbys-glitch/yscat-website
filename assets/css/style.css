@@ -1270,3 +1270,9 @@ button, input, textarea, select { font: inherit; }
   .detail-page .app-download-copy small{font-size:9px}
 }
 @media(prefers-reduced-motion:reduce){.detail-page .app-download-btn,.detail-page .app-download-btn:before{transition:none}}
+
+/* Manual hot poster interaction: horizontal gestures belong to the carousel. */
+#hot-posters.hot-marquee { touch-action:pan-y; }
+#hot-posters.hot-marquee.is-dragging { cursor:grabbing; user-select:none; }
+#hot-posters.hot-marquee.is-dragging .hot-track > .poster-card { pointer-events:none; }
+#hot-posters.hot-marquee .hot-track img { -webkit-user-drag:none; }
