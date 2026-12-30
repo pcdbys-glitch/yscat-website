@@ -23,6 +23,8 @@ jobs:
           extensions: mbstring
       - name: Frontend inline search regression test
         run: node tests/search-flow.test.js
+      - name: Legacy page migration regression test
+        run: node tests/legacy-entrypoints.test.js
       - name: Poster URL regression test
         run: php tests/poster-url.test.php
       - name: Rate limit regression test
