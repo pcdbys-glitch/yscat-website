@@ -7,29 +7,9 @@ $saved = yscat_store_get('app_download', []);
 if (!is_array($saved)) $saved = [];
 $mirrors = is_array($saved['mirrors'] ?? null) ? $saved['mirrors'] : [];
 $url = is_string($saved['url'] ?? null) ? $saved['url'] : '';
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     checkCsrf();
-    if (($_POST['action'] ?? '') === 'check') {
-        $checkUrl = is_string($saved['url'] ?? null) ? $saved['url'] : '';
-        if (!preg_match('~^https://github\.com/pcdbys-glitch/[^/]+/releases/(?:download/[^/]+|latest/download)/[^/?#]+\.apk(?:[?#].*)?$~iD', $checkUrl)) {
-            $error = '请先保存本账号 GitHub Release APK 地址，再检测线路。';
-        } else {
-            $results = [];
-            foreach (['direct'=>'','ghproxy'=>'https://gh-proxy.com/','ghfast'=>'https://ghfast.top/','ghproxynet'=>'https://ghproxy.net/'] as $key=>$prefix) {
-                $start = microtime(true);
-                $ctx = stream_context_create(['http'=>['method'=>'GET','timeout'=>5,'follow_location'=>1,'max_redirects'=>6,'ignore_errors'=>true,'header'=>"Range: bytes=0-3\r\nUser-Agent: YSCat-Download-Check\r\nConnection: close\r\n"]]);
-                $fp = @fopen($prefix.$checkUrl, 'rb', false, $ctx);
-                $headers = $fp ? stream_get_meta_data($fp)['wrapper_data'] : [];
-                $status = 0;
-                foreach ($headers as $h) if (preg_match('~^HTTP/\S+ (\d{3})~', $h, $m)) $status = (int)$m[1];
-                $bytes = $fp ? fread($fp, 4) : '';
-                if ($fp) fclose($fp);
-                $results[$key] = ['ok'=>in_array($status,[200,206],true) && $bytes === "PK\x03\x04", 'status'=>$status, 'ms'=>(int)round((microtime(true)-$start)*1000)];
-            }
-            yscat_store_set('app_download_health',['urlHash'=>hash('sha256',$checkUrl),'checkedAt'=>time(),'results'=>$results]);
-            go('app-download.php?checked=1');
-        }
-    }
     $posted = $_POST['url'] ?? '';
     $posted = is_string($posted) ? trim($posted) : '';
     if ($posted !== '' && (
@@ -44,7 +24,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } else {
         try {
             $enabled = array_values(array_intersect(['ghproxy','ghfast','ghproxynet'], is_array($_POST['mirrors'] ?? null) ? $_POST['mirrors'] : []));
-            if ($enabled && !preg_match('~^https://github\.com/pcdbys-glitch/[^/]+/releases/(?:download/[^/]+|latest/download)/[^/?#]+\.apk(?:[?#].*)?$~iD', $posted)) throw new RuntimeException('镜像仅支持本账号 GitHub Release APK 直链');
+            if ($enabled && !preg_match('~^https://github\\.com/pcdbys-glitch/[^/]+/releases/(?:download/[^/]+|latest/download)/[^/?#]+\\.apk(?:[?#].*)?$~iD', $posted)) throw new RuntimeException('镜像仅支持本账号 GitHub Release APK 直链');
             yscat_store_set('app_download', ['url'=>$posted, 'mirrors'=>$enabled, 'updatedAt'=>time()]);
             go('app-download.php?saved=1');
         } catch (Throwable $e) {
@@ -52,12 +32,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $error = $e instanceof RuntimeException ? $e->getMessage() : '保存失败，请检查 storage/data 目录权限。';
         }
     }
+    $url = $posted;
+    $mirrors = array_values(array_intersect(['ghproxy','ghfast','ghproxynet'], is_array($_POST['mirrors'] ?? null) ? $_POST['mirrors'] : []));
 }
-$health = yscat_store_get('app_download_health', []);
-if (!is_array($health) || ($health['urlHash'] ?? '') !== hash('sha256',$url)) $health = [];
 $stats = yscat_store_get('app_download_stats', []);
 if (!is_array($stats)) $stats = [];
-layout('APP 下载管理', function () use ($url, $error, $stats, $mirrors, $health) {
+layout('APP 下载管理', function () use ($url, $error, $stats, $mirrors) {
     notice($error);
     if (isset($_GET['saved'])) echo '<p class="admin-success">APP 下载设置已保存。</p>';
     $total = (int)($stats['total'] ?? 0);
@@ -65,27 +45,99 @@ layout('APP 下载管理', function () use ($url, $error, $stats, $mirrors, $hea
     $today = (int)($daily[gmdate('Y-m-d')] ?? 0);
     echo '<div class="admin-section-title">下载入口统计</div>';
     echo '<div class="admin-intro">本站入口累计请求 <strong>'.number_format($total).'</strong> 次，今日 <strong>'.number_format($today).'</strong> 次。统计的是跳转请求，不代表 APK 实际下载完成次数。</div>';
-    echo '<form method="post" class="admin-form">';
+    echo '<form method="post" class="admin-form" id="app-download-form">';
     hiddenToken();
     field('url', 'APP 下载源 HTTPS 地址', $url, 'url');
-    echo '<p class="admin-hint">固定最新版本可填写 https://github.com/pcdbys-glitch/yscat-download/releases/latest/download/AppleTV.apk，发布新版本后无需手动更新。也可填写指定版本或 CDN 地址。保存为空会关闭下载入口。不要填写需要登录的网页地址。</p>';
-    echo '<p class="admin-hint">默认防刷：同一 IP 每 60 秒最多请求 5 次。可到「安全与限流」调整。本站使用 302 跳转，不代理文件，因此不会让 PHP 主机承担 APK 流量；但最终源地址会被浏览器看到，不能阻止用户复制公开地址。</p>';
-    echo '<div class="admin-section-title">线路检测</div>';
-    echo '<form method="post" class="admin-form">';
-    hiddenToken();
-    echo '<input type="hidden" name="action" value="check">';
-    if (!empty($health['checkedAt'])) echo '<p>上次检测：'.date('Y-m-d H:i:s',(int)$health['checkedAt']).'（服务器时间）</p>';
-    foreach (['direct'=>'GitHub 原始线路','ghproxy'=>'GH-Proxy','ghfast'=>'GHFast','ghproxynet'=>'GHProxy.net'] as $key=>$label) {
-        $result = $health['results'][$key] ?? null;
-        $status = !$result ? '未检测' : (!empty($result['ok']) ? '可用 · '.$result['ms'].' ms' : (($result['status'] ?? 0) ? '不可用 · HTTP '.$result['status'] : '连接失败或超时'));
-        echo '<p>'.htmlspecialchars($label,ENT_QUOTES,'UTF-8').'：<strong style="color:'.(!$result?'#777':(!empty($result['ok'])?'#16803d':'#c62828')).'">'.htmlspecialchars($status,ENT_QUOTES,'UTF-8').'</strong></p>';
+    echo '<p class="admin-hint">固定最新版本可填写 https://github.com/pcdbys-glitch/yscat-download/releases/latest/download/AppleTV.apk，发布新版本后无需手动更新。保存为空会关闭下载入口。也可填写指定版本或 CDN 地址。</p>';
+    echo '<p class="admin-hint">本站使用 302 跳转，不代理文件，因此不会让 PHP 主机承担 APK 流量。</p>';
+    echo '<div class="admin-section-title">镜像连通性检测</div>';
+    echo '<p class="admin-hint">检测完全由当前管理员浏览器发起，目标站点直接收到管理员设备的请求，不经过本站服务器。每条线路需要手动点击检测；不会在打开页面、保存设置或用户下载时自动检测。跨域限制可能导致浏览器无法读取 HTTP 状态码，遇到这种情况会如实标记为“网络已响应，状态码不可读取”，不会误报为完全可用。</p>';
+    $targets = [
+        'direct' => ['label'=>'GitHub 原始线路','prefix'=>''],
+        'ghproxy' => ['label'=>'GH-Proxy','prefix'=>'https://gh-proxy.com/'],
+        'ghfast' => ['label'=>'GHFast','prefix'=>'https://ghfast.top/'],
+        'ghproxynet' => ['label'=>'GHProxy.net','prefix'=>'https://ghproxy.net/']
+    ];
+    echo '<div id="mirror-check-list">';
+    foreach ($targets as $key=>$item) {
+        echo '<div class="admin-mirror-check" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0;padding:10px;border:1px solid #e5e7eb;border-radius:8px">';
+        echo '<strong style="min-width:120px">'.htmlspecialchars($item['label'],ENT_QUOTES,'UTF-8').'</strong>';
+        echo '<button type="button" class="admin-btn mirror-check-button" data-mirror="'.htmlspecialchars($key,ENT_QUOTES,'UTF-8').'">检测</button>';
+        echo '<span class="mirror-check-result" data-result="'.htmlspecialchars($key,ENT_QUOTES,'UTF-8').'" aria-live="polite">未检测</span>';
+        echo '</div>';
     }
-    echo '<p class="admin-hint">检测从网站服务器发起，读取 APK 文件头并验证 ZIP 签名，不下载完整文件。耗时不代表用户手机的实际速度。</p>';
-    button('检测线路');
-    echo '</form>';
-    echo '<p>下载加速线路（仅限 pcdbys-glitch 仓库的 Release APK 直链）：</p>';
+    echo '</div>';
+    echo '<p class="admin-hint">说明：浏览器跨域策略通常会隐藏第三方站点的 HTTP 状态码和响应内容。检测成功表示管理员当前网络已与目标地址建立请求响应，不等于已验证 APK 内容或所有用户都能访问。结果只保留在当前管理页面，不写入服务器。</p>';
+    echo '<div class="admin-section-title">下载加速线路</div>';
+    echo '<p>勾选需要用于用户下载的镜像：</p>';
     foreach (['ghproxy'=>'GH-Proxy','ghfast'=>'GHFast','ghproxynet'=>'GHProxy.net'] as $key=>$label) echo '<label><input type="checkbox" name="mirrors[]" value="'.$key.'" '.(in_array($key,$mirrors,true)?'checked':'').'> '.htmlspecialchars($label, ENT_QUOTES, 'UTF-8').'</label><br>';
-    echo '<p class="admin-hint">启用后按上方顺序跳转；原始 GitHub 直链保留。第三方镜像由独立服务运营，无法保证速度或可用性。</p>';
+    echo '<p class="admin-hint">下载时按启用的线路进行跳转，原始 GitHub 地址保留为兜底。用户下载不会触发线路检测。</p>';
     button('保存下载设置');
     echo '</form>';
+    ?>
+    <script>
+    (() => {
+      const form = document.getElementById('app-download-form');
+      if (!form) return;
+      const urlInput = form.querySelector('input[name="url"]');
+      const buttons = [...form.querySelectorAll('.mirror-check-button')];
+      const endpoints = {
+        direct: '',
+        ghproxy: 'https://gh-proxy.com/',
+        ghfast: 'https://ghfast.top/',
+        ghproxynet: 'https://ghproxy.net/'
+      };
+      const results = [...form.querySelectorAll('.mirror-check-result')];
+      const resetResults = () => results.forEach(el => { el.textContent = '未检测'; el.removeAttribute('data-state'); });
+      urlInput.addEventListener('input', resetResults);
+      const isValidApkUrl = value =>
+        /^https:\/\/github\.com\/pcdbys-glitch\/[^/]+\/releases\/(?:download\/[^/]+|latest\/download)\/[^/?#]+\.apk(?:[?#].*)?$/i.test(value);
+      buttons.forEach(button => button.addEventListener('click', async () => {
+        const key = button.dataset.mirror;
+        const result = form.querySelector('[data-result="' + key + '"]');
+        const source = urlInput.value.trim();
+        if (!isValidApkUrl(source)) {
+          result.textContent = '请填写有效的本账号 GitHub Release APK 直链';
+          result.dataset.state = 'error';
+          return;
+        }
+        const target = endpoints[key] + source;
+        buttons.forEach(b => { b.disabled = true; });
+        result.textContent = '正在从管理员设备检测…';
+        result.dataset.state = 'checking';
+        const started = performance.now();
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 10000);
+        try {
+          const response = await fetch(target, {
+            method: 'GET',
+            mode: 'no-cors',
+            credentials: 'omit',
+            redirect: 'follow',
+            cache: 'no-store',
+            headers: {'Range': 'bytes=0-3'},
+            signal: controller.signal
+          });
+          const elapsed = Math.round(performance.now() - started);
+          if (response.type === 'opaque') {
+            result.textContent = '网络请求已响应（HTTP 状态码受跨域限制）· ' + elapsed + ' ms';
+            result.dataset.state = 'reachable';
+          } else if (response.ok || response.status === 206) {
+            result.textContent = '可访问 · HTTP ' + response.status + ' · ' + elapsed + ' ms';
+            result.dataset.state = 'ok';
+          } else {
+            result.textContent = 'HTTP ' + response.status + ' · ' + elapsed + ' ms';
+            result.dataset.state = 'error';
+          }
+        } catch (error) {
+          result.textContent = error && error.name === 'AbortError' ? '检测超时（10 秒）' : '连接失败或被浏览器网络策略拦截';
+          result.dataset.state = 'error';
+        } finally {
+          clearTimeout(timeout);
+          buttons.forEach(b => { b.disabled = false; });
+        }
+      }));
+    })();
+    </script>
+    <?php
 }, true);
