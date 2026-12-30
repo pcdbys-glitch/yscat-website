@@ -23,3 +23,9 @@
 /* Search button keeps its label on one line on narrow screens. */
 .search-box .search-btn{flex:0 0 auto;white-space:nowrap;word-break:keep-all;min-width:max-content;line-height:1}
 @media(max-width:480px){.search-box .search-btn{padding-inline:16px}.search-box input{min-width:0;flex:1 1 auto}}
+
+/* Explicit flex sizing prevents busy text from wrapping on narrow phones. */
+.search-box{min-width:0}
+.search-box .search-btn,.search-box .search-btn:disabled{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;white-space:nowrap!important;word-break:normal!important;overflow-wrap:normal!important;width:auto;min-width:76px;line-height:1;box-sizing:border-box}
+.search-box input{min-width:0;width:0;flex:1 1 0%}
+@media(max-width:480px){.search-box .search-btn,.search-box .search-btn:disabled{min-width:76px;padding-inline:12px}}
