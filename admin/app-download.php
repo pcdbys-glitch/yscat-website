@@ -17,14 +17,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $results = [];
             foreach (['direct'=>'','ghproxy'=>'https://gh-proxy.com/','ghfast'=>'https://ghfast.top/','ghproxynet'=>'https://ghproxy.net/'] as $key=>$prefix) {
                 $start = microtime(true);
-                $ctx = stream_context_create(['http'=>['method'=>'GET','timeout'=>5,'follow_location'=>1,'max_redirects'=>6,'ignore_errors'=>true,'header'=>"Range: bytes=0-3\\r\\nUser-Agent: YSCat-Download-Check\\r\\nConnection: close\\r\\n"]]);
+                $ctx = stream_context_create(['http'=>['method'=>'GET','timeout'=>5,'follow_location'=>1,'max_redirects'=>6,'ignore_errors'=>true,'header'=>"Range: bytes=0-3\r\nUser-Agent: YSCat-Download-Check\r\nConnection: close\r\n"]]);
                 $fp = @fopen($prefix.$checkUrl, 'rb', false, $ctx);
                 $headers = $fp ? stream_get_meta_data($fp)['wrapper_data'] : [];
                 $status = 0;
-                foreach ($headers as $h) if (preg_match('~^HTTP/\\S+ (\\d{3})~', $h, $m)) $status = (int)$m[1];
+                foreach ($headers as $h) if (preg_match('~^HTTP/\S+ (\d{3})~', $h, $m)) $status = (int)$m[1];
                 $bytes = $fp ? fread($fp, 4) : '';
                 if ($fp) fclose($fp);
-                $results[$key] = ['ok'=>in_array($status,[200,206],true) && $bytes === "PK\\x03\\x04", 'status'=>$status, 'ms'=>(int)round((microtime(true)-$start)*1000)];
+                $results[$key] = ['ok'=>in_array($status,[200,206],true) && $bytes === "PK\x03\x04", 'status'=>$status, 'ms'=>(int)round((microtime(true)-$start)*1000)];
             }
             yscat_store_set('app_download_health',['urlHash'=>hash('sha256',$checkUrl),'checkedAt'=>time(),'results'=>$results]);
             go('app-download.php?checked=1');
