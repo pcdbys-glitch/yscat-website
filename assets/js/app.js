@@ -378,19 +378,6 @@ function initAutoScroll(box) {
     delete box._destroyAutoScroll;
   };
 }
-// 委托记录点击
-function bindRecentTrack(containerId) {
-  const box = document.getElementById(containerId);
-  if (!box) return;
-  box.addEventListener("click", (e) => {
-    const card = e.target.closest(".poster-card");
-    if (!card) return;
-    const id = card.dataset.id;
-    const item = loadRecent().find((it) => String(it.id) === String(id));
-    if (item) pushRecent(item);
-  });
-}
-
 // ---------- 首页 ----------
 function validHomeItems(items) {
   if (!Array.isArray(items)) return [];
@@ -661,12 +648,6 @@ function initSearch() {
     if (countEl) countEl.textContent = `“${kw}” 的搜索结果（${list.length} 条）`;
     if (emptyText) emptyText.textContent = `没有找到与「${kw}」相关的内容，换个剧名试试`;
   }
-  function clearResults() {
-    currentList = [];
-    grid.replaceChildren();
-    if (countEl) countEl.textContent = "";
-    if (emptyEl) emptyEl.style.display = "none";
-  }
   bindSearchSubmit(form, input, setMsg, (kw, items) => {
     setMsg("");
     renderResults(items, kw);
@@ -893,18 +874,3 @@ document.addEventListener("DOMContentLoaded",()=>{
  const ro=new ResizeObserver(refresh);ro.observe(desc.parentElement);refresh();
 });
 
-async function loadDetailRecommendations(id){
- const side=document.getElementById("detail-sidebar"),related=document.getElementById("detail-related");
- if(!side||!related)return;
- try{
-  const r=await fetch("api/index.php?route=recommend",{cache:"no-store"});if(!r.ok)return;
-  const d=await r.json(),seen=new Set([String(id)]);
-  const items=(Array.isArray(d.items)?d.items:[]).filter(x=>{const k=String(x&&x.id||"");if(!/^[1-9][0-9]{0,15}$/.test(k)||!String(x.title||"").trim()||seen.has(k))return false;seen.add(k);return true;}).slice(0,9);
-  function card(x){const a=document.createElement("a");a.className="recommend-card";a.dataset.id=String(x.id);a.href=detailUrl(x);a.title=x.title;const p=document.createElement("div");p.className="recommend-poster";p.appendChild(createPosterImage(x));const t=document.createElement("div");t.className="recommend-title";t.textContent=x.title;a.append(p,t);return a;}
-  const upper=items.slice(0,3),lower=items.slice(3);
-  document.getElementById("detail-side-list").replaceChildren(...upper.map(card));
-  document.getElementById("detail-related-list").replaceChildren(...(lower.length?lower:upper).map(card));
-  side.hidden=upper.length<3||lower.length===0;related.hidden=!items.length;
- }catch(_){}
-}
-document.addEventListener("DOMContentLoaded",()=>{const id=getQueryParam("id");if(document.getElementById("detail-root")&&/^[1-9][0-9]{0,15}$/.test(id))loadDetailRecommendations(id);});
