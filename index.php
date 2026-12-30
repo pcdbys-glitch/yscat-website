@@ -83,8 +83,8 @@ if ($home['hotEnabled']) {
   <meta name="twitter:description" content="搜索电视剧、电影、动漫、短剧与综艺，发现感兴趣的影视作品。" />
   <meta name="twitter:card" content="summary_large_image" />
 
-  <link rel="stylesheet" href="assets/css/style.css?v=0.1.57" />
-  <link rel="stylesheet" href="assets/css/search-animation.css" />
+  <link rel="stylesheet" href="assets/css/style.css?v=0.1.60" />
+  <link rel="stylesheet" href="assets/css/search-animation.css?v=0.1.60" />
 
   <!-- 结构化数据：站点 + 站点内搜索动作 -->
   <script type="application/ld+json">
@@ -263,8 +263,8 @@ if ($home['hotEnabled']) {
     <div class="container">影视猫 · 影视内容聚合入口 · <a href="library.php">浏览影视片库</a> · 本站提供搜索与分类导航，详情与播放跳转至对应内容站点</div>
   </footer>
 
-  <script src="assets/js/search-animation.js"></script>
-  <script src="assets/js/app.js?v=0.1.57"></script>
+  <script src="assets/js/search-animation.js?v=0.1.60"></script>
+  <script src="assets/js/app.js?v=0.1.60"></script>
   <script type="module" src="assets/js/public-config.js"></script>
 </body>
 </html>
