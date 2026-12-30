@@ -73,7 +73,7 @@ $detailUrl = $validId ? 'https://ysmao.cc/xq/' . rawurlencode($id) . '.html' : '
   <meta name="twitter:title" content="<?= $escape($pageTitle) ?>" />
   <meta name="twitter:description" content="<?= $escape($description) ?>" />
   <?php if ($schemaJson !== ''): ?><script type="application/ld+json"><?= $schemaJson ?></script><script type="application/ld+json"><?= $breadcrumbSchema ?></script><?php endif; ?>
-  <link rel="stylesheet" href="assets/css/style.css?v=0.1.60" />
+  <link rel="stylesheet" href="assets/css/style.css?v=0.1.66" />
   <link rel="stylesheet" href="assets/css/detail-layout.css?v=0.1.53" />
   <link rel="icon" type="image/svg+xml" href="assets/img/yscat-logo.svg" />
   <link rel="apple-touch-icon" href="assets/img/yscat-logo.svg" />
@@ -105,7 +105,7 @@ $detailUrl = $validId ? 'https://ysmao.cc/xq/' . rawurlencode($id) . '.html' : '
             <div class="detail-facts"><div class="detail-fact"><span>主演</span><strong id="detail-cast"><?= $escape($cast) ?></strong></div></div>
             <div class="detail-actions">
               <a class="detail-play-btn" id="detail-play" href="<?= $escape($detailUrl) ?>"><span aria-hidden="true">▶</span> 立即播放</a>
-              <a class="detail-back-btn" href="api/index.php?route=app/download" rel="nofollow">下载 APP</a>
+              <a class="detail-back-btn app-download-btn" href="api/index.php?route=app/download" rel="nofollow" aria-label="下载影视猫 APP"><span class="app-download-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M7.5 2.75h9A1.75 1.75 0 0 1 18.25 4.5v15A1.75 1.75 0 0 1 16.5 21.25h-9A1.75 1.75 0 0 1 5.75 19.5v-15A1.75 1.75 0 0 1 7.5 2.75Z" stroke="currentColor" stroke-width="1.7"/><path d="M12 7.25v7m0 0 2.6-2.6M12 14.25l-2.6-2.6M10 18h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="app-download-copy"><strong>下载 APP</strong><small>官方客户端 · 一键获取</small></span><span class="app-download-arrow" aria-hidden="true">↗</span></a>
 
             </div>
           </div>
