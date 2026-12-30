@@ -68,3 +68,5 @@ jobs:
             --title "$RELEASE_TAG" \
             --target "$GITHUB_SHA" \
             --generate-notes
+
+# Trigger publishing the already validated VERSION package.
