@@ -574,7 +574,6 @@ function setSubmitBusy(btn, busy, busyText) {
 function bindSearchSubmit(form, input, setMsg, onSuccess, onStart) {
   let searching = false;
   window.addEventListener("pageshow", (event) => {
-    if (!event.persisted) return;
     searching = false;
     const button = form.querySelector(".search-btn");
     setSubmitBusy(button, false);
