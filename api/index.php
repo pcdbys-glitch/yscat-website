@@ -167,7 +167,7 @@ try {
         if ($url === '' || !filter_var($url, FILTER_VALIDATE_URL) || parse_url($url, PHP_URL_SCHEME) !== 'https' || parse_url($url, PHP_URL_USER) || parse_url($url, PHP_URL_PASS)) {
             reply(503, ['error'=>'app_download_unavailable','message'=>'APP 下载地址尚未配置，请稍后再试。']);
         }
-        $mirrors = ['ghproxy'=>'https://gh-proxy.com/', 'ghfast'=>'https://ghfast.top/', 'ghproxynet'=>'https://ghproxy.net/'];
+        $mirrors = ['ghproxy'=>'https://gh-proxy.com/', 'ghfast'=>'https://ghfast.top/', 'ghproxynet'=>'https://ghproxy.net/', 'hkhub'=>'https://hk.gh-proxy.org/'];
         $enabled = is_array($source['mirrors'] ?? null) ? $source['mirrors'] : [];
         $line = $_GET['line'] ?? ($enabled[0] ?? 'direct');
         if (!is_string($line)) $line = 'direct';
