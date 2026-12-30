@@ -1,12 +1,13 @@
 # 影视猫网站
 
-影视猫是独立的影视搜索与导航站点，包含首页、搜索结果页、影片详情页和 PHP 管理后台。前台使用原生 HTML/CSS/JavaScript，后台与 API 使用 PHP 文件存储，不依赖 SQLite、MySQL 或 PDO 数据库。
+影视猫是独立的影视搜索与导航站点，包含首页、搜索结果页、影片详情页和 PHP 管理后台。前台使用 PHP 输出页面并配合原生 HTML/CSS/JavaScript，后台与 API 使用 PHP 文件存储，不依赖 SQLite、MySQL 或 PDO 数据库。
 
 ## 页面与请求流程
 
-- `index.html`：首页搜索入口、最近浏览和分类导航。
-- `search.html`：搜索结果页。首页通过同源 `sessionStorage` 一次性传递关键词，不把关键词写入 URL；搜索页只消费这次传递，任意 `?q=` 参数不会自动触发搜索。
-- `xq.html?id=影片ID`：影片详情页，从本站 API 获取影片信息；播放按钮跳转到主站对应影片详情。
+- `index.php`：正式首页，服务端输出首页内容、搜索入口、最近浏览与分类导航。
+- `search.php`：正式搜索结果页。首页通过同源 `sessionStorage` 一次性传递关键词，不把关键词写入 URL；搜索页只消费这次传递，任意 `?q=` 参数不会自动触发搜索。
+- `detail.php?id=影片ID`：正式影片详情页，由 PHP 输出影片信息；播放按钮跳转到主站对应影片详情。
+- `index.html` 与 `xq.html?id=影片ID`：旧版静态入口兼容页，分别转到 `index.php` 与 `detail.php`，保留旧链接可访问性。
 - `admin/`：PHP 管理后台。首次安装必须提供一次性安装密钥，创建管理员后可管理网站文字设置和搜索服务。
 - `api/index.php`：公开搜索/详情 API 与后台 JSON API。
 - `storage/data/state.php`：保存管理员凭据、网站设置、搜索设置和统计；目录由 PHP 首次请求时创建。
