@@ -74,7 +74,6 @@ $detailUrl = $validId ? 'https://ysmao.cc/xq/' . rawurlencode($id) . '.html' : '
   <meta name="twitter:description" content="<?= $escape($description) ?>" />
   <?php if ($schemaJson !== ''): ?><script type="application/ld+json"><?= $schemaJson ?></script><script type="application/ld+json"><?= $breadcrumbSchema ?></script><?php endif; ?>
   <link rel="stylesheet" href="assets/css/style.css?v=0.1.66" />
-  <link rel="stylesheet" href="assets/css/detail-layout.css?v=0.1.53" />
   <link rel="icon" type="image/svg+xml" href="assets/img/yscat-logo.svg" />
   <link rel="apple-touch-icon" href="assets/img/yscat-logo.svg" />
 </head>
