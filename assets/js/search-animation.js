@@ -54,5 +54,6 @@
       }, 340);
     }
   };
+  window.addEventListener("pagehide", () => window.YSCatSearchAnimation.reset());
   window.addEventListener("pageshow", () => window.YSCatSearchAnimation.reset());
 })();
