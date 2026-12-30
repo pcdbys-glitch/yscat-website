@@ -73,7 +73,7 @@ $detailUrl = $validId ? 'https://ysmao.cc/xq/' . rawurlencode($id) . '.html' : '
   <meta name="twitter:title" content="<?= $escape($pageTitle) ?>" />
   <meta name="twitter:description" content="<?= $escape($description) ?>" />
   <?php if ($schemaJson !== ''): ?><script type="application/ld+json"><?= $schemaJson ?></script><script type="application/ld+json"><?= $breadcrumbSchema ?></script><?php endif; ?>
-  <link rel="stylesheet" href="assets/css/style.css?v=0.1.57" />
+  <link rel="stylesheet" href="assets/css/style.css?v=0.1.60" />
   <link rel="stylesheet" href="assets/css/detail-layout.css?v=0.1.53" />
   <link rel="icon" type="image/svg+xml" href="assets/img/yscat-logo.svg" />
   <link rel="apple-touch-icon" href="assets/img/yscat-logo.svg" />
@@ -119,7 +119,7 @@ $detailUrl = $validId ? 'https://ysmao.cc/xq/' . rawurlencode($id) . '.html' : '
     <div class="empty-state" id="detail-empty" style="display:none;"><div class="empty-icon">🎬</div><div>未找到该内容，请返回首页重新搜索</div></div>
   </main>
   <footer class="site-footer"><div class="container">影视猫 · 影视内容聚合入口 · <a href="library.php">浏览影视片库</a> · 本站提供搜索与分类导航，详情与播放跳转至对应内容站点</div></footer>
-  <script src="assets/js/app.js?v=0.1.57"></script>
+  <script src="assets/js/app.js?v=0.1.60"></script>
   <script type="module" src="assets/js/public-config.js?v=0.1.53"></script>
 </body>
 </html>
