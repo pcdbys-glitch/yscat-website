@@ -318,7 +318,7 @@ function initAutoScroll(box) {
     clone.removeAttribute('data-rank');
     clone.setAttribute('aria-hidden', 'true');
     clone.setAttribute('tabindex', '-1');
-    clone.style.pointerEvents = 'none';
+    clone.style.pointerEvents = 'auto';
     clone.querySelectorAll('a,button,[tabindex]').forEach(el => el.setAttribute('tabindex', '-1'));
     clone.querySelectorAll('img').forEach(img => { img.loading = 'eager'; });
     track.appendChild(clone);
@@ -338,28 +338,80 @@ function initAutoScroll(box) {
     offset = cycleWidth > 0 ? offset % cycleWidth : 0;
     track.style.transform = `translate3d(${-offset}px,0,0)`;
   };
+  let hovered = false, activePointer = null, suppressClick = false;
+  const normalize = value => cycleWidth > 0 ? ((value % cycleWidth) + cycleWidth) % cycleWidth : 0;
+  const paint = () => { track.style.transform = `translate3d(${-offset}px,0,0)`; };
   const pause = () => { paused = true; lastTime = 0; };
   const resume = () => { paused = false; lastTime = 0; };
   const pauseBriefly = () => {
     pause();
     clearTimeout(resumeTimer);
-    resumeTimer = setTimeout(resume, 900);
+    resumeTimer = setTimeout(() => { if (!activePointer && !hovered) resume(); }, 1800);
   };
   function tick(now) {
     if (!paused && !document.hidden && !reduced.matches && cycleWidth > 0) {
-      if (lastTime) offset += AUTO_SCROLL_SPEED * Math.min(now - lastTime, 80) / 1000;
-      if (offset >= cycleWidth) offset -= cycleWidth;
-      track.style.transform = `translate3d(${-offset}px,0,0)`;
+      if (lastTime) offset = normalize(offset + AUTO_SCROLL_SPEED * Math.min(now - lastTime, 80) / 1000);
+      paint();
     }
     lastTime = (!paused && !document.hidden && !reduced.matches) ? now : 0;
     rafId = requestAnimationFrame(tick);
   }
-  listen(box, 'mouseenter', pause);
-  listen(box, 'mouseleave', resume);
-  listen(box, 'pointerdown', pause);
-  listen(box, 'pointerup', pauseBriefly);
-  listen(box, 'pointercancel', pauseBriefly);
-  listen(box, 'wheel', pauseBriefly, {passive:true});
+  const finishDrag = event => {
+    if (!activePointer || event.pointerId !== activePointer.id) return;
+    const wasDragging = activePointer.dragging;
+    activePointer = null;
+    box.classList.remove('is-dragging');
+    if (box.hasPointerCapture && box.hasPointerCapture(event.pointerId)) box.releasePointerCapture(event.pointerId);
+    if (wasDragging) {
+      suppressClick = true;
+      setTimeout(() => { suppressClick = false; }, 0);
+    }
+    pauseBriefly();
+  };
+  listen(box, 'pointerenter', event => {
+    if (event.pointerType === 'mouse') { hovered = true; pause(); }
+  });
+  listen(box, 'pointerleave', event => {
+    if (event.pointerType === 'mouse') { hovered = false; if (!activePointer) pauseBriefly(); }
+  });
+  listen(box, 'pointerdown', event => {
+    if (activePointer || event.button !== 0) return;
+    clearTimeout(resumeTimer);
+    pause();
+    activePointer = {id:event.pointerId, x:event.clientX, y:event.clientY, offset, dragging:false};
+  });
+  listen(box, 'pointermove', event => {
+    if (!activePointer || event.pointerId !== activePointer.id) return;
+    const dx = event.clientX - activePointer.x, dy = event.clientY - activePointer.y;
+    if (!activePointer.dragging) {
+      if (Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > 6) return;
+      if (Math.abs(dx) < 6 || Math.abs(dx) <= Math.abs(dy)) return;
+      activePointer.dragging = true;
+      box.classList.add('is-dragging');
+      if (box.setPointerCapture) box.setPointerCapture(event.pointerId);
+    }
+    if (event.cancelable) event.preventDefault();
+    offset = normalize(activePointer.offset - dx);
+    paint();
+  }, {passive:false});
+  listen(box, 'pointerup', finishDrag);
+  listen(box, 'pointercancel', finishDrag);
+  listen(box, 'lostpointercapture', finishDrag);
+  listen(box, 'click', event => {
+    if (!suppressClick) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    suppressClick = false;
+  }, true);
+  listen(box, 'wheel', event => {
+    const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : (event.shiftKey ? event.deltaY : 0);
+    if (!delta) return;
+    if (event.cancelable) event.preventDefault();
+    offset = normalize(offset + delta);
+    paint();
+    pauseBriefly();
+  }, {passive:false});
+  listen(box, 'dragstart', event => event.preventDefault());
   listen(document, 'visibilitychange', () => { lastTime = 0; });
   if (typeof reduced.addEventListener === 'function') listen(reduced, 'change', () => { lastTime = 0; });
   const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : null;
