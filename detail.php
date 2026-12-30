@@ -106,6 +106,7 @@ $detailUrl = $validId ? 'https://ysmao.cc/xq/' . rawurlencode($id) . '.html' : '
             <div class="detail-actions">
               <a class="detail-play-btn" id="detail-play" href="<?= $escape($detailUrl) ?>"><span aria-hidden="true">▶</span> 立即播放</a>
               <a class="detail-back-btn" href="api/index.php?route=app/download" rel="nofollow">下载 APP</a>
+              <details><summary>备用下载线路</summary><a href="api/index.php?route=app/download&amp;line=direct" rel="nofollow">GitHub 原始线路</a></details>
             </div>
           </div>
         </section>
