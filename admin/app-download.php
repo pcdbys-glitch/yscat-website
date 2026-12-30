@@ -23,7 +23,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } else {
         try {
             $enabled = array_values(array_intersect(['ghproxy','ghfast','ghproxynet'], is_array($_POST['mirrors'] ?? null) ? $_POST['mirrors'] : []));
-            if ($enabled && !preg_match('~^https://github\.com/pcdbys-glitch/[^/]+/releases/download/[^/]+/[^/?#]+\.apk(?:[?#].*)?$~iD', $posted)) throw new RuntimeException('镜像仅支持本账号 GitHub Release APK 直链');
+            if ($enabled && !preg_match('~^https://github\.com/pcdbys-glitch/[^/]+/releases/(?:download/[^/]+|latest/download)/[^/?#]+\.apk(?:[?#].*)?$~iD', $posted)) throw new RuntimeException('镜像仅支持本账号 GitHub Release APK 直链');
             yscat_store_set('app_download', ['url'=>$posted, 'mirrors'=>$enabled, 'updatedAt'=>time()]);
             go('app-download.php?saved=1');
         } catch (Throwable $e) {
@@ -45,7 +45,7 @@ layout('APP 下载管理', function () use ($url, $error, $stats, $mirrors) {
     echo '<form method="post" class="admin-form">';
     hiddenToken();
     field('url', 'APP 下载源 HTTPS 地址', $url, 'url');
-    echo '<p class="admin-hint">建议填写 GitHub Release 资产地址或支持签名 URL 的 CDN/对象存储地址。保存为空会关闭下载入口。不要填写需要登录的网页地址。</p>';
+    echo '<p class="admin-hint">固定最新版本可填写 https://github.com/pcdbys-glitch/yscat-download/releases/latest/download/AppleTV.apk，发布新版本后无需手动更新。也可填写指定版本或 CDN 地址。保存为空会关闭下载入口。不要填写需要登录的网页地址。</p>';
     echo '<p class="admin-hint">默认防刷：同一 IP 每 60 秒最多请求 5 次。可到「安全与限流」调整。本站使用 302 跳转，不代理文件，因此不会让 PHP 主机承担 APK 流量；但最终源地址会被浏览器看到，不能阻止用户复制公开地址。</p>';
     echo '<p>下载加速线路（仅限 pcdbys-glitch 仓库的 Release APK 直链）：</p>';
     foreach (['ghproxy'=>'GH-Proxy','ghfast'=>'GHFast','ghproxynet'=>'GHProxy.net'] as $key=>$label) echo '<label><input type="checkbox" name="mirrors[]" value="'.$key.'" '.(in_array($key,$mirrors,true)?'checked':'').'> '.htmlspecialchars($label, ENT_QUOTES, 'UTF-8').'</label><br>';
