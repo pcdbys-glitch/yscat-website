@@ -799,9 +799,25 @@ async function initDetail() {
       const section = document.getElementById("detail-related");
       const box = document.getElementById("detail-related-items");
       if (section && box && Array.isArray(data?.items) && data.items.length) {
-        box.replaceChildren(...data.items.map(createSearchPosterCard));
         watchPosterImages(box);
-        section.hidden = false;
+        box.replaceChildren(...data.items.map(item => {
+          const normalized = {
+            ...item,
+            id: String(item.id ?? ""),
+            title: String(item.title ?? ""),
+            pic: String(item.pic ?? item.vod_pic ?? item.poster ?? "")
+          };
+          const template = document.createElement("template");
+          template.innerHTML = posterCardHTML(normalized).trim();
+          const card = template.content.firstElementChild;
+          const image = card?.querySelector("img");
+          if (image) {
+            image.loading = "eager";
+            image.referrerPolicy = "no-referrer";
+          }
+          return card;
+        }).filter(Boolean));
+        section.hidden = box.children.length === 0;
         relatedLoaded = true;
       }
     } catch (_) {}
