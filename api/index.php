@@ -473,6 +473,27 @@ try {
         if ($recorded === 0) reply(404,['error'=>'unknown_movie']);
         reply(200,['ok'=>true, 'counted'=>$recorded === 1]);
     }
+    if ($route === 'related') {
+        requireMethod('GET');
+        $id = $_GET['id'] ?? '';
+        if (!is_string($id) || !preg_match('/^[1-9][0-9]{0,15}$/D', $id)) reply(400,['error'=>'invalid_id']);
+        $catalog = yscat_store_get('movie_catalog', []);
+        $excluded = yscat_store_get('movie_exclusions', []);
+        $catalog = is_array($catalog) ? $catalog : [];
+        $excluded = is_array($excluded) ? $excluded : [];
+        $current = $catalog[$id] ?? [];
+        $tokens = static function ($value): array { return array_filter(array_map('trim', preg_split('/[,，\/、\s]+/u', (string)$value) ?: [])); };
+        $types = $tokens($current['type'] ?? '');
+        $cast = $tokens($current['cast'] ?? '');
+        $ranked = [];
+        foreach ($catalog as $key=>$candidate) {
+            if (!is_array($candidate) || (string)$key === $id || isset($excluded[$key]) || empty($candidate['title'])) continue;
+            $score = count(array_intersect($types,$tokens($candidate['type'] ?? ''))) * 3 + count(array_intersect($cast,$tokens($candidate['cast'] ?? '')));
+            if ($score > 0) $ranked[] = ['score'=>$score,'item'=>$candidate];
+        }
+        usort($ranked, static function ($a,$b) { return $b['score'] <=> $a['score']; });
+        reply(200,['items'=>array_column(array_slice($ranked,0,12),'item')]);
+    }
     if ($route === 'detail') {
         requireMethod('GET');
         $id = $_GET['id'] ?? '';
