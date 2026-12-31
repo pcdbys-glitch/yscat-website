@@ -495,6 +495,7 @@ try {
         if (is_array($cachedDetail)
             && (int)($cachedDetail['savedAt'] ?? 0) >= time() - 21600
             && is_array($cachedDetail['item'] ?? null)
+            && isset($cachedDetail['item']['metadataVersion'])
             && (string)($cachedDetail['item']['id'] ?? '') === $id) {
             $cachedItem = $cachedDetail['item'];
             yscat_store_update(static function (&$state) use ($id, $cachedItem): void {
@@ -530,6 +531,7 @@ try {
             'pic'=>yscat_poster_url($vod['vod_pic']??'', $endpoint),
             'rate'=>$field((string)(($vod['vod_douban_score']??'') ?: ($vod['vod_score']??'')),20),
             'cast'=>$field($vod['vod_actor']??'',500),
+            'metadataVersion'=>1,'director'=>$field($vod['vod_director']??'',300),'year'=>$field((string)($vod['vod_year']??''),30),'area'=>$field($vod['vod_area']??'',100),'language'=>$field($vod['vod_lang']??'',100),'type'=>$field($vod['type_name']??'',100),'remarks'=>$field($vod['vod_remarks']??'',200),'duration'=>$field($vod['vod_duration']??'',100),'update'=>$field($vod['vod_time']??'',100),
             'desc'=>$field($vod['vod_content']??$vod['vod_blurb']??'',3000)
         ];
         // Keep a bounded cache: six-hour TTL, keyed by both provider endpoint and movie ID.
