@@ -794,28 +794,6 @@ async function initDetail() {
   if (!root) return;
 
   const id = getQueryParam("id");
-  let relatedLoaded = false;
-  async function loadRelated() {
-    if (relatedLoaded) return;
-    try {
-      const response = await fetch("api/index.php?route=related&id=" + encodeURIComponent(id));
-      const data = response.ok ? await response.json() : null;
-      const section = document.getElementById("detail-related");
-      const box = document.getElementById("detail-related-items");
-      if (section && box && Array.isArray(data?.items) && data.items.length) {
-        watchPosterImages(box);
-        // 直接复用搜索结果卡片的既有封面渲染，不另加图片加载或处理逻辑。
-        box.replaceChildren(...data.items.map(item => createSearchPosterCard({
-          ...item,
-          id: String(item.id ?? ""),
-          title: String(item.title ?? ""),
-          pic: String(item.pic ?? "")
-        })).filter(card => card.dataset.id && card.querySelector(".poster-thumb")));
-        section.hidden = box.children.length === 0;
-        relatedLoaded = true;
-      }
-    } catch (_) {}
-  }
   if (!/^[1-9]\d{0,15}$/.test(id)) {
     root.style.display = "none";
     emptyEl.style.display = "block";
@@ -827,7 +805,6 @@ async function initDetail() {
   // PHP 已经输出完整影片资料时，直接使用 HTML，不再重复请求详情 API。
   if (root.dataset.serverRendered === "1") {
     root.removeAttribute("aria-busy");
-    loadRelated();
     return;
   }
 
@@ -852,7 +829,6 @@ async function initDetail() {
   }
   if (cached) {
     renderDetailItem(cached, id);
-    loadRelated();
     status.hidden = true;
     status.textContent = "";
     root.removeAttribute("aria-busy");
@@ -875,7 +851,6 @@ async function initDetail() {
       throw new Error("invalid_detail");
     }
     renderDetailItem(item, id);
-    loadRelated();
     status.hidden = true;
     status.textContent = "";
     root.removeAttribute("aria-busy");
