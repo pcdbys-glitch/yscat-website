@@ -1423,3 +1423,58 @@ button, input, textarea, select { font: inherit; }
   .detail-page .detail-play-btn{padding:9px 12px}
   .detail-page .app-download-btn{min-width:148px}
 }
+
+
+/* Mobile detail: keep metadata single-line and actions beside each other.
+   Long values are clipped with an ellipsis instead of increasing row height. */
+@media(max-width:760px){
+  .detail-page .detail-hero{
+    display:grid;
+    grid-template-columns:minmax(88px,108px) minmax(0,1fr);
+    grid-template-areas:"poster info";
+    align-items:start;
+    gap:12px;
+    width:100%;
+  }
+  .detail-page .detail-poster-wrap{grid-area:poster;width:100%;max-width:108px;min-width:0;margin:0}
+  .detail-page .detail-poster{width:100%;height:auto;aspect-ratio:2/3}
+  .detail-page .detail-poster img{display:block;width:100%;height:100%;object-fit:cover}
+  .detail-page .detail-info{grid-area:info;display:flex;flex-direction:column;min-width:0;padding:0;gap:8px}
+  .detail-page .detail-title{min-width:0;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
+  .detail-page .detail-facts{
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 8px;
+    width:100%;max-width:none;min-width:0;margin:0;text-align:left;
+  }
+  .detail-page .detail-fact{
+    display:flex;align-items:baseline;gap:4px;min-width:0;max-width:100%;
+    white-space:nowrap;overflow:hidden;
+  }
+  .detail-page .detail-fact span{display:block;flex:0 0 auto;white-space:nowrap;font-size:11px}
+  .detail-page .detail-fact strong{
+    display:block;flex:1 1 auto;min-width:0;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;word-break:normal;
+    font-size:12px;line-height:1.5;
+  }
+  .detail-page .detail-fact-cast{grid-column:auto}
+  .detail-page .detail-actions{
+    display:flex;flex-wrap:nowrap;align-items:center;gap:6px;
+    width:100%;min-width:0;margin:2px 0 0;
+  }
+  .detail-page .detail-actions>a{flex:1 1 0;min-width:0;max-width:100%;white-space:nowrap}
+  .detail-page .detail-play-btn{justify-content:center;min-height:42px;padding:8px 5px;font-size:12px;overflow:hidden;text-overflow:ellipsis}
+  .detail-page .app-download-btn{justify-content:center;min-width:0;min-height:42px;padding:5px 6px;gap:5px}
+  .detail-page .app-download-icon{width:25px;height:25px;flex:0 0 25px}
+  .detail-page .app-download-icon svg{width:17px;height:17px}
+  .detail-page .app-download-copy{min-width:0;overflow:hidden}
+  .detail-page .app-download-copy strong{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .detail-page .app-download-copy small,.detail-page .app-download-arrow{display:none}
+}
+@media(max-width:380px){
+  .detail-page .detail-hero{grid-template-columns:92px minmax(0,1fr);gap:10px}
+  .detail-page .detail-facts{column-gap:5px}
+  .detail-page .detail-fact{gap:3px}
+  .detail-page .detail-fact span{font-size:10px}
+  .detail-page .detail-fact strong{font-size:11px}
+  .detail-page .detail-play-btn{font-size:11px}
+  .detail-page .app-download-icon{display:none}
+}
