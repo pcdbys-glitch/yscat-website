@@ -32,7 +32,7 @@ foreach ($catalog as $id => $item) {
         if (is_array($parts) && in_array(strtolower((string)($parts['scheme'] ?? '')), ['http','https'], true)
             && !empty($parts['host']) && !isset($parts['user']) && !isset($parts['pass'])) $image = trim($candidate);
     }
-    $entries[] = ['url'=>'https://yscat.cc/detail.php?id=' . rawurlencode($id),'image'=>$image,'title'=>$title];
+    $entries[] = ['url'=>'https://yscat.cc/detail/' . rawurlencode($id) . '.html','image'=>$image,'title'=>$title];
     if (count($entries) >= 50000) break;
 }
 $xml = static function ($value): string {
