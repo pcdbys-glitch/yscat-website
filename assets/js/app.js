@@ -338,7 +338,7 @@ function initAutoScroll(box) {
     offset = cycleWidth > 0 ? offset % cycleWidth : 0;
     track.style.transform = `translate3d(${-offset}px,0,0)`;
   };
-  let hovered = false, activePointer = null, suppressClick = false;
+  let activePointer = null, suppressClick = false;
   const normalize = value => cycleWidth > 0 ? ((value % cycleWidth) + cycleWidth) % cycleWidth : 0;
   const paint = () => { track.style.transform = `translate3d(${-offset}px,0,0)`; };
   const pause = () => { paused = true; lastTime = 0; };
@@ -346,7 +346,7 @@ function initAutoScroll(box) {
   const pauseBriefly = () => {
     pause();
     clearTimeout(resumeTimer);
-    resumeTimer = setTimeout(() => { if (!activePointer && !hovered) resume(); }, 1800);
+    resumeTimer = setTimeout(() => { if (!activePointer) resume(); }, 1800);
   };
   function tick(now) {
     if (!paused && !document.hidden && !reduced.matches && cycleWidth > 0) {
@@ -368,12 +368,6 @@ function initAutoScroll(box) {
     }
     pauseBriefly();
   };
-  listen(box, 'pointerenter', event => {
-    if (event.pointerType === 'mouse') { hovered = true; pause(); }
-  });
-  listen(box, 'pointerleave', event => {
-    if (event.pointerType === 'mouse') { hovered = false; if (!activePointer) pauseBriefly(); }
-  });
   listen(box, 'pointerdown', event => {
     if (activePointer || event.button !== 0) return;
     clearTimeout(resumeTimer);
@@ -394,8 +388,8 @@ function initAutoScroll(box) {
     offset = normalize(activePointer.offset - dx);
     paint();
   }, {passive:false});
-  listen(box, 'pointerup', finishDrag);
-  listen(box, 'pointercancel', finishDrag);
+  listen(document, 'pointerup', finishDrag);
+  listen(document, 'pointercancel', finishDrag);
   listen(box, 'lostpointercapture', finishDrag);
   listen(box, 'click', event => {
     if (!suppressClick) return;
