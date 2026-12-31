@@ -499,14 +499,42 @@ try {
         }
         if (!preg_match('/^[1-9][0-9]{0,8}$/D',$typeId)) reply(200,['items'=>[]]);
         $excluded = yscat_store_get('movie_exclusions', []);
-        $items = [];
+        // Use the category list only to discover IDs. Hydrate card data through
+        // the same upstream detail endpoint used for the current detail page.
+        $candidateIds = [];
         foreach ($fetch(['ac'=>'list','t'=>$typeId,'pg'=>1]) as $vod) {
             $candidateId = (string)($vod['vod_id'] ?? '');
-            if (!preg_match('/^[1-9][0-9]{0,15}$/D',$candidateId) || $candidateId === $id || isset($excluded[$candidateId]) || (string)($vod['type_id'] ?? '') !== $typeId) continue;
+            if (!preg_match('/^[1-9][0-9]{0,15}$/D',$candidateId)
+                || $candidateId === $id
+                || isset($excluded[$candidateId])
+                || (string)($vod['type_id'] ?? '') !== $typeId) continue;
+            $candidateIds[$candidateId] = $candidateId;
+            if (count($candidateIds) >= 12) break;
+        }
+        if (!$candidateIds) reply(200,['items'=>[]]);
+
+        // Fetch all recommendation records in one detail request, avoiding
+        // separate per-card requests and list-endpoint poster differences.
+        $detailRows = $fetch(['ac'=>'detail','ids'=>implode(',', $candidateIds)]);
+        $detailsById = [];
+        foreach ($detailRows as $vod) {
+            if (!is_array($vod)) continue;
+            $detailId = (string)($vod['vod_id'] ?? '');
+            if (isset($candidateIds[$detailId])) $detailsById[$detailId] = $vod;
+        }
+        $items = [];
+        foreach ($candidateIds as $candidateId) {
+            $vod = $detailsById[$candidateId] ?? null;
+            if (!is_array($vod) || (string)($vod['vod_id'] ?? '') !== $candidateId) continue;
+            if ((string)($vod['type_id'] ?? $typeId) !== $typeId) continue;
             $title = trim(strip_tags((string)($vod['vod_name'] ?? '')));
             if ($title === '') continue;
-            $items[] = ['id'=>$candidateId,'title'=>mb_substr($title,0,200,'UTF-8'),'pic'=>yscat_poster_url($vod['vod_pic'] ?? '',$endpoint),'remarks'=>mb_substr(trim(strip_tags((string)($vod['vod_remarks'] ?? ''))),0,100,'UTF-8')];
-            if (count($items)>=12) break;
+            $items[] = [
+                'id'=>$candidateId,
+                'title'=>mb_substr($title,0,200,'UTF-8'),
+                'pic'=>yscat_poster_url($vod['vod_pic'] ?? '',$endpoint),
+                'remarks'=>mb_substr(trim(strip_tags((string)($vod['vod_remarks'] ?? ''))),0,100,'UTF-8')
+            ];
         }
         reply(200,['items'=>$items]);
     }
