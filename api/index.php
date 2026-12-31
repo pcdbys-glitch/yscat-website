@@ -477,22 +477,38 @@ try {
         requireMethod('GET');
         $id = $_GET['id'] ?? '';
         if (!is_string($id) || !preg_match('/^[1-9][0-9]{0,15}$/D', $id)) reply(400,['error'=>'invalid_id']);
-        $catalog = yscat_store_get('movie_catalog', []);
-        $excluded = yscat_store_get('movie_exclusions', []);
-        $catalog = is_array($catalog) ? $catalog : [];
-        $excluded = is_array($excluded) ? $excluded : [];
-        $current = $catalog[$id] ?? [];
-        $tokens = static function ($value): array { return array_filter(array_map('trim', preg_split('/[,，\/、\s]+/u', (string)$value) ?: [])); };
-        $types = $tokens($current['type'] ?? '');
-        $cast = $tokens($current['cast'] ?? '');
-        $ranked = [];
-        foreach ($catalog as $key=>$candidate) {
-            if (!is_array($candidate) || (string)$key === $id || isset($excluded[$key]) || empty($candidate['title'])) continue;
-            $score = count(array_intersect($types,$tokens($candidate['type'] ?? ''))) * 3 + count(array_intersect($cast,$tokens($candidate['cast'] ?? '')));
-            if ($score > 0) $ranked[] = ['score'=>$score,'item'=>$candidate];
+        $endpoint = trim((string)(yscat_search_settings()['contentApi'] ?? ''));
+        $url = filter_var($endpoint, FILTER_VALIDATE_URL);
+        $scheme = $url ? parse_url($url, PHP_URL_SCHEME) : '';
+        $host = $url ? strtolower((string)parse_url($url, PHP_URL_HOST)) : '';
+        if (!$url || ($scheme !== 'https' && !($scheme === 'http' && in_array($host, ['127.0.0.1','localhost','::1'], true))) || parse_url($url, PHP_URL_USER) || parse_url($url, PHP_URL_PASS) || parse_url($url, PHP_URL_QUERY) || parse_url($url, PHP_URL_FRAGMENT)) reply(503,['error'=>'invalid_content_endpoint']);
+        $fetch = static function(array $params) use ($url): array {
+            $context = stream_context_create(['http'=>['timeout'=>5,'follow_location'=>0,'ignore_errors'=>true,'header'=>"Accept: application/json\r\nConnection: close\r\n"]]);
+            $body = @file_get_contents($url.'?'.http_build_query($params),false,$context,0,1048577);
+            if ($body === false || strlen($body)>1048576 || !preg_match('/^HTTP\/\S+ 200\b/', $http_response_header[0] ?? '')) return [];
+            $data = json_decode($body,true);
+            return is_array($data['list'] ?? null) ? $data['list'] : [];
+        };
+        $cache = yscat_store_get('detail_cache', []);
+        $cached = is_array($cache) ? ($cache[hash('sha256',$endpoint.'|'.$id)] ?? []) : [];
+        $typeId = (string)($cached['item']['typeId'] ?? '');
+        if (!preg_match('/^[1-9][0-9]{0,8}$/D',$typeId)) {
+            $current = $fetch(['ac'=>'detail','ids'=>$id])[0] ?? [];
+            if ((string)($current['vod_id'] ?? '') !== $id) reply(200,['items'=>[]]);
+            $typeId = (string)($current['type_id'] ?? '');
         }
-        usort($ranked, static function ($a,$b) { return $b['score'] <=> $a['score']; });
-        reply(200,['items'=>array_column(array_slice($ranked,0,12),'item')]);
+        if (!preg_match('/^[1-9][0-9]{0,8}$/D',$typeId)) reply(200,['items'=>[]]);
+        $excluded = yscat_store_get('movie_exclusions', []);
+        $items = [];
+        foreach ($fetch(['ac'=>'list','t'=>$typeId,'pg'=>1]) as $vod) {
+            $candidateId = (string)($vod['vod_id'] ?? '');
+            if (!preg_match('/^[1-9][0-9]{0,15}$/D',$candidateId) || $candidateId === $id || isset($excluded[$candidateId]) || (string)($vod['type_id'] ?? '') !== $typeId) continue;
+            $title = trim(strip_tags((string)($vod['vod_name'] ?? '')));
+            if ($title === '') continue;
+            $items[] = ['id'=>$candidateId,'title'=>mb_substr($title,0,200,'UTF-8'),'pic'=>yscat_poster_url($vod['vod_pic'] ?? '',$endpoint),'remarks'=>mb_substr(trim(strip_tags((string)($vod['vod_remarks'] ?? ''))),0,100,'UTF-8')];
+            if (count($items)>=12) break;
+        }
+        reply(200,['items'=>$items]);
     }
     if ($route === 'detail') {
         requireMethod('GET');
@@ -552,7 +568,7 @@ try {
             'pic'=>yscat_poster_url($vod['vod_pic']??'', $endpoint),
             'rate'=>$field((string)(($vod['vod_douban_score']??'') ?: ($vod['vod_score']??'')),20),
             'cast'=>$field($vod['vod_actor']??'',500),
-            'metadataVersion'=>1,'director'=>$field($vod['vod_director']??'',300),'year'=>$field((string)($vod['vod_year']??''),30),'area'=>$field($vod['vod_area']??'',100),'language'=>$field($vod['vod_lang']??'',100),'type'=>$field($vod['type_name']??'',100),'remarks'=>$field($vod['vod_remarks']??'',200),'duration'=>$field($vod['vod_duration']??'',100),'update'=>$field($vod['vod_time']??'',100),
+            'metadataVersion'=>1,'typeId'=>(string)($vod['type_id']??''),'director'=>$field($vod['vod_director']??'',300),'year'=>$field((string)($vod['vod_year']??''),30),'area'=>$field($vod['vod_area']??'',100),'language'=>$field($vod['vod_lang']??'',100),'type'=>$field($vod['type_name']??'',100),'remarks'=>$field($vod['vod_remarks']??'',200),'duration'=>$field($vod['vod_duration']??'',100),'update'=>$field($vod['vod_time']??'',100),
             'desc'=>$field($vod['vod_content']??$vod['vod_blurb']??'',3000)
         ];
         // Keep a bounded cache: six-hour TTL, keyed by both provider endpoint and movie ID.
