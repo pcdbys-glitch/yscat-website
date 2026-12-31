@@ -45,7 +45,7 @@ $robots = $total > 0 && $page <= $totalPages ? 'index,follow,max-image-preview:l
 $schemaItems = [];
 foreach ($visible as $index => $item) {
     $id = (string)$item['id'];
-    $schemaItems[] = ['@type'=>'ListItem','position'=>(($page - 1) * $perPage) + $index + 1,'url'=>'https://yscat.cc/detail/' . rawurlencode($id) . '.html,'name'=>(string)$item['title']];
+    $schemaItems[] = ['@type'=>'ListItem','position'=>(($page - 1) * $perPage) + $index + 1,'url'=>'https://yscat.cc/detail/' . rawurlencode($id) . '.html','name'=>(string)$item['title']];
 }
 $schema = ['@context'=>'https://schema.org','@type'=>'ItemList','name'=>'影视猫影片目录','numberOfItems'=>$total,'itemListElement'=>$schemaItems];
 $schemaJson = json_encode($schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
