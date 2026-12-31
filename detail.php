@@ -93,7 +93,7 @@ $detailUrl = $validId ? 'https://ysmao.cc/xq/' . rawurlencode($id) . '.html' : '
     </div>
   </header>
   <main class="detail-page">
-    <div class="detail-shell" id="detail-root" data-server-rendered="<?= $item ? 1 : 0 ?>">
+    <div class="detail-shell" id="detail-root" data-server-rendered="<?= $item && isset($item['metadataVersion']) ? 1 : 0 ?>">
       <div class="detail-backdrop" id="detail-backdrop" aria-hidden="true"<?= $pic !== '' ? ' style="background-image:url(&quot;' . $escape($pic) . '&quot;)"' : '' ?>></div>
       <div class="container detail-content">
         <nav class="detail-breadcrumb" aria-label="当前位置"><a href="/">首页</a><span>/</span><span><?= $escape($title) ?></span></nav>
@@ -101,7 +101,7 @@ $detailUrl = $validId ? 'https://ysmao.cc/xq/' . rawurlencode($id) . '.html' : '
           <div class="detail-poster-wrap"><div class="detail-poster" id="detail-poster"><?php if ($pic !== ''): ?><img src="<?= $escape($pic) ?>" alt="<?= $escape($title) ?> 海报" loading="eager" fetchpriority="high" referrerpolicy="no-referrer" /><?php endif; ?></div></div>
           <div class="detail-info">
             <h1 class="detail-title" id="detail-title"><?= $escape($title) ?></h1>
-            <div class="detail-facts"><div class="detail-fact"><span>主演</span><strong id="detail-cast"><?= $escape($cast) ?></strong></div></div>
+            <div class="detail-facts" id="detail-facts"><?php foreach (['director'=>'导演','year'=>'年份','area'=>'地区','language'=>'语言','type'=>'类型','remarks'=>'状态','duration'=>'时长','update'=>'更新'] as $key=>$label): if (!empty($item[$key])): ?><div class="detail-fact"><span><?= $escape($label) ?></span><strong><?= $escape($item[$key]) ?></strong></div><?php endif; endforeach; ?><div class="detail-fact"><span>主演</span><strong id="detail-cast"><?= $escape($cast) ?></strong></div></div>
             <div class="detail-actions">
               <a class="detail-play-btn" id="detail-play" href="<?= $escape($detailUrl) ?>"><span aria-hidden="true">▶</span> 立即播放</a>
               <a class="detail-back-btn app-download-btn" href="api/index.php?route=app/download" rel="nofollow" aria-label="下载影视猫 APP"><span class="app-download-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M7.5 2.75h9A1.75 1.75 0 0 1 18.25 4.5v15A1.75 1.75 0 0 1 16.5 21.25h-9A1.75 1.75 0 0 1 5.75 19.5v-15A1.75 1.75 0 0 1 7.5 2.75Z" stroke="currentColor" stroke-width="1.7"/><path d="M12 7.25v7m0 0 2.6-2.6M12 14.25l-2.6-2.6M10 18h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="app-download-copy"><strong>下载 APP</strong><small>官方客户端 · 一键获取</small></span><span class="app-download-arrow" aria-hidden="true">↗</span></a>
@@ -119,7 +119,7 @@ $detailUrl = $validId ? 'https://ysmao.cc/xq/' . rawurlencode($id) . '.html' : '
     <div class="empty-state" id="detail-empty" style="display:none;"><div class="empty-icon">🎬</div><div>未找到该内容，请返回首页重新搜索</div></div>
   </main>
   <footer class="site-footer"><div class="container">影视猫 · 影视内容聚合入口 · <a href="library.php">浏览影视片库</a> · 本站提供搜索与分类导航，详情与播放跳转至对应内容站点</div></footer>
-  <script src="assets/js/app.js?v=0.1.70"></script>
+  <script src="assets/js/app.js?v=0.1.72"></script>
   <script type="module" src="assets/js/public-config.js?v=0.1.53"></script>
 </body>
 </html>
