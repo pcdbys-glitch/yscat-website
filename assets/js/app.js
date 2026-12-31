@@ -628,7 +628,9 @@ function bindSearchSubmit(form, input, setMsg, onSuccess, onStart) {
     try {
       const captcha = await requestCaptcha(btn);
       animation?.show(kw, "正在搜寻精彩内容");
+      const radarStarted = performance.now();
       const items = await fetchSearchResults(kw, captcha);
+      await new Promise(resolve => setTimeout(resolve, Math.max(0, 650 - (performance.now() - radarStarted))));
       animation?.stage("正在整理影片信息");
       keepTransition = (await onSuccess(kw, items)) === true;
     } catch (err) {
@@ -728,7 +730,7 @@ function renderDetailItem(item, id) {
       if (!item[key]) return;
       const row = document.createElement("div"), name = document.createElement("span"), value = document.createElement("strong");
       row.className = "detail-fact"; row.dataset.detailMeta = key;
-      name.textContent = label; value.textContent = item[key]; row.append(name,value); facts.prepend(row);
+      name.textContent = label; value.textContent = item[key]; row.append(name,value); facts.insertBefore(row, document.getElementById("detail-cast")?.parentElement || null);
     });
   }
   document.getElementById("detail-cast").textContent = item.cast || "暂无演职员信息";
@@ -782,7 +784,7 @@ async function initDetail() {
   if (!root) return;
 
   const id = getQueryParam("id");
-  if (/^[1-9]\\d{0,15}$/.test(id)) {
+  if (/^[1-9]\d{0,15}$/.test(id)) {
     fetch("api/index.php?route=related&id="+encodeURIComponent(id)).then(r=>r.ok?r.json():null).then(data=>{
       const section=document.getElementById("detail-related"), box=document.getElementById("detail-related-items");
       if(section&&box&&Array.isArray(data?.items)&&data.items.length){renderPosterRow("detail-related-items",data.items);section.hidden=false;}
@@ -826,7 +828,7 @@ async function initDetail() {
     status.hidden = true;
     status.textContent = "";
     root.removeAttribute("aria-busy");
-    if (handoff) return;
+    // Handoff data may contain only search fields; always hydrate full metadata.
   } else {
     status.textContent = "正在连接内容源，获取影片资料…";
     status.hidden = false;
