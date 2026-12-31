@@ -61,6 +61,8 @@ function boot(kind, values = new Map(), fail = false, empty = false) {
   assert.ok(animation.includes("aria-live"));
   assert.ok(css.includes("prefers-reduced-motion"));
   assert.ok(source.includes('animation?.hide()'));
+  assert.ok(source.includes('card.querySelector(".title, .recommend-title")'), "poster radar must read both standard and recommendation card titles");
+  assert.ok(source.includes('animation?.show(title, "正在获取影片资料")'), "poster radar must display the clicked movie title instead of the generic placeholder");
   assert.ok(api.includes("session_write_close();"));
   assert.ok(api.includes("if (!$items) reply(200, ['items'=>[]]);"), "empty results must not create a handoff session");
   assert.ok(api.includes("'handoff'=>$handoff"));
