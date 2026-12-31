@@ -45,7 +45,7 @@ function yscat_update_version(): string {
 }
 function yscat_update_allowed(string $path): bool {
     if ($path === '' || strpos($path, '/') === 0 || strpos($path, '\\') !== false || preg_match('#(^|/)\.\.?(/|$)#', $path)) return false;
-    if ($path === 'VERSION') return true;
+    if ($path === 'VERSION' || $path === '.htaccess') return true;
     if (strpos($path, 'storage/') === 0 || strpos($path, '.git/') === 0 || strpos($path, '.github/') === 0 || strpos($path, 'tests/') === 0) return false;
     if (preg_match('#^(assets|admin|api)/#', $path)) return true;
     return strpos($path, '/') === false && preg_match('/\.(php|html|htm|txt|xml|json|webmanifest|ico|svg)$/i', $path);
