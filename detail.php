@@ -122,7 +122,7 @@ $detailUrl = $validId ? 'https://ysmao.cc/xq/' . rawurlencode($id) . '.html' : '
   </main>
   <footer class="site-footer"><div class="container">影视猫 · 影视内容聚合入口 · <a href="library.php">浏览影视片库</a> · 本站提供搜索与分类导航，详情与播放跳转至对应内容站点</div></footer>
   <script src="assets/js/search-animation.js?v=0.1.60"></script>
-  <script src="assets/js/app.js?v=0.1.78"></script>
+  <script src="assets/js/app.js?v=0.1.79"></script>
   <script type="module" src="assets/js/public-config.js?v=0.1.53"></script>
 </body>
 </html>
