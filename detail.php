@@ -59,10 +59,12 @@ $detailUrl = $validId ? 'https://ysmao.cc/xq/' . rawurlencode($id) . '.html' : '
  * content provider on repeat visits.
  */
 $relatedItems = [];
-if ($validId && $item) {
+if ($validId) {
     $searchSettings = yscat_store_get('search', []);
     if (!is_array($searchSettings)) $searchSettings = [];
-    $endpoint = trim((string)($searchSettings['contentApi'] ?? getenv('YSCAT_CONTENT_API') ?: 'https://ysmao.cc/api.php/provide/vod/'));
+    $configuredEndpoint = $searchSettings['contentApi'] ?? '';
+    if (!is_string($configuredEndpoint) || trim($configuredEndpoint) === '') $configuredEndpoint = getenv('YSCAT_CONTENT_API') ?: 'https://ysmao.cc/api.php/provide/vod/';
+    $endpoint = trim($configuredEndpoint);
     $endpointParts = filter_var($endpoint, FILTER_VALIDATE_URL) ? parse_url($endpoint) : false;
     $endpointScheme = is_array($endpointParts) ? strtolower((string)($endpointParts['scheme'] ?? '')) : '';
     $endpointHost = is_array($endpointParts) ? strtolower((string)($endpointParts['host'] ?? '')) : '';
