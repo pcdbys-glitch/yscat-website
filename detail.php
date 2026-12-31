@@ -27,7 +27,7 @@ if ($item && is_string($item['pic'] ?? null)) {
     $parts = parse_url($candidate);
     if (is_array($parts) && in_array(strtolower((string)($parts['scheme'] ?? '')), ['http','https'], true) && !empty($parts['host']) && !isset($parts['user']) && !isset($parts['pass'])) $pic = $candidate;
 }
-$canonical = 'https://yscat.cc/detail.php' . ($validId ? '?id=' . rawurlencode($id) : '');
+$canonical = 'https://yscat.cc/detail/' . ($validId ? rawurlencode($id) . '.html' : '');
 $robots = $item ? 'index,follow,max-image-preview:large,max-snippet:-1' : 'noindex,follow';
 $schema = $item ? [
     '@context'=>'https://schema.org',
