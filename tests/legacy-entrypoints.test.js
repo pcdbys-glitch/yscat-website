@@ -15,7 +15,7 @@ assert(!adminMovies.includes("../xq.html?id="), "admin movie preview must not po
 assert(!detailPage.includes("detail-layout.css"), "current detail page must not load the retired sidebar layout");
 assert(detailPage.includes("$canonical = 'https://yscat.cc/detail/'"), "detail canonical must use the clean detail URL");
 assert(detailPage.includes("data-detail-id="), "detail page must expose its ID for path-based JS routing");
-assert(detailPage.includes("parse_url((string)(\$_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH)"), "detail page must recover the ID from the original clean request path");
+assert(detailPage.includes("parse_url((string)($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH)"), "detail page must recover the ID from the original clean request path");
 assert(detailPage.includes("preg_match('#^/detail/([1-9][0-9]{0,15})[.]html$#D'"), "detail page must validate clean-path IDs as a fallback");
 assert(detailPage.includes('<base href="/"'), "nested detail URLs must resolve shared assets from the site root");
 assert(detailPage.includes("/detail/<?= $escape($relatedId) ?>.html"), "related cards must use clean detail URLs");
