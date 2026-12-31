@@ -27,7 +27,7 @@ function searchImage($v): string {
   <meta name="description" content="按剧名搜索影视猫站内电视剧、电影、动漫、短剧与综艺。" />
   <meta name="robots" content="noindex,follow" />
   <link rel="canonical" href="https://yscat.cc/search.php" />
-  <link rel="stylesheet" href="assets/css/style.css?v=0.1.60" />
+  <link rel="stylesheet" href="assets/css/style.css?v=0.1.75" />
   <link rel="stylesheet" href="assets/css/search-animation.css?v=0.1.60" />
   <link rel="icon" type="image/svg+xml" href="assets/img/yscat-logo.svg" />
   <link rel="apple-touch-icon" href="assets/img/yscat-logo.svg" />
@@ -90,7 +90,7 @@ function searchImage($v): string {
   </footer>
 
   <script src="assets/js/search-animation.js?v=0.1.60"></script>
-  <script src="assets/js/app.js?v=0.1.74"></script>
+  <script src="assets/js/app.js?v=0.1.75"></script>
   <script type="module" src="assets/js/public-config.js"></script>
 </body>
 </html>
