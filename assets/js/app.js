@@ -212,7 +212,8 @@ function safeImageURL(value) {
   if (typeof value !== "string" || !value.trim()) return "";
   try {
     const url = new URL(value, location.href);
-    if (url.protocol === "http:" && location.protocol === "https:") url.protocol = "https:";
+    // Keep the provider's exact HTTP/HTTPS scheme. The server-rendered posters
+    // use this URL unchanged; forcing HTTP image hosts to HTTPS can break them.
     return ["http:", "https:"].includes(url.protocol) ? url.href : "";
   } catch { return ""; }
 }
