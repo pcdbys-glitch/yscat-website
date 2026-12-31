@@ -3,15 +3,8 @@ declare(strict_types=1);
 require_once __DIR__ . '/admin/includes/file-store.php';
 require_once __DIR__ . '/api/poster-url.php';
 
-// Nginx rewrite may preserve the original request URI while PHP receives no id query parameter.
-// Keep legacy ?id= links first, then recover the ID from /detail/{id}.html as a safe fallback.
+// Detail pages use the direct PHP query URL; no rewrite or path parsing is required.
 $id = $_GET['id'] ?? '';
-if (!is_string($id) || !preg_match('/^[1-9][0-9]{0,15}$/D', $id)) {
-    $requestPath = parse_url((string)($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH);
-    if (is_string($requestPath) && preg_match('#^/detail/([1-9][0-9]{0,15})[.]html$#D', $requestPath, $pathMatch)) {
-        $id = $pathMatch[1];
-    }
-}
 $validId = is_string($id) && preg_match('/^[1-9][0-9]{0,15}$/D', $id);
 if (!$validId) http_response_code(404);
 $catalog = yscat_store_get('movie_catalog', []);
@@ -35,7 +28,7 @@ if ($item && is_string($item['pic'] ?? null)) {
     $parts = parse_url($candidate);
     if (is_array($parts) && in_array(strtolower((string)($parts['scheme'] ?? '')), ['http','https'], true) && !empty($parts['host']) && !isset($parts['user']) && !isset($parts['pass'])) $pic = $candidate;
 }
-$canonical = 'https://yscat.cc/detail/' . ($validId ? rawurlencode($id) . '.html' : '');
+$canonical = 'https://yscat.cc/detail.php' . ($validId ? '?id=' . rawurlencode($id) : '');
 $robots = $item ? 'index,follow,max-image-preview:large,max-snippet:-1' : 'noindex,follow';
 $schema = $item ? [
     '@context'=>'https://schema.org',
@@ -232,7 +225,7 @@ if ($validId) {
           <p class="detail-desc" id="detail-desc"><?= $escape($descText) ?></p>
           <button type="button" class="detail-expand" hidden>展开全部</button>
         </section>
-        <section id="detail-related"<?= $relatedItems ? '' : ' hidden' ?>><div class="detail-section-heading"><h2>相关影片</h2></div><div id="detail-related-items" class="poster-grid"><?php foreach ($relatedItems as $related): $relatedId = (string)($related['id'] ?? ''); $relatedTitle = trim((string)($related['title'] ?? '')); $relatedPic = (string)($related['pic'] ?? ''); if (!preg_match('/^[1-9][0-9]{0,15}$/D', $relatedId) || $relatedTitle === '') continue; ?><a class="poster-card" href="/detail/<?= $escape($relatedId) ?>.html" data-id="<?= $escape($relatedId) ?>" data-server-detail="1"><div class="poster-thumb"><?php if ($relatedPic !== ''): ?><img src="<?= $escape($relatedPic) ?>" alt="<?= $escape($relatedTitle) ?>" loading="lazy" referrerpolicy="no-referrer" /><?php else: ?><span class="thumb-placeholder">海报占位</span><?php endif; ?></div><div class="poster-info"><div class="title"><?= $escape($relatedTitle) ?></div><div class="meta"><?= $escape((string)($related['remarks'] ?? '')) ?></div></div></a><?php endforeach; ?></div></section>
+        <section id="detail-related"<?= $relatedItems ? '' : ' hidden' ?>><div class="detail-section-heading"><h2>相关影片</h2></div><div id="detail-related-items" class="poster-grid"><?php foreach ($relatedItems as $related): $relatedId = (string)($related['id'] ?? ''); $relatedTitle = trim((string)($related['title'] ?? '')); $relatedPic = (string)($related['pic'] ?? ''); if (!preg_match('/^[1-9][0-9]{0,15}$/D', $relatedId) || $relatedTitle === '') continue; ?><a class="poster-card" href="/detail.php?id=<?= rawurlencode($relatedId) ?>" data-id="<?= $escape($relatedId) ?>" data-server-detail="1"><div class="poster-thumb"><?php if ($relatedPic !== ''): ?><img src="<?= $escape($relatedPic) ?>" alt="<?= $escape($relatedTitle) ?>" loading="lazy" referrerpolicy="no-referrer" /><?php else: ?><span class="thumb-placeholder">海报占位</span><?php endif; ?></div><div class="poster-info"><div class="title"><?= $escape($relatedTitle) ?></div><div class="meta"><?= $escape((string)($related['remarks'] ?? '')) ?></div></div></a><?php endforeach; ?></div></section>
       </div>
     </div>
     <div class="empty-state" id="detail-empty" style="display:none;"><div class="empty-icon">🎬</div><div>未找到该内容，请返回首页重新搜索</div></div>
