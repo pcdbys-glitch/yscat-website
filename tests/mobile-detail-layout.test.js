@@ -14,3 +14,12 @@ assert.match(css, /\.detail-page \.detail-actions>a\s*\{[^}]*flex:\s*1 1 0;[^}]*
 assert.match(page, /assets\/css\/style\.css\?v=0\.1\.84/);
 assert.match(page, /assets\/js\/app\.js\?v=0\.1\.84/);
 console.log("Mobile detail single-line metadata regression checks passed.");
+
+const detailPhp = fs.readFileSync(path.join(root, "detail.php"), "utf8");
+const appJs = fs.readFileSync(path.join(root, "assets/js/app.js"), "utf8");
+assert.match(detailPhp, /related_cache/);
+assert.match(detailPhp, /foreach \(\$relatedItems as \$related\)/);
+assert.match(detailPhp, /id="detail-related-items"/);
+assert.doesNotMatch(appJs, /route=related/);
+assert.doesNotMatch(appJs, /loadRelated/);
+console.log("Server-rendered recommendations regression checks passed.");
