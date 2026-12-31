@@ -22,7 +22,7 @@ function boot(kind, values = new Map(), fail = false, empty = false) {
   const location={href:"https://example.test/",protocol:"https:",assigned:"",search:"?q=ignored",assign(p){events.push("navigate");this.assigned=p;}};
   const document={head:{appendChild(){}},querySelector(){return null;},getElementById(id){return ids[id]||null;},addEventListener(n,f){(handlers[n] ||= []).push(f);},createElement:element};
   const sessionStorage={getItem:k=>values.get(k)||null,setItem(k,v){values.set(k,v);},removeItem(k){values.delete(k);}};
-  const ctx={document,location,window:{location},sessionStorage,localStorage:{getItem(){return null;}},URL,URLSearchParams,console,setTimeout,clearTimeout,fetch:async(url,opts)=>{
+  const ctx={document,location,window:{location},sessionStorage,localStorage:{getItem(){return null;}},URL,URLSearchParams,performance:{now:()=>0},console,setTimeout,clearTimeout,fetch:async(url,opts)=>{
     calls.push({url,opts}); events.push(url);
     if(url.includes("search/config"))return {ok:true,json:async()=>({enabled:false})};
     if(fail)return {ok:false,json:async()=>({error:"content_unavailable"})};
