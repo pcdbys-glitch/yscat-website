@@ -784,11 +784,20 @@ async function initDetail() {
   if (!root) return;
 
   const id = getQueryParam("id");
-  if (/^[1-9]\d{0,15}$/.test(id)) {
-    fetch("api/index.php?route=related&id="+encodeURIComponent(id)).then(r=>r.ok?r.json():null).then(data=>{
-      const section=document.getElementById("detail-related"), box=document.getElementById("detail-related-items");
-      if(section&&box&&Array.isArray(data?.items)&&data.items.length){renderPosterRow("detail-related-items",data.items);section.hidden=false;}
-    }).catch(()=>{});
+  let relatedLoaded = false;
+  async function loadRelated() {
+    if (relatedLoaded) return;
+    try {
+      const response = await fetch("api/index.php?route=related&id=" + encodeURIComponent(id));
+      const data = response.ok ? await response.json() : null;
+      const section = document.getElementById("detail-related");
+      const box = document.getElementById("detail-related-items");
+      if (section && box && Array.isArray(data?.items) && data.items.length) {
+        renderPosterRow("detail-related-items", data.items);
+        section.hidden = false;
+        relatedLoaded = true;
+      }
+    } catch (_) {}
   }
   if (!/^[1-9]\d{0,15}$/.test(id)) {
     root.style.display = "none";
@@ -801,6 +810,7 @@ async function initDetail() {
   // PHP 已经输出完整影片资料时，直接使用 HTML，不再重复请求详情 API。
   if (root.dataset.serverRendered === "1") {
     root.removeAttribute("aria-busy");
+    loadRelated();
     return;
   }
 
@@ -825,6 +835,7 @@ async function initDetail() {
   }
   if (cached) {
     renderDetailItem(cached, id);
+    loadRelated();
     status.hidden = true;
     status.textContent = "";
     root.removeAttribute("aria-busy");
@@ -847,6 +858,7 @@ async function initDetail() {
       throw new Error("invalid_detail");
     }
     renderDetailItem(item, id);
+    loadRelated();
     status.hidden = true;
     status.textContent = "";
     root.removeAttribute("aria-busy");
