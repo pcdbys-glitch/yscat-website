@@ -890,10 +890,10 @@ document.addEventListener("click", async event => {
     notice.setAttribute("role", "status");
     card.appendChild(notice);
   }
-  const title = card.querySelector(".title")?.textContent?.trim() || "影片";
+  const title = card.querySelector(".title, .recommend-title")?.textContent?.trim() || card.getAttribute("title")?.trim() || "影片";
   const animation = window.YSCatSearchAnimation;
   const started = performance.now();
-  animation?.show("影片", "正在获取影片资料");
+  animation?.show(title, "正在获取影片资料");
   const waitForRadar = () => new Promise(resolve => setTimeout(resolve, Math.max(0, 650 - (performance.now() - started))));
   const serverRendered = card.dataset.serverDetail === "1";
   notice.textContent = serverRendered ? "正在打开详情…" : "正在获取影片资料…";
