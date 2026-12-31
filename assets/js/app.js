@@ -242,8 +242,11 @@ function createPosterImage(item) {
   const pic = safeImageURL(item.pic);
   const image = document.createElement(pic ? "img" : "span");
   if (pic) {
-    image.src = pic;
+    // Match the working server-rendered posters: send no Referer to image hosts.
+    image.referrerPolicy = "no-referrer";
+    image.decoding = "async";
     image.alt = item.title || "";
+    image.src = pic;
   } else {
     image.className = "thumb-placeholder";
     image.textContent = "暂无海报";
