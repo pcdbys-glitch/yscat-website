@@ -1276,3 +1276,18 @@ button, input, textarea, select { font: inherit; }
 #hot-posters.hot-marquee.is-dragging { cursor:grabbing; user-select:none; }
 #hot-posters.hot-marquee.is-dragging .hot-track > .poster-card { pointer-events:none; }
 #hot-posters.hot-marquee .hot-track img { -webkit-user-drag:none; }
+
+/* Detail layout: keep desktop content compact and use available width. */
+@media(min-width:769px){
+  .detail-page .detail-content{max-width:1120px}
+  .detail-page .detail-hero{grid-template-columns:190px minmax(0,1fr);gap:30px;max-width:none;align-items:start}
+  .detail-page .detail-poster-wrap{width:190px}
+  .detail-page .detail-info{padding-top:8px}
+  .detail-page .detail-description{max-width:none;margin:28px 0 0}
+  .detail-page .detail-shell{padding-bottom:36px}
+}
+@media(max-width:768px){
+  .detail-page .detail-shell{padding:16px 0 32px}
+  .detail-page .detail-breadcrumb{margin-bottom:14px}
+  .detail-page .detail-description{margin-top:20px;padding-top:16px}
+}
