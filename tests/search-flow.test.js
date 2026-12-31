@@ -74,3 +74,11 @@ function boot(kind, values = new Map(), fail = false, empty = false) {
   assert.ok(failed.msg.textContent);
   console.log("Search handoff tests passed.");
 })().catch(e=>{console.error(e);process.exitCode=1;});
+
+// Mobile hot-posters swipes must not use pointer capture or lose touch momentum.
+assert.ok(source.includes("event.pointerType === 'touch' || activePointer || activeTouch"));
+assert.ok(source.includes("listen(box, 'touchstart'"));
+assert.ok(source.includes("listen(box, 'touchmove'"));
+assert.ok(source.includes("listen(document, 'touchcancel', finishTouch"));
+assert.ok(source.includes("velocity = (activeTouch.lastX - touch.clientX) / dt"));
+assert.ok(source.includes("offset = normalize(offset + velocity * dt)"));
