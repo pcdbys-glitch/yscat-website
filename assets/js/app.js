@@ -55,7 +55,7 @@ function sanitizeKeyword(raw) {
 
 // 自有详情页跳转：yscat 域内详情页 xq.html?id=xxx
 function detailUrl(item) {
-  return `detail.php?id=${encodeURIComponent(item.id)}`;
+  return `/detail/${encodeURIComponent(item.id)}.html`;
 }
 
 // 主站详情页：详情页“进入播放”按钮跳转目标
@@ -797,10 +797,7 @@ function renderDetailItem(item, id) {
   document.getElementById("detail-desc").textContent = item.desc || "暂无简介。";
 
   const canonicalMeta = document.querySelector('link[rel="canonical"]');
-  const canonicalUrl = new URL("detail.php", location.href);
-  canonicalUrl.search = "";
-  canonicalUrl.searchParams.set("id", id);
-  const canonicalHref = canonicalUrl.href;
+  const canonicalHref = new URL(`/detail/${encodeURIComponent(id)}.html`, location.origin).href;
   const description = String(item.desc || `${item.title} - 影视猫影片详情`).replace(/\s+/g, " ").trim().slice(0, 180);
   document.title = `${item.title} - 影视猫`;
   const descriptionMeta = document.querySelector('meta[name="description"]');
@@ -843,7 +840,7 @@ async function initDetail() {
   const emptyEl = document.getElementById("detail-empty");
   if (!root) return;
 
-  const id = getQueryParam("id");
+  const id = String(root.dataset.detailId || getQueryParam("id"));
   if (!/^[1-9]\d{0,15}$/.test(id)) {
     root.style.display = "none";
     emptyEl.style.display = "block";
