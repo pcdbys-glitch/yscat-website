@@ -720,6 +720,17 @@ function renderDetailItem(item, id) {
   const backdrop = document.getElementById("detail-backdrop");
   if (backdrop && pic) backdrop.style.backgroundImage = `url("${pic.replace(/["\\\\]/g, "")}")`;
   document.getElementById("detail-title").textContent = item.title || "未命名影片";
+  const facts = document.getElementById("detail-facts");
+  if (facts) {
+    facts.querySelectorAll("[data-detail-meta]").forEach(el => el.remove());
+    const labels = {director:"导演",year:"年份",area:"地区",language:"语言",type:"类型",remarks:"状态",duration:"时长",update:"更新"};
+    Object.entries(labels).forEach(([key,label]) => {
+      if (!item[key]) return;
+      const row = document.createElement("div"), name = document.createElement("span"), value = document.createElement("strong");
+      row.className = "detail-fact"; row.dataset.detailMeta = key;
+      name.textContent = label; value.textContent = item[key]; row.append(name,value); facts.prepend(row);
+    });
+  }
   document.getElementById("detail-cast").textContent = item.cast || "暂无演职员信息";
   document.getElementById("detail-desc").textContent = item.desc || "暂无简介。";
 
