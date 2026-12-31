@@ -174,7 +174,7 @@ if ($home['hotEnabled']) {
       </div>
       <div class="row-scroll" id="hot-posters">
 <?php foreach ($hotItems as $item): $name=trim((string)($item['title'] ?? '')); $pic=$image($item['pic'] ?? ''); ?>
-<a class="poster-card" href="detail.php?id=<?= rawurlencode((string)$item['id']) ?>" data-id="<?= $esc($item['id']) ?>" data-server-detail="1" title="<?= $esc($name) ?>">
+<a class="poster-card" href="/detail/<?= rawurlencode((string)$item['id']) ?>.html" data-id="<?= $esc($item['id']) ?>" data-server-detail="1" title="<?= $esc($name) ?>">
 <div class="poster-thumb"><?php if ($pic!==''): ?><img src="<?= $esc($pic) ?>" alt="<?= $esc($name) ?>" loading="lazy" decoding="async" referrerpolicy="no-referrer" /><?php else: ?><span class="thumb-placeholder">暂无海报</span><?php endif; ?></div>
 <div class="poster-info"><div class="title"><?= $esc($name) ?></div><div class="meta"><?= $esc($item['cast'] ?? '') ?></div></div>
 </a>
