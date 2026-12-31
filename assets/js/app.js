@@ -342,7 +342,7 @@ function initAutoScroll(box) {
     offset = cycleWidth > 0 ? offset % cycleWidth : 0;
     track.style.transform = `translate3d(${-offset}px,0,0)`;
   };
-  let activePointer = null, suppressClick = false;
+  let activePointer = null, activeTouch = null, suppressClick = false, velocity = 0;
   const normalize = value => cycleWidth > 0 ? ((value % cycleWidth) + cycleWidth) % cycleWidth : 0;
   const paint = () => { track.style.transform = `translate3d(${-offset}px,0,0)`; };
   const pause = () => { paused = true; lastTime = 0; };
@@ -350,14 +350,21 @@ function initAutoScroll(box) {
   const pauseBriefly = () => {
     pause();
     clearTimeout(resumeTimer);
-    resumeTimer = setTimeout(() => { if (!activePointer) resume(); }, 1800);
+    resumeTimer = setTimeout(() => { if (!activePointer && !activeTouch) resume(); }, 1800);
   };
   function tick(now) {
-    if (!paused && !document.hidden && !reduced.matches && cycleWidth > 0) {
-      if (lastTime) offset = normalize(offset + AUTO_SCROLL_SPEED * Math.min(now - lastTime, 80) / 1000);
-      paint();
+    if (!document.hidden && !reduced.matches && cycleWidth > 0) {
+      const dt = lastTime ? Math.min(now - lastTime, 32) : 0;
+      if (!activePointer && !activeTouch && Math.abs(velocity) > 0.01) {
+        offset = normalize(offset + velocity * dt);
+        velocity *= Math.pow(0.94, dt / 16);
+        paint();
+      } else if (!paused && lastTime) {
+        offset = normalize(offset + AUTO_SCROLL_SPEED * dt / 1000);
+        paint();
+      }
     }
-    lastTime = (!paused && !document.hidden && !reduced.matches) ? now : 0;
+    lastTime = (!document.hidden && !reduced.matches) ? now : 0;
     rafId = requestAnimationFrame(tick);
   }
   const finishDrag = event => {
@@ -368,12 +375,13 @@ function initAutoScroll(box) {
     if (box.hasPointerCapture && box.hasPointerCapture(event.pointerId)) box.releasePointerCapture(event.pointerId);
     if (wasDragging) {
       suppressClick = true;
-      setTimeout(() => { suppressClick = false; }, 0);
+      setTimeout(() => { suppressClick = false; }, 400);
     }
     pauseBriefly();
   };
   listen(box, 'pointerdown', event => {
-    if (activePointer || event.button !== 0) return;
+    if (event.pointerType === 'touch' || activePointer || activeTouch || event.button !== 0) return;
+    velocity = 0;
     clearTimeout(resumeTimer);
     pause();
     activePointer = {id:event.pointerId, x:event.clientX, y:event.clientY, offset, dragging:false};
@@ -401,6 +409,48 @@ function initAutoScroll(box) {
     event.stopImmediatePropagation();
     suppressClick = false;
   }, true);
+  // Touch gestures stay separate from mouse pointer capture so mobile browsers
+  // do not interrupt a horizontal swipe after the first few pixels.
+  listen(box, 'touchstart', event => {
+    if (activeTouch || activePointer || event.touches.length !== 1) return;
+    const touch = event.touches[0];
+    velocity = 0;
+    clearTimeout(resumeTimer);
+    pause();
+    activeTouch = {id:touch.identifier, x:touch.clientX, y:touch.clientY, lastX:touch.clientX, lastTime:performance.now(), offset, dragging:false, vertical:false};
+  }, {passive:true});
+  listen(box, 'touchmove', event => {
+    if (!activeTouch) return;
+    const touch = Array.from(event.touches).find(item => item.identifier === activeTouch.id);
+    if (!touch) return;
+    const dx = touch.clientX - activeTouch.x, dy = touch.clientY - activeTouch.y;
+    if (!activeTouch.dragging) {
+      if (activeTouch.vertical || (Math.abs(dy) > 6 && Math.abs(dy) >= Math.abs(dx))) { activeTouch.vertical = true; return; }
+      if (Math.abs(dx) < 6) return;
+      activeTouch.dragging = true;
+      box.classList.add('is-dragging');
+    }
+    if (event.cancelable) event.preventDefault();
+    const now = performance.now(), dt = Math.max(1, now - activeTouch.lastTime);
+    velocity = (activeTouch.lastX - touch.clientX) / dt;
+    activeTouch.lastX = touch.clientX;
+    activeTouch.lastTime = now;
+    offset = normalize(activeTouch.offset - dx);
+    paint();
+  }, {passive:false});
+  const finishTouch = event => {
+    if (!activeTouch || !Array.from(event.changedTouches).some(item => item.identifier === activeTouch.id)) return;
+    if (activeTouch.dragging) {
+      suppressClick = true;
+      setTimeout(() => { suppressClick = false; }, 400);
+      if (event.type === 'touchcancel' || performance.now() - activeTouch.lastTime > 80) velocity = 0;
+    } else velocity = 0;
+    activeTouch = null;
+    box.classList.remove('is-dragging');
+    pauseBriefly();
+  };
+  listen(document, 'touchend', finishTouch, {passive:true});
+  listen(document, 'touchcancel', finishTouch, {passive:true});
   listen(box, 'wheel', event => {
     const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : (event.shiftKey ? event.deltaY : 0);
     if (!delta) return;
