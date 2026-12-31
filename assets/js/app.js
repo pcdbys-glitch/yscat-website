@@ -807,16 +807,17 @@ async function initDetail() {
             title: String(item.title ?? ""),
             pic: String(item.pic ?? item.vod_pic ?? item.poster ?? "")
           };
-          const template = document.createElement("template");
-          template.innerHTML = posterCardHTML(normalized).trim();
-          const card = template.content.firstElementChild;
-          const image = card?.querySelector("img");
+          // Match the working detail/search poster path: createPosterImage()
+          // creates the IMG node directly; the parent watcher retries failed loads.
+          const card = createSearchPosterCard(normalized);
+          const image = card.querySelector(".poster-thumb img");
           if (image) {
             image.loading = "eager";
+            image.decoding = "async";
             image.referrerPolicy = "no-referrer";
           }
           return card;
-        }).filter(Boolean));
+        }).filter(card => card.dataset.id && card.querySelector(".poster-thumb")));
         section.hidden = box.children.length === 0;
         relatedLoaded = true;
       }
