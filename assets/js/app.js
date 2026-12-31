@@ -724,16 +724,22 @@ function renderDetailItem(item, id) {
   document.getElementById("detail-title").textContent = item.title || "未命名影片";
   const facts = document.getElementById("detail-facts");
   if (facts) {
-    facts.querySelectorAll("[data-detail-meta]").forEach(el => el.remove());
+    facts.replaceChildren();
     const labels = {director:"导演",year:"年份",area:"地区",language:"语言",type:"类型",remarks:"状态",duration:"时长",update:"更新"};
     Object.entries(labels).forEach(([key,label]) => {
       if (!item[key]) return;
       const row = document.createElement("div"), name = document.createElement("span"), value = document.createElement("strong");
       row.className = "detail-fact"; row.dataset.detailMeta = key;
-      name.textContent = label; value.textContent = item[key]; row.append(name,value); facts.insertBefore(row, document.getElementById("detail-cast")?.parentElement || null);
+      name.textContent = label; value.textContent = item[key]; row.append(name,value); facts.append(row);
     });
   }
-  document.getElementById("detail-cast").textContent = item.cast || "暂无演职员信息";
+  if (facts) {
+    const castRow = document.createElement("div");
+    castRow.className = "detail-fact detail-fact-cast";
+    const label = document.createElement("span"), value = document.createElement("strong");
+    label.textContent = "主演"; value.id = "detail-cast"; value.textContent = item.cast || "暂无演职员信息";
+    castRow.append(label, value); facts.append(castRow);
+  }
   document.getElementById("detail-desc").textContent = item.desc || "暂无简介。";
 
   const canonicalMeta = document.querySelector('link[rel="canonical"]');
@@ -793,7 +799,8 @@ async function initDetail() {
       const section = document.getElementById("detail-related");
       const box = document.getElementById("detail-related-items");
       if (section && box && Array.isArray(data?.items) && data.items.length) {
-        renderPosterRow("detail-related-items", data.items);
+        box.replaceChildren(...data.items.map(createSearchPosterCard));
+        watchPosterImages(box);
         section.hidden = false;
         relatedLoaded = true;
       }
