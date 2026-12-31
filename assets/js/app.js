@@ -905,11 +905,17 @@ document.addEventListener("click", async event => {
     notice.setAttribute("role", "status");
     card.appendChild(notice);
   }
+  const title = card.querySelector(".title")?.textContent?.trim() || "影片";
+  const animation = window.YSCatSearchAnimation;
+  const started = performance.now();
+  animation?.show(title, "正在获取影片资料");
+  const waitForRadar = () => new Promise(resolve => setTimeout(resolve, Math.max(0, 650 - (performance.now() - started))));
   const serverRendered = card.dataset.serverDetail === "1";
   notice.textContent = serverRendered ? "正在打开详情…" : "正在获取影片资料…";
   // Server-rendered cards need no extra API round-trip; retain the animation briefly.
   if (serverRendered) {
-    window.setTimeout(() => window.location.assign(card.href), 260);
+    await waitForRadar();
+    window.location.assign(card.href);
     return;
   }
   try {
@@ -920,8 +926,10 @@ document.addEventListener("click", async event => {
     if (!item || String(item.id) !== id || typeof item.title !== "string" || !item.title.trim()) throw new Error("invalid_detail");
     try { sessionStorage.setItem(DETAIL_HANDOFF_PREFIX + id, JSON.stringify(item)); } catch (_) {}
     pushRecent(item);
+    await waitForRadar();
     window.location.assign(card.href);
   } catch (_) {
+    animation?.hide();
     notice.textContent = "影片资料获取失败，请点击重试";
     card.classList.remove("is-opening-detail");
     card.removeAttribute("aria-busy");
