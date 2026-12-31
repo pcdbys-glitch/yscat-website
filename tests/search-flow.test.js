@@ -29,10 +29,16 @@ function boot(kind, values = new Map(), fail = false, empty = false) {
     return {ok:true,json:async()=> empty ? ({items:[]}) : ({handoff:"a".repeat(48),items:[{id:"123",title:"测试影片",pic:"https://example.test/poster.jpg"}]})};
   }};
   vm.runInNewContext(source,ctx); handlers.DOMContentLoaded.forEach(fn=>fn());
-  return {form,input,grid,msg,location,calls,events,values};
+  return {form,input,grid,msg,location,calls,events,values,ctx};
 }
 (async()=>{
   const home=boot("home");
+  const providerHttpPoster = "http://images.example.test/poster.jpg";
+  assert.equal(home.ctx.safeImageURL(providerHttpPoster), providerHttpPoster,
+    "dynamic posters must preserve provider HTTP URLs just like server-rendered posters");
+  const dynamicPoster = home.ctx.createPosterImage({pic:providerHttpPoster,title:"测试海报"});
+  assert.equal(dynamicPoster.referrerPolicy, "no-referrer");
+  assert.equal(dynamicPoster.src, providerHttpPoster);
   let prevented=false;
   await home.form.handlers.submit({preventDefault(){prevented=true;}});
   assert.ok(prevented);
