@@ -264,7 +264,7 @@ if ($home['hotEnabled']) {
   </footer>
 
   <script src="assets/js/search-animation.js?v=0.1.60"></script>
-  <script src="assets/js/app.js?v=0.1.75"></script>
+  <script src="assets/js/app.js?v=0.1.77"></script>
   <script type="module" src="assets/js/public-config.js"></script>
 </body>
 </html>
