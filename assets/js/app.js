@@ -782,6 +782,12 @@ async function initDetail() {
   if (!root) return;
 
   const id = getQueryParam("id");
+  if (/^[1-9]\\d{0,15}$/.test(id)) {
+    fetch("api/index.php?route=related&id="+encodeURIComponent(id)).then(r=>r.ok?r.json():null).then(data=>{
+      const section=document.getElementById("detail-related"), box=document.getElementById("detail-related-items");
+      if(section&&box&&Array.isArray(data?.items)&&data.items.length){renderPosterRow("detail-related-items",data.items);section.hidden=false;}
+    }).catch(()=>{});
+  }
   if (!/^[1-9]\d{0,15}$/.test(id)) {
     root.style.display = "none";
     emptyEl.style.display = "block";
