@@ -11,7 +11,7 @@ assert.match(css, /\.detail-page \.detail-fact strong\s*\{[^}]*white-space:\s*no
 assert.match(css, /\.detail-page \.detail-fact\s*\{[^}]*white-space:\s*nowrap;[^}]*overflow:\s*hidden/s);
 assert.match(css, /\.detail-page \.detail-actions\s*\{[^}]*flex-wrap:\s*nowrap/s);
 assert.match(css, /\.detail-page \.detail-actions>a\s*\{[^}]*flex:\s*1 1 0;[^}]*min-width:\s*0/s);
-assert.match(page, /assets\/css\/style\.css\?v=0\.1\.84/);
+assert.match(page, /assets\/css\/style\.css\?v=0\.1\.86/);
 assert.match(page, /assets\/js\/app\.js\?v=0\.1\.84/);
 console.log("Mobile detail single-line metadata regression checks passed.");
 
