@@ -3,7 +3,15 @@ declare(strict_types=1);
 require_once __DIR__ . '/admin/includes/file-store.php';
 require_once __DIR__ . '/api/poster-url.php';
 
+// Nginx rewrite may preserve the original request URI while PHP receives no id query parameter.
+// Keep legacy ?id= links first, then recover the ID from /detail/{id}.html as a safe fallback.
 $id = $_GET['id'] ?? '';
+if (!is_string($id) || !preg_match('/^[1-9][0-9]{0,15}$/D', $id)) {
+    $requestPath = parse_url((string)($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH);
+    if (is_string($requestPath) && preg_match('#^/detail/([1-9][0-9]{0,15})[.]html$#D', $requestPath, $pathMatch)) {
+        $id = $pathMatch[1];
+    }
+}
 $validId = is_string($id) && preg_match('/^[1-9][0-9]{0,15}$/D', $id);
 if (!$validId) http_response_code(404);
 $catalog = yscat_store_get('movie_catalog', []);
