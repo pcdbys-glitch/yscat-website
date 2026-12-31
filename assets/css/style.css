@@ -1299,11 +1299,11 @@ button, input, textarea, select { font: inherit; }
 .detail-page .detail-fact strong{line-height:1.6;overflow-wrap:break-word;word-break:normal}
 .detail-page .detail-poster{aspect-ratio:2/3}
 .detail-page .detail-poster img{width:100%;height:100%;object-fit:cover}
-.detail-page #detail-related{width:100%;max-width:900px;margin:36px auto 0}
+.detail-page #detail-related{width:100%;max-width:none;margin:36px 0 0;min-width:0;box-sizing:border-box}
 @media(max-width:760px){.detail-page .detail-facts{grid-template-columns:1fr;max-width:none;text-align:left}.detail-page .detail-poster-wrap{width:min(48vw,200px);max-width:200px}}
 
 /* Detail recommendations are a grid, never the homepage marquee. */
-.detail-page #detail-related{width:100%;max-width:900px;margin:36px auto 0}
+.detail-page #detail-related{width:100%;max-width:none;margin:36px 0 0;min-width:0;box-sizing:border-box}
 .detail-page #detail-related-items{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px;overflow:visible}
 .detail-page #detail-related-items .poster-card{display:block;min-width:0;width:auto;flex:none}
 .detail-page #detail-related-items .poster-thumb{aspect-ratio:2/3}
@@ -1325,3 +1325,8 @@ button, input, textarea, select { font: inherit; }
  .detail-page .detail-fact-cast{grid-column:1/-1}
 }
 @media(max-width:360px){.detail-page .detail-hero{grid-template-columns:92px minmax(0,1fr);gap:10px}.detail-page .detail-poster-wrap{width:92px;max-width:92px}}
+
+/* Recommendations share the detail content edges on every viewport. */
+.detail-page #detail-related-items{width:100%;min-width:0;box-sizing:border-box;padding:0;margin:0}
+.detail-page #detail-related-items .poster-card,.detail-page #detail-related-items .poster-thumb{min-width:0;width:100%;max-width:100%;height:auto}
+@media(max-width:560px){.detail-page #detail-related-items{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.detail-page #detail-related-items .poster-info{padding:7px 3px}}
