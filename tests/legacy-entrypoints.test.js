@@ -20,6 +20,7 @@ assert(detailPage.includes("/detail/<?= $escape($relatedId) ?>.html"), "related 
 assert(app.includes("`/detail/${encodeURIComponent(item.id)}.html`"), "frontend detail links must use clean URLs");
 assert(app.includes('root.dataset.detailId || getQueryParam("id")'), "detail JS must read IDs from clean paths");
 assert(read(".htaccess").includes("detail/([1-9][0-9]{0,15})"), "Apache must rewrite clean detail paths to detail.php");
+assert(read("admin/update.php").includes("$path === 'VERSION' || $path === '.htaccess'"), "online updater must deploy the root rewrite configuration");
 assert(read("sitemap.php").includes("https://yscat.cc/detail/"), "sitemap must publish clean detail URLs");
 for (const name of ["bindRecentTrack", "clearResults", "loadDetailRecommendations"]) {
   assert(!app.includes(name), name + " must not remain in the current frontend bundle");
