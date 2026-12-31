@@ -91,7 +91,7 @@ layout('影片数据管理', function () use ($error, $query, $page, $pages, $to
             echo '<dt>'.esc($label).'</dt><dd>'.nl2br(esc((string)$value)).'</dd>';
         }
         echo '</dl>';
-        echo '<p><a href="../detail.php?id='.rawurlencode($id)" target="_blank" rel="noopener">查看前台详情</a></p>';
+        echo '<p><a href="../detail.php?id='.rawurlencode($id).'" target="_blank" rel="noopener">查看前台详情</a></p>';
         echo '<form method="post" onsubmit="return confirm(\'确认删除此影片及点击统计？\')">'; hiddenToken();
         echo '<input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="'.esc($id).'">';
         echo '<button class="admin-btn" type="submit">删除影片数据</button></form>';
