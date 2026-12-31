@@ -60,9 +60,9 @@ if ($home['hotEnabled']) {
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
   <!-- 基础 SEO -->
-  <title>影视猫 - 电视剧、电影、动漫与短剧内容导航</title>
-  <meta name="description" content="影视猫提供电视剧、电影、动漫、短剧与综艺内容导航，支持影片搜索、热门内容浏览和分类发现，帮助你快速找到感兴趣的影视作品。" />
-  <meta name="keywords" content="影视猫,影视导航,电视剧,电影,动漫,短剧,综艺,影视搜索,热门影视,影片推荐" />
+  <title>影视猫 | 全球精品视听内容聚合平台</title>
+  <meta name="description" content="影视猫聚合全网影视内容，涵盖最新电影、热门电视剧、综艺、动漫及短剧，提供影视搜索、热播排行、影片详情与相关推荐，支持手机、电脑、平板多终端访问，快速发现感兴趣的影视作品。" />
+  <meta name="keywords" content="影视猫,影视导航,影视搜索,电影,电视剧,动漫,综艺,短剧,热播排行,影片推荐" />
   <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
   <meta name="author" content="影视猫" />
   <meta name="theme-color" content="#0a0c11" />
@@ -73,14 +73,14 @@ if ($home['hotEnabled']) {
   <!-- Open Graph（社交分享 & 爬虫识别） -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="影视猫" />
-  <meta property="og:title" content="影视猫 - 电视剧、电影、动漫与短剧内容导航" />
-  <meta property="og:description" content="影视猫提供电视剧、电影、动漫、短剧与综艺内容导航，支持影片搜索、热门内容浏览和分类发现。" />
+  <meta property="og:title" content="影视猫 | 全球精品视听内容聚合平台" />
+  <meta property="og:description" content="影视猫聚合全网影视内容，涵盖最新电影、热门电视剧、综艺、动漫及短剧，提供影视搜索、热播排行、影片详情与相关推荐，支持手机、电脑、平板多终端访问，快速发现感兴趣的影视作品。" />
   <meta property="og:url" content="https://yscat.cc/" />
   <meta property="og:locale" content="zh_CN" />
   <meta property="og:image" content="https://yscat.cc/assets/img/yscat-logo.svg" />
   <meta property="og:image:alt" content="影视猫网站标识" />
-  <meta name="twitter:title" content="影视猫 - 影视内容导航" />
-  <meta name="twitter:description" content="搜索电视剧、电影、动漫、短剧与综艺，发现感兴趣的影视作品。" />
+  <meta name="twitter:title" content="影视猫 | 全球精品视听内容聚合平台" />
+  <meta name="twitter:description" content="影视猫聚合全网影视内容，涵盖最新电影、热门电视剧、综艺、动漫及短剧，提供影视搜索、热播排行、影片详情与相关推荐，支持手机、电脑、平板多终端访问，快速发现感兴趣的影视作品。" />
   <meta name="twitter:card" content="summary_large_image" />
 
   <link rel="stylesheet" href="assets/css/style.css?v=0.1.75" />
