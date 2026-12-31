@@ -165,6 +165,7 @@ if ($validId) {
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
+  <base href="/" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title><?= $escape($pageTitle) ?></title>
   <meta name="description" content="<?= $escape($description) ?>" />
@@ -202,7 +203,7 @@ if ($validId) {
     </div>
   </header>
   <main class="detail-page">
-    <div class="detail-shell" id="detail-root" data-server-rendered="<?= $item && isset($item['metadataVersion']) ? 1 : 0 ?>">
+    <div class="detail-shell" id="detail-root" data-detail-id="<?= $validId ? $escape($id) : '' ?>" data-server-rendered="<?= $item && isset($item['metadataVersion']) ? 1 : 0 ?>">
       <div class="detail-backdrop" id="detail-backdrop" aria-hidden="true"<?= $pic !== '' ? ' style="background-image:url(&quot;' . $escape($pic) . '&quot;)"' : '' ?>></div>
       <div class="container detail-content">
         <nav class="detail-breadcrumb" aria-label="当前位置"><a href="/">首页</a><span>/</span><span><?= $escape($title) ?></span></nav>
@@ -223,7 +224,7 @@ if ($validId) {
           <p class="detail-desc" id="detail-desc"><?= $escape($descText) ?></p>
           <button type="button" class="detail-expand" hidden>展开全部</button>
         </section>
-        <section id="detail-related"<?= $relatedItems ? '' : ' hidden' ?>><div class="detail-section-heading"><h2>相关影片</h2></div><div id="detail-related-items" class="poster-grid"><?php foreach ($relatedItems as $related): $relatedId = (string)($related['id'] ?? ''); $relatedTitle = trim((string)($related['title'] ?? '')); $relatedPic = (string)($related['pic'] ?? ''); if (!preg_match('/^[1-9][0-9]{0,15}$/D', $relatedId) || $relatedTitle === '') continue; ?><a class="poster-card" href="detail.php?id=<?= $escape($relatedId) ?>" data-id="<?= $escape($relatedId) ?>" data-server-detail="1"><div class="poster-thumb"><?php if ($relatedPic !== ''): ?><img src="<?= $escape($relatedPic) ?>" alt="<?= $escape($relatedTitle) ?>" loading="lazy" referrerpolicy="no-referrer" /><?php else: ?><span class="thumb-placeholder">海报占位</span><?php endif; ?></div><div class="poster-info"><div class="title"><?= $escape($relatedTitle) ?></div><div class="meta"><?= $escape((string)($related['remarks'] ?? '')) ?></div></div></a><?php endforeach; ?></div></section>
+        <section id="detail-related"<?= $relatedItems ? '' : ' hidden' ?>><div class="detail-section-heading"><h2>相关影片</h2></div><div id="detail-related-items" class="poster-grid"><?php foreach ($relatedItems as $related): $relatedId = (string)($related['id'] ?? ''); $relatedTitle = trim((string)($related['title'] ?? '')); $relatedPic = (string)($related['pic'] ?? ''); if (!preg_match('/^[1-9][0-9]{0,15}$/D', $relatedId) || $relatedTitle === '') continue; ?><a class="poster-card" href="/detail/<?= $escape($relatedId) ?>.html" data-id="<?= $escape($relatedId) ?>" data-server-detail="1"><div class="poster-thumb"><?php if ($relatedPic !== ''): ?><img src="<?= $escape($relatedPic) ?>" alt="<?= $escape($relatedTitle) ?>" loading="lazy" referrerpolicy="no-referrer" /><?php else: ?><span class="thumb-placeholder">海报占位</span><?php endif; ?></div><div class="poster-info"><div class="title"><?= $escape($relatedTitle) ?></div><div class="meta"><?= $escape((string)($related['remarks'] ?? '')) ?></div></div></a><?php endforeach; ?></div></section>
       </div>
     </div>
     <div class="empty-state" id="detail-empty" style="display:none;"><div class="empty-icon">🎬</div><div>未找到该内容，请返回首页重新搜索</div></div>
