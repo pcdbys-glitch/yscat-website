@@ -190,7 +190,7 @@ if ($home['hotEnabled']) {
       </div>
       <div class="recommend-grid" id="guess-words">
 <?php foreach ($recommendItems as $item): $name=trim((string)($item['title'] ?? '')); $pic=$image($item['pic'] ?? ''); ?>
-<a class="recommend-card" href="detail.php?id=<?= rawurlencode((string)$item['id']) ?>" data-id="<?= $esc($item['id']) ?>" data-server-detail="1" title="<?= $esc($name) ?>">
+<a class="recommend-card" href="/detail/<?= rawurlencode((string)$item['id']) ?>.html" data-id="<?= $esc($item['id']) ?>" data-server-detail="1" title="<?= $esc($name) ?>">
 <div class="recommend-poster"><?php if ($pic!==''): ?><img src="<?= $esc($pic) ?>" alt="<?= $esc($name) ?>" loading="lazy" decoding="async" referrerpolicy="no-referrer" /><?php else: ?><span class="thumb-placeholder">暂无海报</span><?php endif; ?></div>
 <div class="recommend-info"><div class="recommend-title"><?= $esc($name) ?></div></div>
 </a>
