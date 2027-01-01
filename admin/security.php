@@ -50,11 +50,11 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
      $severity=is_string($item['severity']??null)?$item['severity']:'medium';
      $mode=is_string($item['mode']??null)?$item['mode']:'contains';
      $normalized=yscat_search_block_normalize($term);
-     if(mb_strlen($term,'UTF-8')<3||mb_strlen($term,'UTF-8')>80||!isset($categories[$cat])||!in_array($severity,['low','medium','high','critical'],true)||!in_array($mode,['contains','exact'],true)||$normalized===''){$invalid++;continue;}
+     if(mb_strlen($term,'UTF-8')<3||mb_strlen($term,'UTF-8')>80||!isset($categories[$cat])||!in_array($severity,['low','medium','high','critical'],true)||!in_array($mode,['contains','exact'],true)||$normalized===''||(array_key_exists('enabled',$item)&&!is_bool($item['enabled']))){$invalid++;continue;}
      if(isset($seen[$normalized]))continue;
      if(count($rules)>=2000){$invalid++;continue;}
      $id=bin2hex(random_bytes(8));
-     $rules[$id]=['id'=>$id,'term'=>$term,'category'=>$cat,'label'=>$categories[$cat],'severity'=>$severity,'mode'=>$mode,'enabled'=>!array_key_exists('enabled',$item)||!empty($item['enabled']),'created_at'=>time()];
+     $rules[$id]=['id'=>$id,'term'=>$term,'category'=>$cat,'label'=>$categories[$cat],'severity'=>$severity,'mode'=>$mode,'enabled'=>array_key_exists('enabled',$item)?$item['enabled']:true,'created_at'=>time()];
      $seen[$normalized]=true;$added++;
     }
     if($added>0)yscat_store_set('security_custom_rules',$rules);
@@ -113,7 +113,7 @@ layout('安全中心',function()use($stats,$logs,$legacy,$custom,$builtin,$categ
  if(isset($_GET['imported']))echo '<p>导入完成：新增 '.number_format((int)$_GET['imported']).' 条，跳过或无效 '.number_format((int)($_GET['invalid']??0)).' 条。</p>';
  echo '<p class="admin-intro">默认规则随网站更新；管理员自定义规则保存在网站数据中，不会被更新包覆盖。</p>';
  echo '<div class="admin-grid"><div class="admin-stat"><span>默认规则</span><strong>'.number_format($enabled).'</strong></div><div class="admin-stat"><span>旧版自定义词</span><strong>'.number_format(count($legacyKeywords)).'</strong></div><div class="admin-stat"><span>启用自定义规则</span><strong>'.number_format($enabledCustom).' / '.number_format(count($custom)).'</strong></div><div class="admin-stat"><span>累计拦截</span><strong>'.number_format((int)($stats['total']??0)).'</strong></div></div>';
- echo '<div class="admin-section-title">分类规则开关</div>';
+ echo '<div class="admin-section-title">分类规则开关</div><p class="admin-hint">此处控制内置规则和结构化自定义规则；旧版 TXT 关键词仍由「搜索服务」单独管理，不受这些分类开关影响。</p>';
  foreach($categories as $key=>$label){
   $on=!in_array($key,$disabledCategories,true);
   echo '<div class="admin-row"><strong>'.esc($label).'</strong><form method="post" style="display:inline">';
