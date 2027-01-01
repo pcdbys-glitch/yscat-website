@@ -171,6 +171,9 @@ function yscat_search_block_normalize(string $value): string {
         $value = $decoded;
     }
     $value = html_entity_decode($value, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    // Remove SQL-style block comments before whitespace/punctuation folding.
+    // This catches common comment insertion without stripping ordinary punctuation.
+    $value = preg_replace('~/\\*.*?\\*/~s', '', $value) ?? $value;
     if (function_exists('mb_convert_kana')) $value = mb_convert_kana($value, 'as', 'UTF-8');
     $value = mb_strtolower(strtr($value, ['．'=>'.','。'=>'.','｡'=>'.','：'=>':','／'=>'/','？'=>'?','＃'=>'#','＠'=>'@']), 'UTF-8');
     return preg_replace('/[\\s\\p{C}\\p{Z}]+/u', '', $value) ?? '';
