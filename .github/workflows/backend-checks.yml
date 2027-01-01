@@ -43,8 +43,11 @@ jobs:
           for file in assets/js/*.js tests/*.js; do node --check "$file"; done
       - name: API smoke test
         shell: bash
+        timeout-minutes: 5
         run: |
           set -euo pipefail
+          set -x
+          curl() { command curl --max-time 12 "$@"; }
           export YSCAT_ADMIN_USER="test-admin"
           export YSCAT_ADMIN_HASH="$(php -r 'echo password_hash("test-password", PASSWORD_DEFAULT);')"
           export YSCAT_CONTENT_API="http://127.0.0.1:8100/provide/vod/"
