@@ -33,6 +33,8 @@ jobs:
         run: php tests/rate-limit.test.php
       - name: Keyword security regression test
         run: php tests/keyword-security.test.php
+      - name: Storage resilience regression test
+        run: php tests/storage-resilience.test.php
       - name: Movie click window regression test
         run: php tests/movie-stats.test.php
       - name: Protected installer key regression test
