@@ -31,4 +31,14 @@ yscat_store_set('security_custom_rules', [
 $customDetail = yscat_search_block_match_detail('这是管理员自定义风控词测试', $settings);
 yscat_store_set('security_custom_rules', []);
 if (!is_array($customDetail) || ($customDetail['source'] ?? '') !== 'custom_rule') exit(5);
+$libraryPath = dirname(__DIR__) . '/security/keyword-rules.json';
+$library = json_decode((string)file_get_contents($libraryPath), true);
+if (!is_array($library) || !is_array($library['rules'] ?? null) || count($library['rules']) < 700) exit(6);
+$seen = [];
+foreach ($library['rules'] as $rule) {
+    if (!is_array($rule) || !is_string($rule['term'] ?? null) || !is_string($rule['category'] ?? null)) exit(7);
+    $key = mb_strtolower($rule['term'], 'UTF-8');
+    if (isset($seen[$key])) exit(8);
+    $seen[$key] = true;
+}
 echo "Keyword security rules OK\n";
