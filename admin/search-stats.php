@@ -55,7 +55,7 @@ layout('热门搜索管理', static function () use ($error,$stats,$totalCount,$
     if (!$rows) { echo '<p>暂无匹配统计。</p>'; return; }
     echo '<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>关键词</th><th>次数</th><th>最近搜索</th><th>操作</th></tr></thead><tbody>';
     foreach (array_slice($rows,($page-1)*50,50) as $row) {
-        echo '<tr><td>'.esc($row['word']).'</td><td>'.$row['count'].'</td><td>'.($row['last'] ? esc(date('Y-m-d H:i',$row['last'])) : '—').'</td><td><form method="post" class="admin-inline-form" onsubmit="return confirm(\'删除此关键词的统计？\')">';
+        echo '<tr><td>'.esc($row['word']).'</td><td>'.$row['count'].'</td><td>'.($row['last'] ? esc(date('Y-m-d H:i',$row['last'])) : '—').'</td><td><form method="post" class="admin-table-action-form" onsubmit="return confirm(\'删除此关键词的统计？\')">';
         hiddenToken();
         echo '<input type="hidden" name="action" value="delete"><input type="hidden" name="word" value="'.esc($row['word']).'"><button class="admin-btn">删除</button></form></td></tr>';
     }
