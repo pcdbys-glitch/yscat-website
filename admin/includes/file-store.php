@@ -227,7 +227,10 @@ function yscat_search_block_match_detail(string $query, array $settings): ?array
             }
         }
     }
+    $disabledCategories = yscat_store_get('security_disabled_categories', []);
+    if (!is_array($disabledCategories)) $disabledCategories = [];
     foreach ($rules as $rule) {
+        if (in_array($rule['category'], $disabledCategories, true)) continue;
         $matched = $rule['mode'] === 'exact'
             ? hash_equals($rule['term'], $normalized)
             : mb_strpos($normalized, $rule['term'], 0, 'UTF-8') !== false;
@@ -242,6 +245,7 @@ function yscat_search_block_match_detail(string $query, array $settings): ?array
     if (is_array($customRules)) {
         foreach ($customRules as $rule) {
             if (!is_array($rule) || empty($rule['enabled']) || !is_string($rule['term'] ?? null)) continue;
+            if (in_array((string)($rule['category'] ?? 'custom'), $disabledCategories, true)) continue;
             $term = yscat_search_block_normalize($rule['term']);
             if ($term === '' || mb_strlen($term, 'UTF-8') < 3) continue;
             $mode = ($rule['mode'] ?? 'contains') === 'exact' ? 'exact' : 'contains';
