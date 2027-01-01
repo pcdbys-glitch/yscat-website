@@ -35,7 +35,9 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
   else{
    $payload=json_decode($json,true);
    $incoming=is_array($payload)&&is_array($payload['rules']??null)?$payload['rules']:null;
-   if(!is_array($incoming))$error='JSON 格式无效，需要包含 rules 数组。';
+   if(!is_array($payload)||((isset($payload['format'])&&$payload['format']!=='yscat-security-rules')||(isset($payload['version'])&&(int)$payload['version']!==1)))$error='不支持的规则文件格式或版本。';
+   elseif(array_key_exists('disabled_categories',$payload)&&!is_array($payload['disabled_categories']))$error='分类启停配置格式无效。';
+   elseif(!is_array($incoming))$error='JSON 格式无效，需要包含 rules 数组。';
    elseif(count($incoming)>500)$error='单次最多导入 500 条规则。';
    else{
     $seen=[];
