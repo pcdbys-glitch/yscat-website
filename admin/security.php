@@ -176,7 +176,7 @@ layout('安全中心',function()use($stats,$logs,$legacy,$custom,$builtin,$categ
  echo '<form method="post" class="admin-form">';hiddenToken();echo '<input type="hidden" name="action" value="addAllowlist">';field('allow_term','需要精确放行的完整搜索词','','text',true);button('添加白名单');echo '</form>';
  if(!$allowlist)echo '<p class="admin-hint">尚无误判白名单。</p>';
  else{echo '<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>完整搜索词</th><th>操作</th></tr></thead><tbody>';
- foreach($allowlist as $allowedTerm){if(!is_string($allowedTerm))continue;echo '<tr><td>'.esc($allowedTerm).'</td><td><form method="post">';hiddenToken();echo '<input type="hidden" name="action" value="deleteAllowlist"><input type="hidden" name="allow_term" value="'.esc($allowedTerm).'"><button class="admin-btn" type="submit">删除</button></form></td></tr>';}
+ foreach($allowlist as $allowedTerm){if(!is_string($allowedTerm))continue;echo '<tr><td>'.esc($allowedTerm).'</td><td><form method="post" class="admin-inline-form">';hiddenToken();echo '<input type="hidden" name="action" value="deleteAllowlist"><input type="hidden" name="allow_term" value="'.esc($allowedTerm).'"><button class="admin-btn" type="submit">删除</button></form></td></tr>';}
  echo '</tbody></table></div>';}
  echo '<div class="admin-section-title" id="security-category-stats">分类命中统计</div>';
  $counts=is_array($stats['categories']??null)?$stats['categories']:[];
