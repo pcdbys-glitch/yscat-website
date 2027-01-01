@@ -136,3 +136,19 @@ button, input, textarea, select { font: inherit; }
   .admin-content dl { grid-template-columns: 1fr; gap: 4px; }
   .admin-content dd { margin-bottom: 10px; }
 }
+
+
+/* Consistent detail blocks used by search and mirror diagnostics */
+.admin-blacklist-count > span { display: block; margin-bottom: 5px; color: var(--muted); font-size: 13px; }
+.admin-blacklist-count > strong { display: block; color: var(--text); font-size: 30px; line-height: 1.2; font-weight: 750; }
+.admin-blacklist-count small { margin-left: 6px; color: var(--muted); font-size: 14px; font-weight: 500; }
+.admin-blacklist-note { color: var(--muted); font-size: 13px; text-align: right; }
+.admin-mirror-check { min-height: 58px; padding: 12px 14px; }
+.mirror-check-label { min-width: 120px; font-size: 14px; }
+.admin-inline-form { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 12px 0 18px; }
+.admin-inline-form .admin-btn { flex: 0 0 auto; }
+@media (max-width: 640px) {
+  .admin-blacklist-note { width: 100%; text-align: left; }
+  .mirror-check-label { min-width: 0; flex: 1 1 140px; }
+  .admin-inline-form .admin-btn { width: 100%; }
+}
