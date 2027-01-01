@@ -174,3 +174,9 @@ button, input, textarea, select { font: inherit; }
 @media (max-width: 640px) {
   .admin-filter-form .admin-field { flex-basis: 100%; max-width: none; }
 }
+
+/* Keep the global navigation above sticky in-page navigation and ensure links
+   remain real, clickable targets on both desktop and mobile. */
+.admin-header { position: relative; z-index: 10; }
+.admin-nav, .admin-nav-group { position: relative; }
+.admin-nav a { position: relative; z-index: 1; pointer-events: auto; cursor: pointer; }
