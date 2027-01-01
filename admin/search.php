@@ -50,61 +50,9 @@ function yscat_test_content_api($endpoint, $keyword) {
     return ['ok'=>true,'http'=>$status,'count'=>count($payload['list']),'titles'=>array_slice($titles,0,5),'message'=>count($titles) ? '接口连通，搜索返回了有效影片。' : '接口连通，但该关键词没有返回有效影片。'];
 }
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'importBlacklist') {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && in_array(($_POST['action'] ?? ''), ['importBlacklist','clearBlacklist'], true)) {
     checkCsrf();
-    $upload = $_FILES['blacklistFile'] ?? null;
-    $importError = '';
-    if (!is_array($upload) || ($upload['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || !is_uploaded_file($upload['tmp_name'] ?? '')) {
-        $importError = '请选择 TXT 文件并确认上传成功。';
-    } elseif (($upload['size'] ?? 0) > 5242880) {
-        $importError = '文件不能超过 5 MB。';
-    } else {
-        $raw = @file_get_contents($upload['tmp_name']);
-        if (!is_string($raw) || preg_match('//u', $raw) !== 1) {
-            $importError = '文件必须使用 UTF-8 编码。';
-        } else {
-            $lines = preg_split('/\\R/u', $raw) ?: [];
-            $blocked = [];
-            $invalid = 0;
-            foreach ($lines as $line) {
-                $word = trim($line);
-                if ($word === '' || strpos($word, '#') === 0) continue;
-                if (mb_strlen($word, 'UTF-8') > 100) { $invalid++; continue; }
-                $blocked[yscat_search_block_normalize($word)] = $word;
-            }
-            unset($blocked['']);
-            if ($invalid > 0) $importError = '导入中有 '.$invalid.' 条超过 100 个字符，未修改原黑名单。';
-            elseif (count($blocked) > 50000) $importError = '最多支持 50,000 条有效关键词，未修改原黑名单。';
-            else {
-                try {
-                    $list = array_values($blocked);
-                    $index = array_fill_keys(array_keys($blocked), true);
-                    yscat_store_update(static function (&$state) use ($list, $index): void {
-                        $search = is_array($state['search'] ?? null) ? $state['search'] : [];
-                        $search['blockedKeywords'] = $list;
-                        $search['blockedKeywordIndex'] = $index;
-                        $state['search'] = $search;
-                    });
-                    go('search.php?imported='.count($list));
-                } catch (Throwable $e) {
-                    error_log('yscat blacklist import: '.$e->getMessage());
-                    $importError = '导入保存失败，原黑名单未变更。';
-                }
-            }
-        }
-    }
-    $error = $importError;
-}
-
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'clearBlacklist') {
-    checkCsrf();
-    yscat_store_update(static function (&$state): void {
-        $search = is_array($state['search'] ?? null) ? $state['search'] : [];
-        $search['blockedKeywords'] = [];
-        $search['blockedKeywordIndex'] = [];
-        $state['search'] = $search;
-    });
-    go('search.php?imported=0');
+    go('security.php#security-legacy');
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && !in_array(($_POST['action'] ?? ''), ['importBlacklist','clearBlacklist'], true)) {
@@ -134,7 +82,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !in_array(($_POST['action'] ?? ''),
         }
     } else {
     $blocked = is_array($saved['blockedKeywords'] ?? null) ? $saved['blockedKeywords'] : [];
-    $settings['blockDomains'] = isset($_POST['blockDomains']);
+    // Keyword and domain controls now live in the Security Center.
+    $settings['blockDomains'] = !array_key_exists('blockDomains', $saved) || !empty($saved['blockDomains']);
     $provider = $_POST['captchaProvider'] ?? 'captchala';
     if (!is_string($provider)) $provider = '';
     $enabled = isset($_POST['captchaEnabled']);
@@ -188,9 +137,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !in_array(($_POST['action'] ?? ''),
 layout('搜索服务', function () use ($settings, $error, $testResult) {
     notice($error);
     if (isset($_GET['saved'])) echo '<p class="admin-success">搜索配置已保存。</p>';
-    if (isset($_GET['imported'])) echo '<p class="admin-success">黑名单导入完成，共 '.(int)$_GET['imported'].' 条。</p>';
     echo '<p class="admin-intro">搜索请求由本站服务器转发至 AppleCMS Provide API。先执行服务器端连接测试，确认当前主机能访问接口并拿到影片数据，再保存启用。验证码默认关闭。</p>';
-    echo '<nav class="admin-section-nav" aria-label="搜索服务内容导航"><a href="#search-api">接口设置</a><a href="#search-blacklist">关键词黑名单</a><a href="#search-captcha">人机验证</a><a href="#search-import">导入黑名单</a><a href="#search-stats">搜索统计</a></nav>';
+    echo '<nav class="admin-section-nav" aria-label="搜索服务内容导航"><a href="#search-api">接口设置</a><a href="security.php#security-legacy">关键词安全规则</a><a href="#search-captcha">人机验证</a><a href="#search-stats">搜索统计</a></nav>';
     echo '<form class="admin-form" method="post">';
     hiddenToken();
     // Make Enter in a field save settings by default, not run the API test.
@@ -206,18 +154,7 @@ layout('搜索服务', function () use ($settings, $error, $testResult) {
             echo '<p class="admin-hint">接口返回 '.(int)$testResult['count'].' 条记录。样例：'.esc(implode('、',$testResult['titles'])).'</p>';
         }
     }
-    echo '<div class="admin-section-title" id="search-blacklist">关键词黑名单</div>';
-    $blacklistItems = is_array($settings['blockedKeywords'] ?? null) ? $settings['blockedKeywords'] : [];
-    $blacklistCount = count($blacklistItems);
-    echo '<div class="admin-blacklist-summary">';
-    echo '<div class="admin-blacklist-count"><span>当前黑名单关键词</span><strong>'.number_format($blacklistCount).'<small>条</small></strong></div>';
-    echo '<div class="admin-blacklist-note">上限 50,000 条<br>TXT 文件每行一条</div>';
-    echo '</div>';
-    echo '<p class="admin-hint">上方数字为当前已保存的黑名单数量；导入成功后会立即更新，清空后显示为 0。</p>';
-    echo '<label class="admin-check"><input type="checkbox" name="blockDomains" value="1"'.(!empty($settings['blockDomains'])?' checked':'').'> 自动拦截域名、网址及 IPv4 地址</label>';
-    echo '<p class="admin-hint">关键词通过 TXT 文件导入，每行一条；空行和以 # 开头的注释行会忽略。导入成功后替换原列表，失败不会覆盖原数据。</p>';
-
-    echo '<p class="admin-hint">拦截在请求内容接口前执行，被拦截的搜索词不会进入搜索统计。</p>';
+    echo '<div class="admin-section-title">关键词与安全规则</div><p class="admin-hint">默认规则、旧版 TXT 黑名单、结构化自定义规则及网址/IP 拦截已统一迁移至安全中心。</p><p><a class="admin-btn" href="security.php#security-legacy">打开安全中心管理关键词</a></p>';
     echo '<div class="admin-section-title" id="search-captcha">人机验证</div>';
     echo '<label class="admin-check"><input type="checkbox" name="captchaEnabled" value="1"'.(!empty($settings['captchaEnabled'])?' checked':'').'> 启用搜索人机验证</label>';
     echo '<label class="admin-field">验证服务<select name="captchaProvider"><option value="captchala"'.($settings['captchaProvider']==='captchala'?' selected':'').'>CaptchaLa</option><option value="vaptcha"'.($settings['captchaProvider']==='vaptcha'?' selected':'').'>VAPTCHA</option></select></label>';
@@ -229,14 +166,5 @@ layout('搜索服务', function () use ($settings, $error, $testResult) {
     field('vaptchaKey', 'VAPTCHA 验证密钥（留空不修改）', '', 'password');
     echo '<button class="admin-btn admin-btn--primary" type="submit" name="action" value="save">保存搜索配置</button>';
     echo '</form>';
-    echo '<div class="admin-section-title" id="search-import">导入黑名单 TXT</div>';
-    echo '<form class="admin-form" method="post" enctype="multipart/form-data">';
-    hiddenToken();
-    echo '<input type="hidden" name="action" value="importBlacklist">';
-    echo '<label class="admin-field">导入黑名单 TXT 文件<input type="file" name="blacklistFile" accept=".txt,text/plain" required></label>';
-    echo '<button class="admin-btn" type="submit">校验并导入黑名单</button></form>';
-    echo '<form class="admin-inline-form" method="post" onsubmit="return confirm(\'确定清空全部关键词黑名单？\')">';
-    hiddenToken();
-    echo '<input type="hidden" name="action" value="clearBlacklist"><button class="admin-btn" type="submit">清空关键词黑名单</button></form>';
     echo '<section class="admin-subsection" id="search-stats"><h2>搜索统计</h2><p>仅记录返回有效影片的搜索。</p><a class="admin-btn" href="search-stats.php">管理热门搜索与统计</a></section>';
 }, true);
