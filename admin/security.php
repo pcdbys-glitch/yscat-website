@@ -1,62 +1,77 @@
 <?php
 require __DIR__.'/includes/bootstrap.php';
 requireAdmin();
-
-$stats = yscat_store_get('security_block_stats', []);
-if (!is_array($stats)) $stats = [];
-$logs = yscat_store_get('security_block_logs', []);
-if (!is_array($logs)) $logs = [];
-$search = yscat_store_get('search', []);
-if (!is_array($search)) $search = [];
-$rulesPath = dirname(__DIR__) . '/security/keyword-rules.json';
-$rulesData = is_file($rulesPath) ? json_decode((string)file_get_contents($rulesPath), true) : [];
-$rules = is_array($rulesData['rules'] ?? null) ? $rulesData['rules'] : [];
-$categoryLabels = [
-    'adult'=>'色情及非法成人引流','gambling'=>'赌博博彩','fraud'=>'诈骗及洗钱',
-    'drugs'=>'毒品及违禁交易','finance'=>'非法金融','spam'=>'垃圾广告引流',
-    'seo'=>'SEO作弊及站群','abuse'=>'恶意刷词与接口滥用',
-    'piracy'=>'影视资源非法交易','injection'=>'网络攻击特征',
-    'bot'=>'自动化滥用','other'=>'其他违法交易','custom'=>'管理员自定义','domain'=>'域名及 IP'
-];
-$categoryCounts = is_array($stats['categories'] ?? null) ? $stats['categories'] : [];
-$logs = array_slice(array_reverse($logs), 0, 100);
-
-layout('安全中心', function () use ($stats, $logs, $search, $rules, $categoryLabels, $categoryCounts) {
-    $customCount = is_array($search['blockedKeywords'] ?? null) ? count($search['blockedKeywords']) : 0;
-    $builtinCount = count(array_filter($rules, static function ($rule) { return is_array($rule) && !empty($rule['enabled']); }));
-    echo '<p class="admin-intro">统一查看默认关键词规则库与搜索拦截记录。当前版本先提供可审计的默认规则和拦截日志；规则编辑、白名单及 IP 风控将在后续阶段接入。</p>';
-    echo '<div class="admin-grid">';
-    echo '<div class="admin-stat"><span>默认规则</span><strong>'.number_format($builtinCount).'</strong></div>';
-    echo '<div class="admin-stat"><span>自定义关键词</span><strong>'.number_format($customCount).'</strong></div>';
-    echo '<div class="admin-stat"><span>累计拦截</span><strong>'.number_format((int)($stats['total'] ?? 0)).'</strong></div>';
-    echo '<div class="admin-stat"><span>当前日志</span><strong>'.number_format(count($logs)).' / 500</strong></div>';
-    echo '</div>';
-    echo '<div class="admin-section-title">分类命中统计</div>';
-    if (!$categoryCounts) echo '<p class="admin-hint">暂时没有拦截记录。</p>';
-    foreach ($categoryCounts as $key=>$count) {
-        $label = $categoryLabels[$key] ?? $key;
-        echo '<p class="admin-row"><strong>'.esc((string)$label).'</strong><span>'.number_format((int)$count).' 次</span></p>';
-    }
-    echo '<div class="admin-section-title">最近拦截记录（最多显示 100 条）</div>';
-    if (!$logs) {
-        echo '<p class="admin-hint">尚无命中记录。拦截事件会记录时间、关键词、分类、风险等级和匿名 IP 摘要。</p>';
-    } else {
-        echo '<div style="overflow-x:auto"><table class="admin-table"><thead><tr><th>时间</th><th>关键词</th><th>分类</th><th>等级</th><th>规则</th><th>IP 摘要</th></tr></thead><tbody>';
-        foreach ($logs as $entry) {
-            if (!is_array($entry)) continue;
-            $time = (int)($entry['time'] ?? 0);
-            $category = (string)($entry['category'] ?? 'other');
-            $severity = (string)($entry['severity'] ?? 'medium');
-            $ipHash = (string)($entry['ip_hash'] ?? '');
-            echo '<tr><td>'.esc($time ? date('Y-m-d H:i:s', $time) : '-').'</td>';
-            echo '<td>'.esc((string)($entry['keyword'] ?? '')).'</td>';
-            echo '<td>'.esc($categoryLabels[$category] ?? $category).'</td>';
-            echo '<td>'.esc($severity).'</td>';
-            echo '<td>'.esc((string)($entry['term'] ?? '')).'</td>';
-            echo '<td>'.esc($ipHash !== '' ? substr($ipHash, 0, 12) : '-').'</td></tr>';
-        }
-        echo '</tbody></table></div>';
-    }
-    echo '<p class="admin-hint">日志仅保留最近 500 条；IP 仅保存 SHA-256 摘要，不保存原始地址。清理和导出功能将在后续阶段补充。</p>';
-    echo '<p><a class="admin-btn" href="search.php">管理搜索设置与自定义关键词</a> <a class="admin-btn" href="limits.php">查看接口限流</a></p>';
-}, true);
+$categories=['adult'=>'色情及非法成人引流','gambling'=>'赌博博彩','fraud'=>'诈骗及洗钱','drugs'=>'毒品及违禁交易','finance'=>'非法金融','spam'=>'垃圾广告引流','seo'=>'SEO作弊及站群','abuse'=>'恶意刷词与接口滥用','piracy'=>'影视资源非法交易','injection'=>'网络攻击特征','bot'=>'自动化滥用','other'=>'其他违法交易'];
+$error='';
+if ($_SERVER['REQUEST_METHOD']==='POST') {
+ checkCsrf();
+ $action=is_string($_POST['action']??null)?$_POST['action']:'';
+ $rules=yscat_store_get('security_custom_rules',[]); if(!is_array($rules))$rules=[];
+ if($action==='addRule'){
+  $term=is_string($_POST['term']??null)?trim($_POST['term']):'';
+  $cat=is_string($_POST['category']??null)?$_POST['category']:'other';
+  $severity=is_string($_POST['severity']??null)?$_POST['severity']:'medium';
+  $mode=is_string($_POST['mode']??null)?$_POST['mode']:'contains';
+  $normalized=yscat_search_block_normalize($term);
+  if(mb_strlen($term,'UTF-8')<3||mb_strlen($term,'UTF-8')>80)$error='关键词长度必须为 3 至 80 个字符。';
+  elseif(!isset($categories[$cat])||!in_array($severity,['low','medium','high','critical'],true)||!in_array($mode,['contains','exact'],true))$error='规则参数无效。';
+  elseif(count($rules)>=2000)$error='自定义规则最多 2000 条。';
+  else{
+   foreach($rules as $r)if(is_array($r)&&yscat_search_block_normalize((string)($r['term']??''))===$normalized){$error='这条规则已经存在。';break;}
+   if($error===''){
+    $id=bin2hex(random_bytes(8));
+    $rules[$id]=['id'=>$id,'term'=>$term,'category'=>$cat,'label'=>$categories[$cat],'severity'=>$severity,'mode'=>$mode,'enabled'=>true,'created_at'=>time()];
+    yscat_store_set('security_custom_rules',$rules);go('security.php?saved=1');
+   }
+  }
+ }elseif($action==='toggleRule'||$action==='deleteRule'){
+  $id=is_string($_POST['id']??null)?$_POST['id']:'';
+  if(!isset($rules[$id]))$error='找不到规则。';
+  elseif($action==='deleteRule'){unset($rules[$id]);yscat_store_set('security_custom_rules',$rules);go('security.php?deleted=1');}
+  else{$rules[$id]['enabled']=empty($rules[$id]['enabled']);yscat_store_set('security_custom_rules',$rules);go('security.php?changed=1');}
+ }elseif($action==='clearLogs'){
+  yscat_store_update(static function(&$state):void{$state['security_block_logs']=[];$state['security_block_stats']=['total'=>0,'categories'=>[],'updated_at'=>time()];});
+  go('security.php?cleared=1');
+ }else $error='未知操作。';
+}
+$stats=yscat_store_get('security_block_stats',[]);if(!is_array($stats))$stats=[];
+$logs=yscat_store_get('security_block_logs',[]);if(!is_array($logs))$logs=[];
+$legacy=yscat_store_get('search',[]);if(!is_array($legacy))$legacy=[];
+$custom=yscat_store_get('security_custom_rules',[]);if(!is_array($custom))$custom=[];
+$path=dirname(__DIR__).'/security/keyword-rules.json';
+$data=is_file($path)?json_decode((string)file_get_contents($path),true):[];
+$builtin=is_array($data['rules']??null)?$data['rules']:[];
+$logs=array_slice(array_reverse($logs),0,100);
+layout('安全中心',function()use($stats,$logs,$legacy,$custom,$builtin,$categories,$error){
+ $enabled=count(array_filter($builtin,static function($r){return is_array($r)&&!empty($r['enabled']);}));
+ $enabledCustom=count(array_filter($custom,static function($r){return is_array($r)&&!empty($r['enabled']);}));
+ notice($error);
+ if(isset($_GET['saved']))echo '<p>规则已添加。</p>';
+ if(isset($_GET['deleted']))echo '<p>规则已删除。</p>';
+ if(isset($_GET['changed']))echo '<p>规则状态已更新。</p>';
+ if(isset($_GET['cleared']))echo '<p>拦截日志已清空。</p>';
+ echo '<p class="admin-intro">默认规则随网站更新；管理员自定义规则保存在网站数据中，不会被更新包覆盖。</p>';
+ echo '<div class="admin-grid"><div class="admin-stat"><span>默认规则</span><strong>'.number_format($enabled).'</strong></div><div class="admin-stat"><span>旧版自定义词</span><strong>'.number_format(count($legacy['blockedKeywords']??[])).'</strong></div><div class="admin-stat"><span>启用自定义规则</span><strong>'.number_format($enabledCustom).' / '.number_format(count($custom)).'</strong></div><div class="admin-stat"><span>累计拦截</span><strong>'.number_format((int)($stats['total']??0)).'</strong></div></div>';
+ echo '<div class="admin-section-title">添加自定义规则</div><form method="post">';hiddenToken();echo '<input type="hidden" name="action" value="addRule">';
+ field('term','关键词或短语','','text',true);
+ echo '<label class="admin-field">分类<select name="category">';foreach($categories as $k=>$v)echo '<option value="'.esc($k).'">'.esc($v).'</option>';echo '</select></label>';
+ echo '<label class="admin-field">风险等级<select name="severity"><option value="low">低</option><option value="medium" selected>中</option><option value="high">高</option><option value="critical">严重</option></select></label>';
+ echo '<label class="admin-field">匹配方式<select name="mode"><option value="contains">包含匹配</option><option value="exact">完整匹配</option></select></label>';button('添加规则');echo '</form>';
+ echo '<div class="admin-section-title">自定义规则管理</div>';
+ if(!$custom)echo '<p class="admin-hint">尚未添加结构化规则。旧版 TXT 导入关键词仍在「搜索服务」中管理。</p>';
+ else{echo '<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>关键词</th><th>分类</th><th>风险</th><th>匹配</th><th>状态</th><th>操作</th></tr></thead><tbody>';
+ foreach($custom as $id=>$r){if(!is_array($r))continue;$on=!empty($r['enabled']);echo '<tr><td>'.esc((string)($r['term']??'')).'</td><td>'.esc($categories[$r['category']??'other']??'其他').'</td><td>'.esc((string)($r['severity']??'medium')).'</td><td>'.(($r['mode']??'contains')==='exact'?'完整':'包含').'</td><td>'.($on?'启用':'停用').'</td><td>';
+ echo '<form method="post" style="display:inline">';hiddenToken();echo '<input type="hidden" name="id" value="'.esc((string)$id).'"><input type="hidden" name="action" value="toggleRule"><button class="admin-btn" type="submit">'.($on?'停用':'启用').'</button></form> ';
+ echo '<form method="post" style="display:inline">';hiddenToken();echo '<input type="hidden" name="id" value="'.esc((string)$id).'"><input type="hidden" name="action" value="deleteRule"><button class="admin-btn" type="submit">删除</button></form></td></tr>';}
+ echo '</tbody></table></div>';}
+ echo '<div class="admin-section-title">分类命中统计</div>';
+ $counts=is_array($stats['categories']??null)?$stats['categories']:[];
+ if(!$counts)echo '<p class="admin-hint">暂时没有拦截记录。</p>';
+ foreach($counts as $k=>$v)echo '<p class="admin-row"><strong>'.esc($categories[$k]??(string)$k).'</strong><span>'.number_format((int)$v).' 次</span></p>';
+ echo '<div class="admin-section-title">最近拦截记录（最多 100 条）</div>';
+ if(!$logs)echo '<p class="admin-hint">尚无命中记录。最多保留 500 条，IP 只保存 SHA-256 摘要。</p>';
+ else{echo '<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>时间</th><th>关键词</th><th>分类</th><th>风险</th><th>规则</th><th>IP 摘要</th></tr></thead><tbody>';
+ foreach($logs as $r){if(!is_array($r))continue;$t=(int)($r['time']??0);$k=(string)($r['category']??'other');echo '<tr><td>'.esc($t?date('Y-m-d H:i:s',$t):'-').'</td><td>'.esc((string)($r['keyword']??'')).'</td><td>'.esc($categories[$k]??$k).'</td><td>'.esc((string)($r['severity']??'medium')).'</td><td>'.esc((string)($r['term']??'')).'</td><td>'.esc(substr((string)($r['ip_hash']??''),0,12)).'</td></tr>';}
+ echo '</tbody></table></div><form method="post" style="margin-top:12px">';hiddenToken();echo '<input type="hidden" name="action" value="clearLogs"><button class="admin-btn" type="submit">清空拦截日志</button></form>';}
+ echo '<p><a class="admin-btn" href="search.php">管理旧版关键词导入</a> <a class="admin-btn" href="limits.php">管理接口限流</a></p>';
+},true);
