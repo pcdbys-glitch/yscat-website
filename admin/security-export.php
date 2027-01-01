@@ -6,6 +6,9 @@ $rules=yscat_store_get('security_custom_rules',[]);
 if(!is_array($rules))$rules=[];
 $disabled=yscat_store_get('security_disabled_categories',[]);
 if(!is_array($disabled))$disabled=[];
+$allowlist=yscat_store_get('security_search_allowlist',[]);
+if(!is_array($allowlist))$allowlist=[];
+$allowlist=array_values(array_filter($allowlist,'is_string'));
 $export=[];
 foreach($rules as $rule){
     if(!is_array($rule))continue;
@@ -22,6 +25,7 @@ $payload=[
     'version'=>1,
     'exported_at'=>gmdate('c'),
     'disabled_categories'=>array_values(array_filter($disabled,'is_string')),
+    'allowlist'=>$allowlist,
     'rules'=>$export
 ];
 header('Content-Type: application/json; charset=utf-8');
