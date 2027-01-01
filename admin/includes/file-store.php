@@ -183,24 +183,24 @@ function yscat_search_block_match_detail(string $query, array $settings): ?array
     $normalized = yscat_search_block_normalize($query);
     if ($normalized === '') return null;
 
-    // Existing administrator-imported keywords remain active and retain their
-    // previous substring semantics for backward compatibility.
-    $index = $settings['blockedKeywordIndex'] ?? null;
-    if (!is_array($index)) {
-        $index = [];
-        foreach (($settings['blockedKeywords'] ?? []) as $word) {
+    // Legacy TXT keywords are now stored under the Security Center. Read the
+    // former search setting as a compatibility fallback until every installation
+    // has completed its one-time migration.
+    $disabledCategories = yscat_store_get('security_disabled_categories', []);
+    if (!is_array($disabledCategories)) $disabledCategories = [];
+    if (!in_array('legacy', $disabledCategories, true)) {
+        $legacyWords = yscat_store_get('security_legacy_keywords', []);
+        if (!is_array($legacyWords)) $legacyWords = [];
+        $legacyWords = array_merge($legacyWords, is_array($settings['blockedKeywords'] ?? null) ? $settings['blockedKeywords'] : []);
+        $seenLegacy = [];
+        foreach ($legacyWords as $word) {
             if (!is_string($word)) continue;
-            $word = yscat_search_block_normalize($word);
-            if ($word !== '') $index[$word] = true;
-        }
-    }
-    // A direct substring scan is linear in the query length per keyword
-    // and avoids generating every possible substring (quadratic work).
-    foreach ($index as $word => $enabled) {
-        if (!$enabled || !is_string($word) || $word === '') continue;
-        $term = yscat_search_block_normalize($word);
-        if ($term !== '' && mb_strpos($normalized, $term, 0, 'UTF-8') !== false) {
-            return ['source'=>'custom','term'=>$term,'category'=>'custom','severity'=>'high','mode'=>'contains'];
+            $term = yscat_search_block_normalize($word);
+            if ($term === '' || isset($seenLegacy[$term])) continue;
+            $seenLegacy[$term] = true;
+            if (mb_strpos($normalized, $term, 0, 'UTF-8') !== false) {
+                return ['source'=>'legacy','term'=>$term,'category'=>'legacy','severity'=>'high','mode'=>'contains'];
+            }
         }
     }
 
