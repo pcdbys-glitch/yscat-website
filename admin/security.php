@@ -56,6 +56,9 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
      $seen[$normalized]=true;$added++;
     }
     if($added>0)yscat_store_set('security_custom_rules',$rules);
+    $incomingDisabled=is_array($payload['disabled_categories']??null)?$payload['disabled_categories']:[];
+    $validDisabled=array_values(array_unique(array_filter($incomingDisabled,static function($category)use($categories){return is_string($category)&&isset($categories[$category]);})));
+    if(array_key_exists('disabled_categories',$payload))yscat_store_set('security_disabled_categories',$validDisabled);
     go('security.php?imported='.$added.'&invalid='.$invalid);
    }
   }
