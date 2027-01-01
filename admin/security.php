@@ -168,8 +168,8 @@ layout('安全中心',function()use($stats,$logs,$legacy,$custom,$builtin,$categ
  if(!$custom)echo '<p class="admin-hint">尚未添加结构化规则。旧版 TXT 导入关键词仍在「搜索服务」中管理。</p>';
  else{echo '<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>关键词</th><th>分类</th><th>风险</th><th>匹配</th><th>状态</th><th>操作</th></tr></thead><tbody>';
  foreach($custom as $id=>$r){if(!is_array($r))continue;$on=!empty($r['enabled']);echo '<tr><td>'.esc((string)($r['term']??'')).'</td><td>'.esc($categories[$r['category']??'other']??'其他').'</td><td>'.esc((string)($r['severity']??'medium')).'</td><td>'.(($r['mode']??'contains')==='exact'?'完整':'包含').'</td><td>'.($on?'启用':'停用').'</td><td>';
- echo '<form method="post" style="display:inline">';hiddenToken();echo '<input type="hidden" name="id" value="'.esc((string)$id).'"><input type="hidden" name="action" value="toggleRule"><button class="admin-btn" type="submit">'.($on?'停用':'启用').'</button></form> ';
- echo '<form method="post" style="display:inline">';hiddenToken();echo '<input type="hidden" name="id" value="'.esc((string)$id).'"><input type="hidden" name="action" value="deleteRule"><button class="admin-btn" type="submit">删除</button></form></td></tr>';}
+ echo '<form method="post" class="admin-table-action-form">';hiddenToken();echo '<input type="hidden" name="id" value="'.esc((string)$id).'"><input type="hidden" name="action" value="toggleRule"><button class="admin-btn" type="submit">'.($on?'停用':'启用').'</button></form> ';
+ echo '<form method="post" class="admin-table-action-form">';hiddenToken();echo '<input type="hidden" name="id" value="'.esc((string)$id).'"><input type="hidden" name="action" value="deleteRule"><button class="admin-btn" type="submit">删除</button></form></td></tr>';}
  echo '</tbody></table></div>';}
  echo '<div class="admin-section-title" id="security-allowlist">误判白名单（精确搜索词）</div>';
  echo '<p class="admin-hint">仅对完整搜索词生效，只能放行低/中风险规则；高危规则和旧版 TXT 关键词仍会拦截。最多 200 条。</p>';
