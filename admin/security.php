@@ -6,25 +6,29 @@ $error='';
 // One-time, lossless migration of the old Search Service TXT list into the
 // Security Center store. Keep the old matcher fallback for older app workers.
 try {
- yscat_store_update(static function (&$state): void {
-  $search=is_array($state['search']??null)?$state['search']:[];
-  $old=is_array($search['blockedKeywords']??null)?$search['blockedKeywords']:[];
-  $current=is_array($state['security_legacy_keywords']??null)?$state['security_legacy_keywords']:[];
-  $seen=[];$merged=[];
-  foreach(array_merge($current,$old) as $word){
-   if(!is_string($word))continue;
-   $word=trim($word);$key=yscat_search_block_normalize($word);
-   if($key===''||isset($seen[$key]))continue;
-   $seen[$key]=true;$merged[]=$word;
-  }
-  if($old || !array_key_exists('security_legacy_keywords',$state)){
+ $oldSearch=yscat_store_get('search',[]);
+ if(!is_array($oldSearch))$oldSearch=[];
+ $oldWords=is_array($oldSearch['blockedKeywords']??null)?$oldSearch['blockedKeywords']:[];
+ $migrationDone=(int)yscat_store_get('security_legacy_migrated_at',0)>0;
+ if($oldWords||!$migrationDone){
+  yscat_store_update(static function (&$state): void {
+   $search=is_array($state['search']??null)?$state['search']:[];
+   $old=is_array($search['blockedKeywords']??null)?$search['blockedKeywords']:[];
+   $current=is_array($state['security_legacy_keywords']??null)?$state['security_legacy_keywords']:[];
+   $seen=[];$merged=[];
+   foreach(array_merge($current,$old) as $word){
+    if(!is_string($word))continue;
+    $word=trim($word);$key=yscat_search_block_normalize($word);
+    if($key===''||isset($seen[$key]))continue;
+    $seen[$key]=true;$merged[]=$word;
+   }
    $state['security_legacy_keywords']=$merged;
    $search['blockedKeywords']=[];
    $search['blockedKeywordIndex']=[];
    $state['search']=$search;
    $state['security_legacy_migrated_at']=time();
-  }
- });
+  });
+ }
 } catch(Throwable $migrationError) {
  error_log('yscat legacy blacklist migration: '.$migrationError->getMessage());
  $error='旧版关键词迁移暂时无法保存，请检查存储权限；原有拦截兼容逻辑仍保留。';
