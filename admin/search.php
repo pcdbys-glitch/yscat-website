@@ -232,7 +232,7 @@ layout('搜索服务', function () use ($settings, $error, $testResult) {
     echo '<input type="hidden" name="action" value="importBlacklist">';
     echo '<label class="admin-field">导入黑名单 TXT 文件<input type="file" name="blacklistFile" accept=".txt,text/plain" required></label>';
     echo '<button class="admin-btn" type="submit">校验并导入黑名单</button></form>';
-    echo '<form class="admin-form" method="post" onsubmit="return confirm(\'确定清空全部关键词黑名单？\')">';
+    echo '<form class="admin-inline-form" method="post" onsubmit="return confirm(\'确定清空全部关键词黑名单？\')">';
     hiddenToken();
     echo '<input type="hidden" name="action" value="clearBlacklist"><button class="admin-btn" type="submit">清空关键词黑名单</button></form>';
     echo '<section class="admin-subsection"><h2>搜索统计</h2><p>仅记录返回有效影片的搜索。</p><a class="admin-btn" href="search-stats.php">管理热门搜索与统计</a></section>';
