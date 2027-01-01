@@ -176,6 +176,7 @@ $allowlist=yscat_store_get('security_search_allowlist',[]);if(!is_array($allowli
 $path=dirname(__DIR__).'/security/keyword-rules.json';
 $data=is_file($path)?json_decode((string)file_get_contents($path),true):[];
 $builtin=is_array($data['rules']??null)?$data['rules']:[];
+$builtinLoaded=is_file($path)&&is_readable($path)&&is_array($data)&&is_array($data['rules']??null);
 $ipRisk=[];
 foreach($logs as $entry){
  if(!is_array($entry))continue;
@@ -189,7 +190,7 @@ uasort($ipRisk,static function($a,$b){return $b['count']<=>$a['count'];});
 $ipRisk=array_slice($ipRisk,0,20,true);
 $logs=array_slice(array_reverse($logs),0,100);
 $searchSettings=yscat_store_get('search',[]);if(!is_array($searchSettings))$searchSettings=[];$domainBlocking=!array_key_exists('blockDomains',$searchSettings)||!empty($searchSettings['blockDomains']);
-layout('安全中心',function()use($stats,$logs,$legacyKeywords,$custom,$builtin,$categories,$disabledCategories,$allowlist,$ipRisk,$error,$domainBlocking){
+layout('安全中心',function()use($stats,$logs,$legacyKeywords,$custom,$builtin,$builtinLoaded,$categories,$disabledCategories,$allowlist,$ipRisk,$error,$domainBlocking){
  $enabled=count(array_filter($builtin,static function($r)use($disabledCategories){return is_array($r)&&!empty($r['enabled'])&&!in_array((string)($r['category']??''),$disabledCategories,true); }));
  $enabledCustom=count(array_filter($custom,static function($r)use($disabledCategories){return is_array($r)&&!empty($r['enabled'])&&!in_array((string)($r['category']??'custom'),$disabledCategories,true);}));
  notice($error);
@@ -206,7 +207,8 @@ layout('安全中心',function()use($stats,$logs,$legacyKeywords,$custom,$builti
  if(isset($_GET['domainChanged']))echo '<p>域名与 IP 拦截设置已更新。</p>';
  echo '<p class="admin-intro">默认规则随网站更新；管理员自定义规则保存在网站数据中，不会被更新包覆盖。</p>';
  echo '<nav class="admin-section-nav" aria-label="安全中心内容导航"><a href="#security-legacy">旧版关键词</a><a href="#security-domain">网址拦截</a><a href="#security-categories">分类开关</a><a href="#security-add-rule">添加规则</a><a href="#security-import">导入 / 导出</a><a href="#security-manage">规则管理</a><a href="#security-allowlist">误判白名单</a><a href="#security-category-stats">命中统计</a><a href="#security-ip-stats">IP 摘要</a><a href="#security-logs">拦截日志</a></nav>';
- echo '<div class="admin-grid"><div class="admin-stat"><span>默认规则</span><strong>'.number_format($enabled).'</strong></div><div class="admin-stat"><span>旧版自定义词</span><strong>'.number_format(count($legacyKeywords)).'</strong></div><div class="admin-stat"><span>启用自定义规则</span><strong>'.number_format($enabledCustom).' / '.number_format(count($custom)).'</strong></div><div class="admin-stat"><span>累计拦截</span><strong>'.number_format((int)($stats['total']??0)).'</strong></div></div>';
+ echo '<p class="admin-hint">默认规则库：'.($builtinLoaded?'已成功读取，共 '.number_format(count($builtin)).' 条；当前启用 '.number_format($enabled).' 条。':'读取失败或 JSON 格式无效，请检查 security/keyword-rules.json 文件。').'</p>';
+ echo '<div class="admin-grid"><div class="admin-stat"><span>默认规则（启用 / 总数）</span><strong>'.number_format($enabled).' / '.number_format(count($builtin)).'</strong></div><div class="admin-stat"><span>旧版自定义词</span><strong>'.number_format(count($legacyKeywords)).'</strong></div><div class="admin-stat"><span>启用自定义规则</span><strong>'.number_format($enabledCustom).' / '.number_format(count($custom)).'</strong></div><div class="admin-stat"><span>累计拦截</span><strong>'.number_format((int)($stats['total']??0)).'</strong></div></div>';
  echo '<div class="admin-section-title" id="security-legacy">旧版自定义关键词库</div><p class="admin-hint">旧版 TXT 关键词已迁移到安全中心，保留原有包含匹配、导入替换、清空及服务端拦截功能。可选择追加或替换；停用本分类不会删除词条。</p>';
  echo '<p class="admin-row"><strong>当前词条</strong><span>'.number_format(count($legacyKeywords)).' / 50,000</span></p>';
  echo '<form method="post" enctype="multipart/form-data" class="admin-form admin-form--panel">';hiddenToken();echo '<input type="hidden" name="action" value="importLegacyTxt"><label class="admin-field">TXT 关键词文件<input type="file" name="legacyFile" accept=".txt,text/plain" required></label><label class="admin-field">导入方式<select name="legacy_mode"><option value="replace">替换整个旧版词库</option><option value="append">追加并自动去重</option></select></label><p class="admin-hint">UTF-8 编码，每行一个关键词；空行和 # 注释行忽略，最多 50,000 条、单文件 5 MB。</p><button class="admin-btn" type="submit">校验并导入 TXT</button></form>';
