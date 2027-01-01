@@ -223,7 +223,7 @@ function yscat_search_block_match_detail(string $query, array $settings): ?array
                         'term'=>$term,
                         'category'=>is_string($rule['category'] ?? null) ? $rule['category'] : 'other',
                         'label'=>is_string($rule['label'] ?? null) ? $rule['label'] : '其他',
-                        'severity'=>$severity,
+                        'severity'=>in_array(($rule['severity'] ?? ''), ['low','medium','high','critical'], true) ? $rule['severity'] : 'medium',
                         'mode'=>$mode
                     ];
                 }
@@ -275,7 +275,7 @@ function yscat_search_block_match_detail(string $query, array $settings): ?array
                     'term'=>$term,
                     'category'=>is_string($rule['category'] ?? null) ? $rule['category'] : 'custom',
                     'label'=>is_string($rule['label'] ?? null) ? $rule['label'] : '管理员自定义',
-                    'severity'=>in_array(($rule['severity'] ?? ''), ['low','medium','high','critical'], true) ? $rule['severity'] : 'medium',
+                    'severity'=>$severity,
                     'mode'=>$mode
                 ];
             }
