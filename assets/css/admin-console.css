@@ -180,3 +180,8 @@ button, input, textarea, select { font: inherit; }
 .admin-header { position: relative; z-index: 10; }
 .admin-nav, .admin-nav-group { position: relative; }
 .admin-nav a { position: relative; z-index: 1; pointer-events: auto; cursor: pointer; }
+
+
+/* Compact actions inside data tables (not full-width utility forms). */
+.admin-table-action-form { display: inline-flex; align-items: center; gap: 6px; margin: 0; }
+.admin-table-action-form .admin-btn { min-height: 36px; padding: 6px 12px; }
