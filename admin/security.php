@@ -146,49 +146,50 @@ layout('安全中心',function()use($stats,$logs,$legacy,$custom,$builtin,$categ
  if(isset($_GET['allowDeleted']))echo '<p>误判白名单已删除。</p>';
  if(isset($_GET['imported']))echo '<p>导入完成：新增 '.number_format((int)$_GET['imported']).' 条，跳过或无效 '.number_format((int)($_GET['invalid']??0)).' 条。</p>';
  echo '<p class="admin-intro">默认规则随网站更新；管理员自定义规则保存在网站数据中，不会被更新包覆盖。</p>';
+ echo '<nav class="admin-section-nav" aria-label="安全中心内容导航"><a href="#security-categories">分类开关</a><a href="#security-add-rule">添加规则</a><a href="#security-import">导入 / 导出</a><a href="#security-manage">规则管理</a><a href="#security-allowlist">误判白名单</a><a href="#security-category-stats">命中统计</a><a href="#security-ip-stats">IP 摘要</a><a href="#security-logs">拦截日志</a></nav>';
  echo '<div class="admin-grid"><div class="admin-stat"><span>默认规则</span><strong>'.number_format($enabled).'</strong></div><div class="admin-stat"><span>旧版自定义词</span><strong>'.number_format(count($legacyKeywords)).'</strong></div><div class="admin-stat"><span>启用自定义规则</span><strong>'.number_format($enabledCustom).' / '.number_format(count($custom)).'</strong></div><div class="admin-stat"><span>累计拦截</span><strong>'.number_format((int)($stats['total']??0)).'</strong></div></div>';
- echo '<div class="admin-section-title">分类规则开关</div><p class="admin-hint">此处控制内置规则和结构化自定义规则；旧版 TXT 关键词仍由「搜索服务」单独管理，不受这些分类开关影响。</p>';
+ echo '<div class="admin-section-title" id="security-categories">分类规则开关</div><p class="admin-hint">此处控制内置规则和结构化自定义规则；旧版 TXT 关键词仍由「搜索服务」单独管理，不受这些分类开关影响。</p>';
  foreach($categories as $key=>$label){
   $on=!in_array($key,$disabledCategories,true);
   echo '<div class="admin-row"><strong>'.esc($label).'</strong><form method="post" style="display:inline">';
   hiddenToken();
   echo '<input type="hidden" name="action" value="toggleCategory"><input type="hidden" name="category" value="'.esc($key).'"><button class="admin-btn" type="submit">'.($on?'已启用 · 点击停用':'已停用 · 点击启用').'</button></form></div>';
  }
- echo '<div class="admin-section-title">添加自定义规则</div><form method="post">';hiddenToken();echo '<input type="hidden" name="action" value="addRule">';
+ echo '<div class="admin-section-title" id="security-add-rule">添加自定义规则</div><form method="post">';hiddenToken();echo '<input type="hidden" name="action" value="addRule">';
  field('term','关键词或短语','','text',true);
  echo '<label class="admin-field">分类<select name="category">';foreach($categories as $k=>$v)echo '<option value="'.esc($k).'">'.esc($v).'</option>';echo '</select></label>';
  echo '<label class="admin-field">风险等级<select name="severity"><option value="low">低</option><option value="medium" selected>中</option><option value="high">高</option><option value="critical">严重</option></select></label>';
  echo '<label class="admin-field">匹配方式<select name="mode"><option value="contains">包含匹配</option><option value="exact">完整匹配</option></select></label>';button('添加规则');echo '</form>';
- echo '<div class="admin-section-title">批量导入 / 导出</div>';
+ echo '<div class="admin-section-title" id="security-import">批量导入 / 导出</div>';
  echo '<p class="admin-hint">导入 JSON 使用本页面导出的格式；重复关键词自动跳过。单次最多 500 条，最多保存 2000 条自定义规则。</p>';
  echo '<form method="post">';hiddenToken();echo '<input type="hidden" name="action" value="importRules"><label class="admin-field">规则 JSON<textarea name="rules_json" rows="8" maxlength="524288" placeholder="{ &quot;rules&quot;: [ ... ] }"></textarea></label><button class="admin-btn" type="submit">导入规则 JSON</button></form>';
  echo '<p><a class="admin-btn" href="security-export.php">导出全部自定义规则 JSON</a></p>';
- echo '<div class="admin-section-title">自定义规则管理</div>';
+ echo '<div class="admin-section-title" id="security-manage">自定义规则管理</div>';
  if(!$custom)echo '<p class="admin-hint">尚未添加结构化规则。旧版 TXT 导入关键词仍在「搜索服务」中管理。</p>';
  else{echo '<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>关键词</th><th>分类</th><th>风险</th><th>匹配</th><th>状态</th><th>操作</th></tr></thead><tbody>';
  foreach($custom as $id=>$r){if(!is_array($r))continue;$on=!empty($r['enabled']);echo '<tr><td>'.esc((string)($r['term']??'')).'</td><td>'.esc($categories[$r['category']??'other']??'其他').'</td><td>'.esc((string)($r['severity']??'medium')).'</td><td>'.(($r['mode']??'contains')==='exact'?'完整':'包含').'</td><td>'.($on?'启用':'停用').'</td><td>';
  echo '<form method="post" style="display:inline">';hiddenToken();echo '<input type="hidden" name="id" value="'.esc((string)$id).'"><input type="hidden" name="action" value="toggleRule"><button class="admin-btn" type="submit">'.($on?'停用':'启用').'</button></form> ';
  echo '<form method="post" style="display:inline">';hiddenToken();echo '<input type="hidden" name="id" value="'.esc((string)$id).'"><input type="hidden" name="action" value="deleteRule"><button class="admin-btn" type="submit">删除</button></form></td></tr>';}
  echo '</tbody></table></div>';}
- echo '<div class="admin-section-title">误判白名单（精确搜索词）</div>';
+ echo '<div class="admin-section-title" id="security-allowlist">误判白名单（精确搜索词）</div>';
  echo '<p class="admin-hint">仅对完整搜索词生效，只能放行低/中风险规则；高危规则和旧版 TXT 关键词仍会拦截。最多 200 条。</p>';
  echo '<form method="post">';hiddenToken();echo '<input type="hidden" name="action" value="addAllowlist">';field('allow_term','需要精确放行的完整搜索词','','text',true);button('添加白名单');echo '</form>';
  if(!$allowlist)echo '<p class="admin-hint">尚无误判白名单。</p>';
  else{echo '<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>完整搜索词</th><th>操作</th></tr></thead><tbody>';
  foreach($allowlist as $allowedTerm){if(!is_string($allowedTerm))continue;echo '<tr><td>'.esc($allowedTerm).'</td><td><form method="post">';hiddenToken();echo '<input type="hidden" name="action" value="deleteAllowlist"><input type="hidden" name="allow_term" value="'.esc($allowedTerm).'"><button class="admin-btn" type="submit">删除</button></form></td></tr>';}
  echo '</tbody></table></div>';}
- echo '<div class="admin-section-title">分类命中统计</div>';
+ echo '<div class="admin-section-title" id="security-category-stats">分类命中统计</div>';
  $counts=is_array($stats['categories']??null)?$stats['categories']:[];
  if(!$counts)echo '<p class="admin-hint">暂时没有拦截记录。</p>';
  foreach($counts as $k=>$v)echo '<p class="admin-row"><strong>'.esc($categories[$k]??(string)$k).'</strong><span>'.number_format((int)$v).' 次</span></p>';
- echo '<div class="admin-section-title">高频命中 IP 摘要（最近 500 条记录）</div>';
+ echo '<div class="admin-section-title" id="security-ip-stats">高频命中 IP 摘要（最近 500 条记录）</div>';
  if(!$ipRisk)echo '<p class="admin-hint">暂无可统计的 IP 命中数据。</p>';
  else{
   echo '<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>IP 摘要</th><th>命中次数</th><th>最近命中</th></tr></thead><tbody>';
   foreach($ipRisk as $hash=>$risk)echo '<tr><td>'.esc(substr((string)$hash,0,16)).'</td><td>'.number_format((int)$risk['count']).'</td><td>'.esc($risk['last']?date('Y-m-d H:i:s',$risk['last']):'-').'</td></tr>';
   echo '</tbody></table></div>';
  }
- echo '<div class="admin-section-title">最近拦截记录（最多 100 条）</div>';
+ echo '<div class="admin-section-title" id="security-logs">最近拦截记录（最多 100 条）</div>';
  if(!$logs)echo '<p class="admin-hint">尚无命中记录。最多保留 500 条，IP 只保存 SHA-256 摘要。</p>';
  else{echo '<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>时间</th><th>关键词</th><th>分类</th><th>风险</th><th>规则</th><th>IP 摘要</th></tr></thead><tbody>';
  foreach($logs as $r){if(!is_array($r))continue;$t=(int)($r['time']??0);$k=(string)($r['category']??'other');echo '<tr><td>'.esc($t?date('Y-m-d H:i:s',$t):'-').'</td><td>'.esc((string)($r['keyword']??'')).'</td><td>'.esc($categories[$k]??$k).'</td><td>'.esc((string)($r['severity']??'medium')).'</td><td>'.esc((string)($r['term']??'')).'</td><td>'.esc(substr((string)($r['ip_hash']??''),0,12)).'</td></tr>';}
