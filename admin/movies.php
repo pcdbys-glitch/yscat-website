@@ -72,7 +72,7 @@ layout('影片数据管理', function () use ($error, $query, $page, $pages, $to
     if (isset($_GET['excluded'])) {
         echo '<p><a href="movies.php">← 返回影片列表</a></p><h2>排除名单</h2>';
         foreach ($exclusions as $excludedId => $entry) {
-            echo '<p>'.esc((string)$excludedId).'　'.esc((string)($entry['title'] ?? '')).'</p><form method="post">'; hiddenToken();
+            echo '<p>'.esc((string)$excludedId).'　'.esc((string)($entry['title'] ?? '')).'</p><form method="post" class="admin-inline-form">'; hiddenToken();
             echo '<input type="hidden" name="action" value="restore"><input type="hidden" name="id" value="'.esc((string)$excludedId).'"><button class="admin-btn" type="submit">恢复收录</button></form>';
         }
         if (!$exclusions) echo '<p>暂无排除影片。</p>';
