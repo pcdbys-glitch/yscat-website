@@ -1,0 +1,26 @@
+<?php
+declare(strict_types=1);
+require __DIR__ . '/../admin/includes/file-store.php';
+
+$settings = ['blockedKeywords'=>[], 'blockedKeywordIndex'=>[], 'blockDomains'=>true];
+$cases = [
+    '网络赌博平台' => true,
+    '博彩 推广' => true,
+    'union select' => true,
+    '庆余年' => false,
+    '流浪地球' => false,
+    '普通电影搜索' => false
+];
+foreach ($cases as $query=>$expected) {
+    $actual = yscat_search_block_match($query, $settings);
+    if ($actual !== $expected) {
+        fwrite(STDERR, 'Unexpected blacklist result for: '.$query.PHP_EOL);
+        exit(1);
+    }
+}
+$detail = yscat_search_block_match_detail('网络赌博平台', $settings);
+if (!is_array($detail) || ($detail['category'] ?? '') !== 'gambling' || ($detail['source'] ?? '') !== 'builtin') exit(2);
+$custom = ['blockedKeywords'=>['自定义拦截词'], 'blockedKeywordIndex'=>['自定义拦截词'=>true], 'blockDomains'=>false];
+if (!yscat_search_block_match('这是自定义拦截词测试', $custom)) exit(3);
+if (yscat_search_block_match('庆余年', ['blockedKeywords'=>[], 'blockedKeywordIndex'=>[], 'blockDomains'=>false])) exit(4);
+echo "Keyword security rules OK\n";
