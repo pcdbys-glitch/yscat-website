@@ -41,4 +41,8 @@ foreach ($library['rules'] as $rule) {
     if (isset($seen[$key])) exit(8);
     $seen[$key] = true;
 }
+yscat_store_set('security_disabled_categories', ['gambling']);
+if (yscat_search_block_match('网络赌博平台', $settings)) exit(9);
+yscat_store_set('security_disabled_categories', []);
+if (!yscat_search_block_match('网络赌博平台', $settings)) exit(10);
 echo "Keyword security rules OK\n";
