@@ -298,7 +298,41 @@ try {
         $kw = trim(preg_replace('/[\\x00-\\x1F\\x7F]/u','',$kw) ?? '');
         if ($kw === '' || mb_strlen($kw, 'UTF-8') > 30) reply(400,['error'=>'invalid_keyword']);
         $searchSettings = yscat_search_settings();
-        if (yscat_search_block_match($kw, $searchSettings)) reply(403,['error'=>'search_blocked','message'=>'该关键词不允许搜索。']);
+        $blockRule = yscat_search_block_match_detail($kw, $searchSettings);
+        $domainBlocked = $blockRule === null && !empty($searchSettings['blockDomains']) &&
+            (preg_match('/(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+(?:xn--[a-z0-9-]{2,59}|[a-z]{2,63})(?![a-z0-9-])/iu', yscat_search_block_normalize($kw)) === 1 ||
+             preg_match('/(?<![0-9])(?:[0-9]{1,3}\\.){3}[0-9]{1,3}(?![0-9])/u', yscat_search_block_normalize($kw)) === 1);
+        if ($blockRule !== null || $domainBlocked) {
+            $remoteIp = (string)($_SERVER['REMOTE_ADDR'] ?? 'unknown');
+            $entry = [
+                'time'=>time(),
+                'ip_hash'=>hash('sha256', $remoteIp),
+                'keyword'=>mb_substr($kw, 0, 30, 'UTF-8'),
+                'category'=>$blockRule['category'] ?? 'domain',
+                'severity'=>$blockRule['severity'] ?? 'medium',
+                'source'=>$blockRule['source'] ?? 'domain',
+                'term'=>$blockRule['term'] ?? 'domain_or_ip'
+            ];
+            try {
+                yscat_store_update(static function (&$state) use ($entry): void {
+                    $logs = is_array($state['security_block_logs'] ?? null) ? $state['security_block_logs'] : [];
+                    $logs[] = $entry;
+                    if (count($logs) > 500) $logs = array_slice($logs, -500);
+                    $state['security_block_logs'] = $logs;
+                    $stats = is_array($state['security_block_stats'] ?? null) ? $state['security_block_stats'] : [];
+                    $stats['total'] = (int)($stats['total'] ?? 0) + 1;
+                    $category = (string)$entry['category'];
+                    $categories = is_array($stats['categories'] ?? null) ? $stats['categories'] : [];
+                    $categories[$category] = (int)($categories[$category] ?? 0) + 1;
+                    $stats['categories'] = $categories;
+                    $stats['updated_at'] = $entry['time'];
+                    $state['security_block_stats'] = $stats;
+                });
+            } catch (Throwable $logError) {
+                error_log('yscat security block log: '.$logError->getMessage());
+            }
+            reply(403,['error'=>'search_blocked','message'=>'该关键词不允许搜索。']);
+        }
         $ip = hash('sha256', $_SERVER['REMOTE_ADDR'] ?? 'unknown');
         $now = time();
         if (!yscat_api_rate_limit('search', $ip)) reply(429,['error'=>'rate_limited']);
