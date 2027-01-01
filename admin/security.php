@@ -37,6 +37,8 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
    $incoming=is_array($payload)&&is_array($payload['rules']??null)?$payload['rules']:null;
    if(!is_array($payload)||((isset($payload['format'])&&$payload['format']!=='yscat-security-rules')||(isset($payload['version'])&&(int)$payload['version']!==1)))$error='不支持的规则文件格式或版本。';
    elseif(array_key_exists('disabled_categories',$payload)&&!is_array($payload['disabled_categories']))$error='分类启停配置格式无效。';
+   elseif(array_key_exists('allowlist',$payload)&&!is_array($payload['allowlist']))$error='误判白名单格式无效。';
+   elseif(count($payload['allowlist']??[])>200)$error='误判白名单最多导入 200 条。';
    elseif(!is_array($incoming))$error='JSON 格式无效，需要包含 rules 数组。';
    elseif(count($incoming)>500)$error='单次最多导入 500 条规则。';
    else{
@@ -61,9 +63,38 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
     $incomingDisabled=is_array($payload['disabled_categories']??null)?$payload['disabled_categories']:[];
     $validDisabled=array_values(array_unique(array_filter($incomingDisabled,static function($category)use($categories){return is_string($category)&&isset($categories[$category]);})));
     if(array_key_exists('disabled_categories',$payload))yscat_store_set('security_disabled_categories',$validDisabled);
+    if(array_key_exists('allowlist',$payload)){
+     $cleanAllowlist=[];$allowSeen=[];
+     foreach($payload['allowlist'] as $allowedTerm){
+      if(!is_string($allowedTerm)){$invalid++;continue;}
+      $allowedTerm=trim($allowedTerm);$normalizedAllowed=yscat_search_block_normalize($allowedTerm);
+      if(mb_strlen($allowedTerm,'UTF-8')<3||mb_strlen($allowedTerm,'UTF-8')>80||$normalizedAllowed===''){$invalid++;continue;}
+      if(isset($allowSeen[$normalizedAllowed]))continue;
+      $allowSeen[$normalizedAllowed]=true;$cleanAllowlist[]=$allowedTerm;
+     }
+     yscat_store_set('security_search_allowlist',$cleanAllowlist);
+    }
     go('security.php?imported='.$added.'&invalid='.$invalid);
    }
   }
+ }elseif($action==='addAllowlist'){
+  $term=is_string($_POST['allow_term']??null)?trim($_POST['allow_term']):'';
+  $normalized=yscat_search_block_normalize($term);
+  $allowlist=yscat_store_get('security_search_allowlist',[]);
+  if(!is_array($allowlist))$allowlist=[];
+  if(mb_strlen($term,'UTF-8')<3||mb_strlen($term,'UTF-8')>80)$error='白名单词长度必须为 3 至 80 个字符。';
+  elseif(count($allowlist)>=200)$error='误判白名单最多 200 条。';
+  else{
+   foreach($allowlist as $existing)if(is_string($existing)&&yscat_search_block_normalize($existing)===$normalized){$error='这条白名单词已经存在。';break;}
+   if($error===''){$allowlist[]=$term;yscat_store_set('security_search_allowlist',array_values($allowlist));go('security.php?allowSaved=1');}
+  }
+ }elseif($action==='deleteAllowlist'){
+  $term=is_string($_POST['allow_term']??null)?$_POST['allow_term']:'';
+  $allowlist=yscat_store_get('security_search_allowlist',[]);
+  if(!is_array($allowlist))$allowlist=[];
+  $allowlist=array_values(array_filter($allowlist,static function($existing)use($term){return !is_string($existing)||$existing!==$term;}));
+  yscat_store_set('security_search_allowlist',$allowlist);
+  go('security.php?allowDeleted=1');
  }elseif($action==='toggleCategory'){
   $category=is_string($_POST['category']??null)?$_POST['category']:'';
   if(!isset($categories[$category]))$error='规则分类无效。';
@@ -85,6 +116,7 @@ $logs=yscat_store_get('security_block_logs',[]);if(!is_array($logs))$logs=[];
 $legacy=yscat_store_get('search',[]);if(!is_array($legacy))$legacy=[];
 $custom=yscat_store_get('security_custom_rules',[]);if(!is_array($custom))$custom=[];
 $disabledCategories=yscat_store_get('security_disabled_categories',[]);if(!is_array($disabledCategories))$disabledCategories=[];
+$allowlist=yscat_store_get('security_search_allowlist',[]);if(!is_array($allowlist))$allowlist=[];
 $path=dirname(__DIR__).'/security/keyword-rules.json';
 $data=is_file($path)?json_decode((string)file_get_contents($path),true):[];
 $builtin=is_array($data['rules']??null)?$data['rules']:[];
@@ -100,7 +132,7 @@ foreach($logs as $entry){
 uasort($ipRisk,static function($a,$b){return $b['count']<=>$a['count'];});
 $ipRisk=array_slice($ipRisk,0,20,true);
 $logs=array_slice(array_reverse($logs),0,100);
-layout('安全中心',function()use($stats,$logs,$legacy,$custom,$builtin,$categories,$disabledCategories,$ipRisk,$error){
+layout('安全中心',function()use($stats,$logs,$legacy,$custom,$builtin,$categories,$disabledCategories,$allowlist,$ipRisk,$error){
  $enabled=count(array_filter($builtin,static function($r)use($disabledCategories){return is_array($r)&&!empty($r['enabled'])&&!in_array((string)($r['category']??''),$disabledCategories,true); }));
  $enabledCustom=count(array_filter($custom,static function($r)use($disabledCategories){return is_array($r)&&!empty($r['enabled'])&&!in_array((string)($r['category']??'custom'),$disabledCategories,true);}));
  $legacyKeywords=is_array($legacy['blockedKeywords']??null)?$legacy['blockedKeywords']:[];
@@ -110,6 +142,8 @@ layout('安全中心',function()use($stats,$logs,$legacy,$custom,$builtin,$categ
  if(isset($_GET['changed']))echo '<p>规则状态已更新。</p>';
  if(isset($_GET['cleared']))echo '<p>拦截日志已清空。</p>';
  if(isset($_GET['categoryChanged']))echo '<p>分类状态已更新。</p>';
+ if(isset($_GET['allowSaved']))echo '<p>误判白名单已添加。</p>';
+ if(isset($_GET['allowDeleted']))echo '<p>误判白名单已删除。</p>';
  if(isset($_GET['imported']))echo '<p>导入完成：新增 '.number_format((int)$_GET['imported']).' 条，跳过或无效 '.number_format((int)($_GET['invalid']??0)).' 条。</p>';
  echo '<p class="admin-intro">默认规则随网站更新；管理员自定义规则保存在网站数据中，不会被更新包覆盖。</p>';
  echo '<div class="admin-grid"><div class="admin-stat"><span>默认规则</span><strong>'.number_format($enabled).'</strong></div><div class="admin-stat"><span>旧版自定义词</span><strong>'.number_format(count($legacyKeywords)).'</strong></div><div class="admin-stat"><span>启用自定义规则</span><strong>'.number_format($enabledCustom).' / '.number_format(count($custom)).'</strong></div><div class="admin-stat"><span>累计拦截</span><strong>'.number_format((int)($stats['total']??0)).'</strong></div></div>';
@@ -135,6 +169,13 @@ layout('安全中心',function()use($stats,$logs,$legacy,$custom,$builtin,$categ
  foreach($custom as $id=>$r){if(!is_array($r))continue;$on=!empty($r['enabled']);echo '<tr><td>'.esc((string)($r['term']??'')).'</td><td>'.esc($categories[$r['category']??'other']??'其他').'</td><td>'.esc((string)($r['severity']??'medium')).'</td><td>'.(($r['mode']??'contains')==='exact'?'完整':'包含').'</td><td>'.($on?'启用':'停用').'</td><td>';
  echo '<form method="post" style="display:inline">';hiddenToken();echo '<input type="hidden" name="id" value="'.esc((string)$id).'"><input type="hidden" name="action" value="toggleRule"><button class="admin-btn" type="submit">'.($on?'停用':'启用').'</button></form> ';
  echo '<form method="post" style="display:inline">';hiddenToken();echo '<input type="hidden" name="id" value="'.esc((string)$id).'"><input type="hidden" name="action" value="deleteRule"><button class="admin-btn" type="submit">删除</button></form></td></tr>';}
+ echo '</tbody></table></div>';}
+ echo '<div class="admin-section-title">误判白名单（精确搜索词）</div>';
+ echo '<p class="admin-hint">仅对完整搜索词生效，只能放行低/中风险规则；高危规则和旧版 TXT 关键词仍会拦截。最多 200 条。</p>';
+ echo '<form method="post">';hiddenToken();echo '<input type="hidden" name="action" value="addAllowlist">';field('allow_term','需要精确放行的完整搜索词','','text',true);button('添加白名单');echo '</form>';
+ if(!$allowlist)echo '<p class="admin-hint">尚无误判白名单。</p>';
+ else{echo '<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>完整搜索词</th><th>操作</th></tr></thead><tbody>';
+ foreach($allowlist as $allowedTerm){if(!is_string($allowedTerm))continue;echo '<tr><td>'.esc($allowedTerm).'</td><td><form method="post">';hiddenToken();echo '<input type="hidden" name="action" value="deleteAllowlist"><input type="hidden" name="allow_term" value="'.esc($allowedTerm).'"><button class="admin-btn" type="submit">删除</button></form></td></tr>';}
  echo '</tbody></table></div>';}
  echo '<div class="admin-section-title">分类命中统计</div>';
  $counts=is_array($stats['categories']??null)?$stats['categories']:[];
