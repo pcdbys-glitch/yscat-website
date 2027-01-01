@@ -69,7 +69,7 @@ layout('热播数据管理', function () use ($error,$actions,$query,$active,$he
     echo '<p><a href="movies.php">返回影片目录</a></p>';
     echo '<form method="get" class="admin-form"><label class="admin-field">影片 ID 或名称<input name="q" maxlength="100" value="'.esc($query).'"></label><button class="admin-btn">搜索</button></form>';
     foreach (['recent_all','all_all'] as $action) {
-        echo '<form method="post" onsubmit="return confirm(\'确认'.$actions[$action].'？此操作不可撤销。\')">';
+        echo '<form method="post" class="admin-inline-form" onsubmit="return confirm(\'确认'.$actions[$action].'？此操作不可撤销。\')">';
         hiddenToken();
         echo '<input type="hidden" name="action" value="'.$action.'"><button class="admin-btn">'.$actions[$action].'</button></form>';
     }
@@ -78,7 +78,7 @@ layout('热播数据管理', function () use ($error,$actions,$query,$active,$he
     foreach (array_slice($rows,($page-1)*50,50) as $row) {
         echo '<tr><td><a href="movies.php?id='.rawurlencode($row['id']).'">'.esc($row['title'] ?: $row['id']).'</a></td><td>'.$row['recent'].'</td><td>'.$row['total'].'</td><td>'.($row['last'] ? esc(gmdate('Y-m-d H:i',$row['last'])) : '—').'</td><td>';
         foreach (['recent','all'] as $action) {
-            echo '<form method="post" onsubmit="return confirm(\'确认'.$actions[$action].'？\')">';
+            echo '<form method="post" class="admin-inline-form" onsubmit="return confirm(\'确认'.$actions[$action].'？\')">';
             hiddenToken();
             echo '<input type="hidden" name="action" value="'.$action.'"><input type="hidden" name="id" value="'.esc($row['id']).'"><button class="admin-btn">'.$actions[$action].'</button></form>';
         }
