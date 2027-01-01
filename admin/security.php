@@ -29,6 +29,17 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
   if(!isset($rules[$id]))$error='找不到规则。';
   elseif($action==='deleteRule'){unset($rules[$id]);yscat_store_set('security_custom_rules',$rules);go('security.php?deleted=1');}
   else{$rules[$id]['enabled']=empty($rules[$id]['enabled']);yscat_store_set('security_custom_rules',$rules);go('security.php?changed=1');}
+ }elseif($action==='toggleCategory'){
+  $category=is_string($_POST['category']??null)?$_POST['category']:'';
+  if(!isset($categories[$category]))$error='规则分类无效。';
+  else{
+   $disabled=yscat_store_get('security_disabled_categories',[]);
+   if(!is_array($disabled))$disabled=[];
+   if(in_array($category,$disabled,true))$disabled=array_values(array_diff($disabled,[$category]));
+   else $disabled[]=$category;
+   yscat_store_set('security_disabled_categories',$disabled);
+   go('security.php?categoryChanged=1');
+  }
  }elseif($action==='clearLogs'){
   yscat_store_update(static function(&$state):void{$state['security_block_logs']=[];$state['security_block_stats']=['total'=>0,'categories'=>[],'updated_at'=>time()];});
   go('security.php?cleared=1');
@@ -38,11 +49,12 @@ $stats=yscat_store_get('security_block_stats',[]);if(!is_array($stats))$stats=[]
 $logs=yscat_store_get('security_block_logs',[]);if(!is_array($logs))$logs=[];
 $legacy=yscat_store_get('search',[]);if(!is_array($legacy))$legacy=[];
 $custom=yscat_store_get('security_custom_rules',[]);if(!is_array($custom))$custom=[];
+$disabledCategories=yscat_store_get('security_disabled_categories',[]);if(!is_array($disabledCategories))$disabledCategories=[];
 $path=dirname(__DIR__).'/security/keyword-rules.json';
 $data=is_file($path)?json_decode((string)file_get_contents($path),true):[];
 $builtin=is_array($data['rules']??null)?$data['rules']:[];
 $logs=array_slice(array_reverse($logs),0,100);
-layout('安全中心',function()use($stats,$logs,$legacy,$custom,$builtin,$categories,$error){
+layout('安全中心',function()use($stats,$logs,$legacy,$custom,$builtin,$categories,$disabledCategories,$error){
  $enabled=count(array_filter($builtin,static function($r){return is_array($r)&&!empty($r['enabled']);}));
  $enabledCustom=count(array_filter($custom,static function($r){return is_array($r)&&!empty($r['enabled']);}));
  notice($error);
@@ -50,8 +62,16 @@ layout('安全中心',function()use($stats,$logs,$legacy,$custom,$builtin,$categ
  if(isset($_GET['deleted']))echo '<p>规则已删除。</p>';
  if(isset($_GET['changed']))echo '<p>规则状态已更新。</p>';
  if(isset($_GET['cleared']))echo '<p>拦截日志已清空。</p>';
+ if(isset($_GET['categoryChanged']))echo '<p>分类状态已更新。</p>';
  echo '<p class="admin-intro">默认规则随网站更新；管理员自定义规则保存在网站数据中，不会被更新包覆盖。</p>';
  echo '<div class="admin-grid"><div class="admin-stat"><span>默认规则</span><strong>'.number_format($enabled).'</strong></div><div class="admin-stat"><span>旧版自定义词</span><strong>'.number_format(count($legacy['blockedKeywords']??[])).'</strong></div><div class="admin-stat"><span>启用自定义规则</span><strong>'.number_format($enabledCustom).' / '.number_format(count($custom)).'</strong></div><div class="admin-stat"><span>累计拦截</span><strong>'.number_format((int)($stats['total']??0)).'</strong></div></div>';
+ echo '<div class="admin-section-title">分类规则开关</div>';
+ foreach($categories as $key=>$label){
+  $on=!in_array($key,$disabledCategories,true);
+  echo '<div class="admin-row"><strong>'.esc($label).'</strong><form method="post" style="display:inline">';
+  hiddenToken();
+  echo '<input type="hidden" name="action" value="toggleCategory"><input type="hidden" name="category" value="'.esc($key).'"><button class="admin-btn" type="submit">'.($on?'已启用 · 点击停用':'已停用 · 点击启用').'</button></form></div>';
+ }
  echo '<div class="admin-section-title">添加自定义规则</div><form method="post">';hiddenToken();echo '<input type="hidden" name="action" value="addRule">';
  field('term','关键词或短语','','text',true);
  echo '<label class="admin-field">分类<select name="category">';foreach($categories as $k=>$v)echo '<option value="'.esc($k).'">'.esc($v).'</option>';echo '</select></label>';
