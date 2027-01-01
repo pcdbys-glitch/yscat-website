@@ -298,6 +298,10 @@ try {
         $kw = trim(preg_replace('/[\\x00-\\x1F\\x7F]/u','',$kw) ?? '');
         if ($kw === '' || mb_strlen($kw, 'UTF-8') > 30) reply(400,['error'=>'invalid_keyword']);
         $searchSettings = yscat_search_settings();
+        // Rate-limit every search attempt before rule matching and audit writes,
+        // so repeated blocked terms cannot flood persistent security logs.
+        $ip = hash('sha256', $_SERVER['REMOTE_ADDR'] ?? 'unknown');
+        if (!yscat_api_rate_limit('search', $ip)) reply(429,['error'=>'rate_limited']);
         $blockRule = yscat_search_block_match_detail($kw, $searchSettings);
         $domainBlocked = $blockRule === null && !empty($searchSettings['blockDomains']) &&
             (preg_match('/(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+(?:xn--[a-z0-9-]{2,59}|[a-z]{2,63})(?![a-z0-9-])/iu', yscat_search_block_normalize($kw)) === 1 ||
@@ -333,9 +337,6 @@ try {
             }
             reply(403,['error'=>'search_blocked','message'=>'该关键词不允许搜索。']);
         }
-        $ip = hash('sha256', $_SERVER['REMOTE_ADDR'] ?? 'unknown');
-        $now = time();
-        if (!yscat_api_rate_limit('search', $ip)) reply(429,['error'=>'rate_limited']);
         // Verification is optional by default and enforced server-side when enabled.
         // A browser-supplied token is not proof of verification.
         verifySearchCaptcha(is_array($data['captcha'] ?? null) ? $data['captcha'] : []);
