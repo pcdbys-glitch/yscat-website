@@ -93,7 +93,7 @@ layout('APP 下载管理', function () use ($url, $customMirror, $error, $stats,
     echo '<p class="admin-hint">说明：浏览器跨域策略通常会隐藏第三方站点的 HTTP 状态码和响应内容。检测成功表示管理员当前网络已与目标地址建立请求响应，不等于已验证 APK 内容或所有用户都能访问。结果只保留在当前管理页面，不写入服务器。</p>';
     echo '<div class="admin-section-title">下载加速线路</div>';
     echo '<p>勾选需要用于用户下载的镜像：</p>';
-    foreach (['ghproxy'=>'GH-Proxy','ghfast'=>'GHFast','ghproxynet'=>'GHProxy.net','hkhub'=>'香港节点（HK GH-Proxy）','custom'=>'自定义镜像'] as $key=>$label) echo '<label><input type="checkbox" name="mirrors[]" value="'.$key.'" '.(in_array($key,$mirrors,true)?'checked':'').'> '.htmlspecialchars($label, ENT_QUOTES, 'UTF-8').'</label><br>';
+    foreach (['ghproxy'=>'GH-Proxy','ghfast'=>'GHFast','ghproxynet'=>'GHProxy.net','hkhub'=>'香港节点（HK GH-Proxy）','custom'=>'自定义镜像'] as $key=>$label) echo '<label class="admin-check"><input type="checkbox" name="mirrors[]" value="'.$key.'" '.(in_array($key,$mirrors,true)?'checked':'').'> '.htmlspecialchars($label, ENT_QUOTES, 'UTF-8').'</label>';
     echo '<p class="admin-hint">多个镜像同时勾选时，只使用优先级最高的已启用线路：GH-Proxy → GHFast → GHProxy.net → 香港节点 → 自定义镜像；不会同时请求，也不会自动测速择优。GitHub 原始地址保留为兜底。</p>';
     button('保存下载设置');
     echo '</form>';
