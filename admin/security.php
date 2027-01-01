@@ -155,14 +155,14 @@ layout('安全中心',function()use($stats,$logs,$legacy,$custom,$builtin,$categ
   hiddenToken();
   echo '<input type="hidden" name="action" value="toggleCategory"><input type="hidden" name="category" value="'.esc($key).'"><button class="admin-btn" type="submit">'.($on?'已启用 · 点击停用':'已停用 · 点击启用').'</button></form></div>';
  }
- echo '<div class="admin-section-title" id="security-add-rule">添加自定义规则</div><form method="post">';hiddenToken();echo '<input type="hidden" name="action" value="addRule">';
+ echo '<div class="admin-section-title" id="security-add-rule">添加自定义规则</div><form method="post" class="admin-form">';hiddenToken();echo '<input type="hidden" name="action" value="addRule">';
  field('term','关键词或短语','','text',true);
  echo '<label class="admin-field">分类<select name="category">';foreach($categories as $k=>$v)echo '<option value="'.esc($k).'">'.esc($v).'</option>';echo '</select></label>';
  echo '<label class="admin-field">风险等级<select name="severity"><option value="low">低</option><option value="medium" selected>中</option><option value="high">高</option><option value="critical">严重</option></select></label>';
  echo '<label class="admin-field">匹配方式<select name="mode"><option value="contains">包含匹配</option><option value="exact">完整匹配</option></select></label>';button('添加规则');echo '</form>';
  echo '<div class="admin-section-title" id="security-import">批量导入 / 导出</div>';
  echo '<p class="admin-hint">导入 JSON 使用本页面导出的格式；重复关键词自动跳过。单次最多 500 条，最多保存 2000 条自定义规则。</p>';
- echo '<form method="post">';hiddenToken();echo '<input type="hidden" name="action" value="importRules"><label class="admin-field">规则 JSON<textarea name="rules_json" rows="8" maxlength="524288" placeholder="{ &quot;rules&quot;: [ ... ] }"></textarea></label><button class="admin-btn" type="submit">导入规则 JSON</button></form>';
+ echo '<form method="post" class="admin-form">';hiddenToken();echo '<input type="hidden" name="action" value="importRules"><label class="admin-field">规则 JSON<textarea name="rules_json" rows="8" maxlength="524288" placeholder="{ &quot;rules&quot;: [ ... ] }"></textarea></label><button class="admin-btn" type="submit">导入规则 JSON</button></form>';
  echo '<p><a class="admin-btn" href="security-export.php">导出全部自定义规则 JSON</a></p>';
  echo '<div class="admin-section-title" id="security-manage">自定义规则管理</div>';
  if(!$custom)echo '<p class="admin-hint">尚未添加结构化规则。旧版 TXT 导入关键词仍在「搜索服务」中管理。</p>';
@@ -173,7 +173,7 @@ layout('安全中心',function()use($stats,$logs,$legacy,$custom,$builtin,$categ
  echo '</tbody></table></div>';}
  echo '<div class="admin-section-title" id="security-allowlist">误判白名单（精确搜索词）</div>';
  echo '<p class="admin-hint">仅对完整搜索词生效，只能放行低/中风险规则；高危规则和旧版 TXT 关键词仍会拦截。最多 200 条。</p>';
- echo '<form method="post">';hiddenToken();echo '<input type="hidden" name="action" value="addAllowlist">';field('allow_term','需要精确放行的完整搜索词','','text',true);button('添加白名单');echo '</form>';
+ echo '<form method="post" class="admin-form">';hiddenToken();echo '<input type="hidden" name="action" value="addAllowlist">';field('allow_term','需要精确放行的完整搜索词','','text',true);button('添加白名单');echo '</form>';
  if(!$allowlist)echo '<p class="admin-hint">尚无误判白名单。</p>';
  else{echo '<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>完整搜索词</th><th>操作</th></tr></thead><tbody>';
  foreach($allowlist as $allowedTerm){if(!is_string($allowedTerm))continue;echo '<tr><td>'.esc($allowedTerm).'</td><td><form method="post">';hiddenToken();echo '<input type="hidden" name="action" value="deleteAllowlist"><input type="hidden" name="allow_term" value="'.esc($allowedTerm).'"><button class="admin-btn" type="submit">删除</button></form></td></tr>';}
