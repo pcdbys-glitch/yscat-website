@@ -227,6 +227,31 @@ function yscat_search_block_match_detail(string $query, array $settings): ?array
             return ['source'=>'builtin','term'=>$rule['term'],'category'=>$rule['category'],'label'=>$rule['label'],'severity'=>$rule['severity'],'mode'=>$rule['mode']];
         }
     }
+
+    // Administrator-managed structured rules are stored separately from the
+    // legacy TXT keyword list and survive bundled rule-library upgrades.
+    $customRules = yscat_store_get('security_custom_rules', []);
+    if (is_array($customRules)) {
+        foreach ($customRules as $rule) {
+            if (!is_array($rule) || empty($rule['enabled']) || !is_string($rule['term'] ?? null)) continue;
+            $term = yscat_search_block_normalize($rule['term']);
+            if ($term === '' || mb_strlen($term, 'UTF-8') < 3) continue;
+            $mode = ($rule['mode'] ?? 'contains') === 'exact' ? 'exact' : 'contains';
+            $matched = $mode === 'exact'
+                ? hash_equals($term, $normalized)
+                : mb_strpos($normalized, $term, 0, 'UTF-8') !== false;
+            if ($matched) {
+                return [
+                    'source'=>'custom_rule',
+                    'term'=>$term,
+                    'category'=>is_string($rule['category'] ?? null) ? $rule['category'] : 'custom',
+                    'label'=>is_string($rule['label'] ?? null) ? $rule['label'] : '管理员自定义',
+                    'severity'=>in_array(($rule['severity'] ?? ''), ['low','medium','high','critical'], true) ? $rule['severity'] : 'medium',
+                    'mode'=>$mode
+                ];
+            }
+        }
+    }
     return null;
 }
 
