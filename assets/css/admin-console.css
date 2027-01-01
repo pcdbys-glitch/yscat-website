@@ -166,3 +166,11 @@ button, input, textarea, select { font: inherit; }
   .admin-dashboard-grid { grid-template-columns: 1fr; gap: 10px; }
   .admin-dashboard-link { padding: 16px; }
 }
+
+
+/* Compact filters for list pages */
+.admin-filter-form .admin-field { flex: 1 1 260px; max-width: 520px; margin: 0; }
+.admin-filter-form .admin-btn { align-self: flex-end; }
+@media (max-width: 640px) {
+  .admin-filter-form .admin-field { flex-basis: 100%; max-width: none; }
+}
