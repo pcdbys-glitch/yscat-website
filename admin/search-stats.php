@@ -51,7 +51,7 @@ layout('热门搜索管理', static function () use ($error,$stats,$totalCount,$
     echo '<p><a href="search.php">← 返回搜索服务配置</a></p>';
     echo '<p>仅统计成功返回至少一条有效影片的搜索。删除统计不会阻止用户继续搜索，后续有效搜索会重新计数。</p>';
     echo '<p>关键词 '.count($stats).' 个　累计有效搜索 '.$totalCount.' 次</p>';
-    echo '<form method="get" class="admin-form"><label class="admin-field">筛选关键词<input name="q" maxlength="30" value="'.esc($query).'"></label><button class="admin-btn">查询</button></form>';
+    echo '<form method="get" class="admin-inline-form admin-filter-form"><label class="admin-field">筛选关键词<input name="q" maxlength="30" value="'.esc($query).'"></label><button class="admin-btn">查询</button></form>';
     if (!$rows) { echo '<p>暂无匹配统计。</p>'; return; }
     echo '<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>关键词</th><th>次数</th><th>最近搜索</th><th>操作</th></tr></thead><tbody>';
     foreach (array_slice($rows,($page-1)*50,50) as $row) {
