@@ -53,9 +53,20 @@ $disabledCategories=yscat_store_get('security_disabled_categories',[]);if(!is_ar
 $path=dirname(__DIR__).'/security/keyword-rules.json';
 $data=is_file($path)?json_decode((string)file_get_contents($path),true):[];
 $builtin=is_array($data['rules']??null)?$data['rules']:[];
+$ipRisk=[];
+foreach($logs as $entry){
+ if(!is_array($entry))continue;
+ $hash=(string)($entry['ip_hash']??'');
+ if($hash==='')continue;
+ if(!isset($ipRisk[$hash]))$ipRisk[$hash]=['count'=>0,'last'=>(int)($entry['time']??0)];
+ $ipRisk[$hash]['count']++;
+ $ipRisk[$hash]['last']=max($ipRisk[$hash]['last'],(int)($entry['time']??0));
+}
+uasort($ipRisk,static function($a,$b){return $b['count']<=>$a['count'];});
+$ipRisk=array_slice($ipRisk,0,20,true);
 $logs=array_slice(array_reverse($logs),0,100);
-layout('安全中心',function()use($stats,$logs,$legacy,$custom,$builtin,$categories,$disabledCategories,$error){
- $enabled=count(array_filter($builtin,static function($r){return is_array($r)&&!empty($r['enabled']);}));
+layout('安全中心',function()use($stats,$logs,$legacy,$custom,$builtin,$categories,$disabledCategories,$ipRisk,$error){
+ $enabled=count(array_filter($builtin,static function($r)use($disabledCategories){return is_array($r)&&!empty($r['enabled'])&&!in_array((string)($r['category']??''),$disabledCategories,true); }));
  $enabledCustom=count(array_filter($custom,static function($r){return is_array($r)&&!empty($r['enabled']);}));
  notice($error);
  if(isset($_GET['saved']))echo '<p>规则已添加。</p>';
@@ -88,6 +99,13 @@ layout('安全中心',function()use($stats,$logs,$legacy,$custom,$builtin,$categ
  $counts=is_array($stats['categories']??null)?$stats['categories']:[];
  if(!$counts)echo '<p class="admin-hint">暂时没有拦截记录。</p>';
  foreach($counts as $k=>$v)echo '<p class="admin-row"><strong>'.esc($categories[$k]??(string)$k).'</strong><span>'.number_format((int)$v).' 次</span></p>';
+ echo '<div class="admin-section-title">高频命中 IP 摘要（最近 500 条记录）</div>';
+ if(!$ipRisk)echo '<p class="admin-hint">暂无可统计的 IP 命中数据。</p>';
+ else{
+  echo '<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>IP 摘要</th><th>命中次数</th><th>最近命中</th></tr></thead><tbody>';
+  foreach($ipRisk as $hash=>$risk)echo '<tr><td>'.esc(substr((string)$hash,0,16)).'</td><td>'.number_format((int)$risk['count']).'</td><td>'.esc($risk['last']?date('Y-m-d H:i:s',$risk['last']):'-').'</td></tr>';
+  echo '</tbody></table></div>';
+ }
  echo '<div class="admin-section-title">最近拦截记录（最多 100 条）</div>';
  if(!$logs)echo '<p class="admin-hint">尚无命中记录。最多保留 500 条，IP 只保存 SHA-256 摘要。</p>';
  else{echo '<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>时间</th><th>关键词</th><th>分类</th><th>风险</th><th>规则</th><th>IP 摘要</th></tr></thead><tbody>';
