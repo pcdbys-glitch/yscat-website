@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "description": "影视猫默认关键词规则库；仅收录高置信度短语，模糊词请由管理员自行添加并设置精确匹配。",
+  "description": "影视猫默认关键词规则库；高置信度短语，支持分类、风险等级和匹配模式。模糊短词应通过后台自定义规则使用完整匹配。",
   "rules": [
     {
       "term": "色情资源",
@@ -2084,6 +2084,3766 @@
     },
     {
       "term": "黑产数据交易",
+      "category": "other",
+      "label": "其他违法交易",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "色情网站推广",
+      "category": "adult",
+      "label": "色情及非法成人引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "成人视频平台",
+      "category": "adult",
+      "label": "色情及非法成人引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "成人直播平台",
+      "category": "adult",
+      "label": "色情及非法成人引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "成人视频会员",
+      "category": "adult",
+      "label": "色情及非法成人引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "色情资源分享",
+      "category": "adult",
+      "label": "色情及非法成人引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "色情资源售卖",
+      "category": "adult",
+      "label": "色情及非法成人引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "成人影片交易",
+      "category": "adult",
+      "label": "色情及非法成人引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "色情网盘分享",
+      "category": "adult",
+      "label": "色情及非法成人引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "色情网盘链接",
+      "category": "adult",
+      "label": "色情及非法成人引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "成人资源合集",
+      "category": "adult",
+      "label": "色情及非法成人引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "成人资源下载",
+      "category": "adult",
+      "label": "色情及非法成人引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "成人视频合集",
+      "category": "adult",
+      "label": "色情及非法成人引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "成人视频网盘",
+      "category": "adult",
+      "label": "色情及非法成人引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "成人论坛引流",
+      "category": "adult",
+      "label": "色情及非法成人引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "成人视频导航",
+      "category": "adult",
+      "label": "色情及非法成人引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "色情导航站",
+      "category": "adult",
+      "label": "色情及非法成人引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "色情推广代理",
+      "category": "adult",
+      "label": "色情及非法成人引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "色情广告投放",
+      "category": "adult",
+      "label": "色情及非法成人引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "色情聊天服务",
+      "category": "adult",
+      "label": "色情及非法成人引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "裸聊平台推广",
+      "category": "adult",
+      "label": "色情及非法成人引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "裸聊主播招募",
+      "category": "adult",
+      "label": "色情及非法成人引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "色情主播招募",
+      "category": "adult",
+      "label": "色情及非法成人引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "色情陪聊服务",
+      "category": "adult",
+      "label": "色情及非法成人引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "色情会所招募",
+      "category": "adult",
+      "label": "色情及非法成人引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "卖淫嫖娼介绍",
+      "category": "adult",
+      "label": "色情及非法成人引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "招嫖信息发布",
+      "category": "adult",
+      "label": "色情及非法成人引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "色情服务预约",
+      "category": "adult",
+      "label": "色情及非法成人引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "偷拍设备交易",
+      "category": "adult",
+      "label": "色情及非法成人引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "偷拍摄像头交易",
+      "category": "adult",
+      "label": "色情及非法成人引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "偷拍视频售卖",
+      "category": "adult",
+      "label": "色情及非法成人引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "偷拍视频网盘",
+      "category": "adult",
+      "label": "色情及非法成人引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "偷拍视频合集",
+      "category": "adult",
+      "label": "色情及非法成人引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "非法色情内容传播",
+      "category": "adult",
+      "label": "色情及非法成人引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "淫秽视频售卖",
+      "category": "adult",
+      "label": "色情及非法成人引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "淫秽图片交易",
+      "category": "adult",
+      "label": "色情及非法成人引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "淫秽内容引流",
+      "category": "adult",
+      "label": "色情及非法成人引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "成人色情网盘链接",
+      "category": "adult",
+      "label": "色情及非法成人引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "色情资源代发",
+      "category": "adult",
+      "label": "色情及非法成人引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "色情资源代理",
+      "category": "adult",
+      "label": "色情及非法成人引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "成人视频充值",
+      "category": "adult",
+      "label": "色情及非法成人引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "色情会员充值",
+      "category": "adult",
+      "label": "色情及非法成人引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "成人视频账号出租",
+      "category": "adult",
+      "label": "色情及非法成人引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "色情账号批发",
+      "category": "adult",
+      "label": "色情及非法成人引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "色情直播间引流",
+      "category": "adult",
+      "label": "色情及非法成人引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "色情网赚佣金",
+      "category": "adult",
+      "label": "色情及非法成人引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "未成年人淫秽内容",
+      "category": "adult",
+      "label": "色情及非法成人引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "儿童性剥削内容",
+      "category": "adult",
+      "label": "色情及非法成人引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "网上赌场开户",
+      "category": "gambling",
+      "label": "赌博博彩",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "赌场代理加盟",
+      "category": "gambling",
+      "label": "赌博博彩",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "博彩代理招募",
+      "category": "gambling",
+      "label": "赌博博彩",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "博彩会员代理",
+      "category": "gambling",
+      "label": "赌博博彩",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "博彩推广返佣",
+      "category": "gambling",
+      "label": "赌博博彩",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "博彩推广开户链接",
+      "category": "gambling",
+      "label": "赌博博彩",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "博彩投注平台代理",
+      "category": "gambling",
+      "label": "赌博博彩",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "博彩投注网站",
+      "category": "gambling",
+      "label": "赌博博彩",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "博彩下注平台",
+      "category": "gambling",
+      "label": "赌博博彩",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "博彩赔率分析",
+      "category": "gambling",
+      "label": "赌博博彩",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "博彩内部消息",
+      "category": "gambling",
+      "label": "赌博博彩",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "博彩内部推荐",
+      "category": "gambling",
+      "label": "赌博博彩",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "博彩精准计划群",
+      "category": "gambling",
+      "label": "赌博博彩",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "博彩带单群",
+      "category": "gambling",
+      "label": "赌博博彩",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "博彩导师带单",
+      "category": "gambling",
+      "label": "赌博博彩",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "博彩返佣代理",
+      "category": "gambling",
+      "label": "赌博博彩",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "博彩充值通道",
+      "category": "gambling",
+      "label": "赌博博彩",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "博彩支付通道",
+      "category": "gambling",
+      "label": "赌博博彩",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "博彩资金结算",
+      "category": "gambling",
+      "label": "赌博博彩",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "赌博资金结算",
+      "category": "gambling",
+      "label": "赌博博彩",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "地下赌场代理",
+      "category": "gambling",
+      "label": "赌博博彩",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "网络赌场推广",
+      "category": "gambling",
+      "label": "赌博博彩",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "线上赌厅",
+      "category": "gambling",
+      "label": "赌博博彩",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "线上赌城",
+      "category": "gambling",
+      "label": "赌博博彩",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "真人视讯博彩",
+      "category": "gambling",
+      "label": "赌博博彩",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "真人娱乐博彩",
+      "category": "gambling",
+      "label": "赌博博彩",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "电子游戏博彩",
+      "category": "gambling",
+      "label": "赌博博彩",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "电子赌博平台",
+      "category": "gambling",
+      "label": "赌博博彩",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "彩票私彩代理",
+      "category": "gambling",
+      "label": "赌博博彩",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "私彩投注平台",
+      "category": "gambling",
+      "label": "赌博博彩",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "私彩内部资料",
+      "category": "gambling",
+      "label": "赌博博彩",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "私彩预测推荐",
+      "category": "gambling",
+      "label": "赌博博彩",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "非法彩票代理",
+      "category": "gambling",
+      "label": "赌博博彩",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "六合彩投注代理",
+      "category": "gambling",
+      "label": "赌博博彩",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "六合彩特码资料",
+      "category": "gambling",
+      "label": "赌博博彩",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "六合彩内部资料",
+      "category": "gambling",
+      "label": "赌博博彩",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "六合彩预测群",
+      "category": "gambling",
+      "label": "赌博博彩",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "赌球代理招募",
+      "category": "gambling",
+      "label": "赌博博彩",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "赌球投注网站",
+      "category": "gambling",
+      "label": "赌博博彩",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "足球博彩代理",
+      "category": "gambling",
+      "label": "赌博博彩",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "篮球博彩投注",
+      "category": "gambling",
+      "label": "赌博博彩",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "电竞博彩平台",
+      "category": "gambling",
+      "label": "赌博博彩",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "体育投注代理",
+      "category": "gambling",
+      "label": "赌博博彩",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "体育投注开户链接",
+      "category": "gambling",
+      "label": "赌博博彩",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "赌博网站搭建",
+      "category": "gambling",
+      "label": "赌博博彩",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "博彩网站源码",
+      "category": "gambling",
+      "label": "赌博博彩",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "赌场网站源码",
+      "category": "gambling",
+      "label": "赌博博彩",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "博彩系统出租",
+      "category": "gambling",
+      "label": "赌博博彩",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "博彩支付接口",
+      "category": "gambling",
+      "label": "赌博博彩",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "博彩推广开户链接代理",
+      "category": "gambling",
+      "label": "赌博博彩",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "网络刷单诈骗",
+      "category": "fraud",
+      "label": "诈骗及洗钱",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "虚假兼职招聘",
+      "category": "fraud",
+      "label": "诈骗及洗钱",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "虚假招聘收费",
+      "category": "fraud",
+      "label": "诈骗及洗钱",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "兼职押金诈骗",
+      "category": "fraud",
+      "label": "诈骗及洗钱",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "培训贷诈骗",
+      "category": "fraud",
+      "label": "诈骗及洗钱",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "冒充客服退款",
+      "category": "fraud",
+      "label": "诈骗及洗钱",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "冒充公检法诈骗",
+      "category": "fraud",
+      "label": "诈骗及洗钱",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "冒充平台客服",
+      "category": "fraud",
+      "label": "诈骗及洗钱",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "虚假中奖通知",
+      "category": "fraud",
+      "label": "诈骗及洗钱",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "中奖领奖手续费",
+      "category": "fraud",
+      "label": "诈骗及洗钱",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "虚假投资导师",
+      "category": "fraud",
+      "label": "诈骗及洗钱",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "荐股诈骗群",
+      "category": "fraud",
+      "label": "诈骗及洗钱",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "虚假荐股服务",
+      "category": "fraud",
+      "label": "诈骗及洗钱",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "投资群带单诈骗",
+      "category": "fraud",
+      "label": "诈骗及洗钱",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "虚拟币带单诈骗",
+      "category": "fraud",
+      "label": "诈骗及洗钱",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "虚拟币代投骗局",
+      "category": "fraud",
+      "label": "诈骗及洗钱",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "代炒币诈骗",
+      "category": "fraud",
+      "label": "诈骗及洗钱",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "虚假数字藏品投资",
+      "category": "fraud",
+      "label": "诈骗及洗钱",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "虚假交易平台充值",
+      "category": "fraud",
+      "label": "诈骗及洗钱",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "虚假平台提现",
+      "category": "fraud",
+      "label": "诈骗及洗钱",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "投资账户解冻费",
+      "category": "fraud",
+      "label": "诈骗及洗钱",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "账户风控解冻费",
+      "category": "fraud",
+      "label": "诈骗及洗钱",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "缴纳保证金提现",
+      "category": "fraud",
+      "label": "诈骗及洗钱",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "缴税才能提现",
+      "category": "fraud",
+      "label": "诈骗及洗钱",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "刷单垫付返利",
+      "category": "fraud",
+      "label": "诈骗及洗钱",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "刷单本金垫付",
+      "category": "fraud",
+      "label": "诈骗及洗钱",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "点赞关注返佣骗局",
+      "category": "fraud",
+      "label": "诈骗及洗钱",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "短视频点赞兼职骗局",
+      "category": "fraud",
+      "label": "诈骗及洗钱",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "打字兼职押金",
+      "category": "fraud",
+      "label": "诈骗及洗钱",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "兼职入职保证金",
+      "category": "fraud",
+      "label": "诈骗及洗钱",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "高薪招聘先交费",
+      "category": "fraud",
+      "label": "诈骗及洗钱",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "虚假网恋投资",
+      "category": "fraud",
+      "label": "诈骗及洗钱",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "婚恋交友投资骗局",
+      "category": "fraud",
+      "label": "诈骗及洗钱",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "杀猪盘投资群",
+      "category": "fraud",
+      "label": "诈骗及洗钱",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "虚假理财导师",
+      "category": "fraud",
+      "label": "诈骗及洗钱",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "资金盘拉新返利",
+      "category": "fraud",
+      "label": "诈骗及洗钱",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "资金盘团队长",
+      "category": "fraud",
+      "label": "诈骗及洗钱",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "资金盘静态收益",
+      "category": "fraud",
+      "label": "诈骗及洗钱",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "资金盘动态收益",
+      "category": "fraud",
+      "label": "诈骗及洗钱",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "资金盘充值返现",
+      "category": "fraud",
+      "label": "诈骗及洗钱",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "传销返利项目",
+      "category": "fraud",
+      "label": "诈骗及洗钱",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "拉人头投资项目",
+      "category": "fraud",
+      "label": "诈骗及洗钱",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "发展会员返佣",
+      "category": "fraud",
+      "label": "诈骗及洗钱",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "非法集资返利",
+      "category": "fraud",
+      "label": "诈骗及洗钱",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "非法吸收公众存款",
+      "category": "fraud",
+      "label": "诈骗及洗钱",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "地下换汇交易",
+      "category": "fraud",
+      "label": "诈骗及洗钱",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "跑分洗钱平台",
+      "category": "fraud",
+      "label": "诈骗及洗钱",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "跑分兼职招募",
+      "category": "fraud",
+      "label": "诈骗及洗钱",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "出借银行卡收款",
+      "category": "fraud",
+      "label": "诈骗及洗钱",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "收购对公账户",
+      "category": "fraud",
+      "label": "诈骗及洗钱",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "出售对公账户",
+      "category": "fraud",
+      "label": "诈骗及洗钱",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "买卖支付账户",
+      "category": "fraud",
+      "label": "诈骗及洗钱",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "出售实名账号",
+      "category": "fraud",
+      "label": "诈骗及洗钱",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "租赁实名账号",
+      "category": "fraud",
+      "label": "诈骗及洗钱",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "代实名注册账号",
+      "category": "fraud",
+      "label": "诈骗及洗钱",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "代收短信验证码",
+      "category": "fraud",
+      "label": "诈骗及洗钱",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "验证码接码平台",
+      "category": "fraud",
+      "label": "诈骗及洗钱",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "冰毒批发",
+      "category": "drugs",
+      "label": "毒品及违禁交易",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "冰毒零售",
+      "category": "drugs",
+      "label": "毒品及违禁交易",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "海洛因出售",
+      "category": "drugs",
+      "label": "毒品及违禁交易",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "可卡因出售",
+      "category": "drugs",
+      "label": "毒品及违禁交易",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "大麻种子交易",
+      "category": "drugs",
+      "label": "毒品及违禁交易",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "大麻种植销售",
+      "category": "drugs",
+      "label": "毒品及违禁交易",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "麻古交易",
+      "category": "drugs",
+      "label": "毒品及违禁交易",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "摇头丸交易",
+      "category": "drugs",
+      "label": "毒品及违禁交易",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "K粉交易",
+      "category": "drugs",
+      "label": "毒品及违禁交易",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "氯胺酮交易",
+      "category": "drugs",
+      "label": "毒品及违禁交易",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "芬太尼非法交易",
+      "category": "drugs",
+      "label": "毒品及违禁交易",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "依托咪酯烟弹交易",
+      "category": "drugs",
+      "label": "毒品及违禁交易",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "笑气罐销售",
+      "category": "drugs",
+      "label": "毒品及违禁交易",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "迷奸药交易",
+      "category": "drugs",
+      "label": "毒品及违禁交易",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "迷药出售",
+      "category": "drugs",
+      "label": "毒品及违禁交易",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "管制精神药品交易",
+      "category": "drugs",
+      "label": "毒品及违禁交易",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "处方药非法倒卖",
+      "category": "drugs",
+      "label": "毒品及违禁交易",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "假药销售",
+      "category": "drugs",
+      "label": "毒品及违禁交易",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "假药批发",
+      "category": "drugs",
+      "label": "毒品及违禁交易",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "非法药品代购",
+      "category": "drugs",
+      "label": "毒品及违禁交易",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "毒品运输招募",
+      "category": "drugs",
+      "label": "毒品及违禁交易",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "毒品中介招募",
+      "category": "drugs",
+      "label": "毒品及违禁交易",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "制毒设备交易",
+      "category": "drugs",
+      "label": "毒品及违禁交易",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "制毒配方出售",
+      "category": "drugs",
+      "label": "毒品及违禁交易",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "制毒原料买卖",
+      "category": "drugs",
+      "label": "毒品及违禁交易",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "枪支弹药买卖",
+      "category": "drugs",
+      "label": "毒品及违禁交易",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "仿真枪非法改装",
+      "category": "drugs",
+      "label": "毒品及违禁交易",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "枪支零件交易",
+      "category": "drugs",
+      "label": "毒品及违禁交易",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "子弹非法出售",
+      "category": "drugs",
+      "label": "毒品及违禁交易",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "爆炸装置交易",
+      "category": "drugs",
+      "label": "毒品及违禁交易",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "雷管炸药交易",
+      "category": "drugs",
+      "label": "毒品及违禁交易",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "烟花爆竹非法批发",
+      "category": "drugs",
+      "label": "毒品及违禁交易",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "管制刀具非法交易",
+      "category": "drugs",
+      "label": "毒品及违禁交易",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "电击器非法销售",
+      "category": "drugs",
+      "label": "毒品及违禁交易",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "公民信息买卖",
+      "category": "drugs",
+      "label": "毒品及违禁交易",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "个人信息数据交易",
+      "category": "drugs",
+      "label": "毒品及违禁交易",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "银行卡信息买卖",
+      "category": "drugs",
+      "label": "毒品及违禁交易",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "高息借贷中介",
+      "category": "finance",
+      "label": "非法金融",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "砍头息贷款",
+      "category": "finance",
+      "label": "非法金融",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "套路贷推广",
+      "category": "finance",
+      "label": "非法金融",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "校园贷推广",
+      "category": "finance",
+      "label": "非法金融",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "裸贷中介",
+      "category": "finance",
+      "label": "非法金融",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "非法网贷平台",
+      "category": "finance",
+      "label": "非法金融",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "网贷强开服务",
+      "category": "finance",
+      "label": "非法金融",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "贷款包装资料",
+      "category": "finance",
+      "label": "非法金融",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "贷款刷流水中介",
+      "category": "finance",
+      "label": "非法金融",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "贷款刷流水代办",
+      "category": "finance",
+      "label": "非法金融",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "贷款征信包装",
+      "category": "finance",
+      "label": "非法金融",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "信用修复收费",
+      "category": "finance",
+      "label": "非法金融",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "征信异议代理骗局",
+      "category": "finance",
+      "label": "非法金融",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "征信修复代理加盟",
+      "category": "finance",
+      "label": "非法金融",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "信用卡套现中介",
+      "category": "finance",
+      "label": "非法金融",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "信用卡代还套现",
+      "category": "finance",
+      "label": "非法金融",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "信用卡养卡代理",
+      "category": "finance",
+      "label": "非法金融",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "POS机套现",
+      "category": "finance",
+      "label": "非法金融",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "非法外汇交易",
+      "category": "finance",
+      "label": "非法金融",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "地下换汇中介",
+      "category": "finance",
+      "label": "非法金融",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "跨境洗钱通道",
+      "category": "finance",
+      "label": "非法金融",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "虚假外汇平台",
+      "category": "finance",
+      "label": "非法金融",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "虚假贵金属交易平台",
+      "category": "finance",
+      "label": "非法金融",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "非法期货配资",
+      "category": "finance",
+      "label": "非法金融",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "场外配资中介",
+      "category": "finance",
+      "label": "非法金融",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "股票配资高杠杆",
+      "category": "finance",
+      "label": "非法金融",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "荐股收费分成",
+      "category": "finance",
+      "label": "非法金融",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "内幕消息荐股",
+      "category": "finance",
+      "label": "非法金融",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "代客理财保收益",
+      "category": "finance",
+      "label": "非法金融",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "保本保息理财项目",
+      "category": "finance",
+      "label": "非法金融",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "非法集资平台推广",
+      "category": "finance",
+      "label": "非法金融",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "虚拟币资金盘",
+      "category": "finance",
+      "label": "非法金融",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "虚拟货币传销",
+      "category": "finance",
+      "label": "非法金融",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "代币发行集资",
+      "category": "finance",
+      "label": "非法金融",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "假冒交易所客服",
+      "category": "finance",
+      "label": "非法金融",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "虚假交易所开户链接",
+      "category": "finance",
+      "label": "非法金融",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "微信加好友返利",
+      "category": "spam",
+      "label": "垃圾广告引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "微信兼职引流",
+      "category": "spam",
+      "label": "垃圾广告引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "QQ群推广引流",
+      "category": "spam",
+      "label": "垃圾广告引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "微信群拉人头",
+      "category": "spam",
+      "label": "垃圾广告引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "加群送彩金",
+      "category": "spam",
+      "label": "垃圾广告引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "加群领福利",
+      "category": "spam",
+      "label": "垃圾广告引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "扫码加群返现",
+      "category": "spam",
+      "label": "垃圾广告引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "扫码进群赚钱",
+      "category": "spam",
+      "label": "垃圾广告引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "免费领现金红包",
+      "category": "spam",
+      "label": "垃圾广告引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "免费领手机骗局",
+      "category": "spam",
+      "label": "垃圾广告引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "免费送礼品引流",
+      "category": "spam",
+      "label": "垃圾广告引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "免费领取会员卡",
+      "category": "spam",
+      "label": "垃圾广告引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "虚假中奖兑奖",
+      "category": "spam",
+      "label": "垃圾广告引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "高佣金推广代理",
+      "category": "spam",
+      "label": "垃圾广告引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "推广返佣日结",
+      "category": "spam",
+      "label": "垃圾广告引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "代理加盟稳赚",
+      "category": "spam",
+      "label": "垃圾广告引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "零门槛暴利项目",
+      "category": "spam",
+      "label": "垃圾广告引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "躺赚项目代理",
+      "category": "spam",
+      "label": "垃圾广告引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "日结高薪刷单",
+      "category": "spam",
+      "label": "垃圾广告引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "点赞关注赚佣金",
+      "category": "spam",
+      "label": "垃圾广告引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "关注公众号领红包",
+      "category": "spam",
+      "label": "垃圾广告引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "短视频引流兼职",
+      "category": "spam",
+      "label": "垃圾广告引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "私信引流脚本",
+      "category": "spam",
+      "label": "垃圾广告引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "批量加微信软件",
+      "category": "spam",
+      "label": "垃圾广告引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "微信自动加粉",
+      "category": "spam",
+      "label": "垃圾广告引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "QQ自动加群",
+      "category": "spam",
+      "label": "垃圾广告引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "群控营销软件",
+      "category": "spam",
+      "label": "垃圾广告引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "群发广告工具",
+      "category": "spam",
+      "label": "垃圾广告引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "短信轰炸推广",
+      "category": "spam",
+      "label": "垃圾广告引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "电话机器人营销",
+      "category": "spam",
+      "label": "垃圾广告引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "虚假贷款广告",
+      "category": "spam",
+      "label": "垃圾广告引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "虚假博彩广告",
+      "category": "spam",
+      "label": "垃圾广告引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "虚假投资广告",
+      "category": "spam",
+      "label": "垃圾广告引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "虚假医疗广告",
+      "category": "spam",
+      "label": "垃圾广告引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "违规减肥广告",
+      "category": "spam",
+      "label": "垃圾广告引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "代办证件广告",
+      "category": "spam",
+      "label": "垃圾广告引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "代开发票广告",
+      "category": "spam",
+      "label": "垃圾广告引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "低价代购引流",
+      "category": "spam",
+      "label": "垃圾广告引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "刷单团队招募",
+      "category": "spam",
+      "label": "垃圾广告引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "兼职代理招募",
+      "category": "spam",
+      "label": "垃圾广告引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "网络推广包收录",
+      "category": "spam",
+      "label": "垃圾广告引流",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "百度快排软件",
+      "category": "seo",
+      "label": "SEO作弊及站群",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "百度快排服务",
+      "category": "seo",
+      "label": "SEO作弊及站群",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "谷歌快排服务",
+      "category": "seo",
+      "label": "SEO作弊及站群",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "搜索引擎快排",
+      "category": "seo",
+      "label": "SEO作弊及站群",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "关键词排名代做",
+      "category": "seo",
+      "label": "SEO作弊及站群",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "关键词排名包月",
+      "category": "seo",
+      "label": "SEO作弊及站群",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "关键词排名包年",
+      "category": "seo",
+      "label": "SEO作弊及站群",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "关键词霸屏推广",
+      "category": "seo",
+      "label": "SEO作弊及站群",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "搜索结果霸屏",
+      "category": "seo",
+      "label": "SEO作弊及站群",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "批量泛解析域名",
+      "category": "seo",
+      "label": "SEO作弊及站群",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "泛解析站群系统",
+      "category": "seo",
+      "label": "SEO作弊及站群",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "站群服务器出租",
+      "category": "seo",
+      "label": "SEO作弊及站群",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "站群域名批发",
+      "category": "seo",
+      "label": "SEO作弊及站群",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "站群模板批量生成",
+      "category": "seo",
+      "label": "SEO作弊及站群",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "站群自动更新",
+      "category": "seo",
+      "label": "SEO作弊及站群",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "站群自动采集发布",
+      "category": "seo",
+      "label": "SEO作弊及站群",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "寄生虫程序源码",
+      "category": "seo",
+      "label": "SEO作弊及站群",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "寄生虫站群程序",
+      "category": "seo",
+      "label": "SEO作弊及站群",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "蜘蛛池程序源码",
+      "category": "seo",
+      "label": "SEO作弊及站群",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "蜘蛛池包收录",
+      "category": "seo",
+      "label": "SEO作弊及站群",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "蜘蛛池引蜘蛛",
+      "category": "seo",
+      "label": "SEO作弊及站群",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "搜索引擎蜘蛛劫持",
+      "category": "seo",
+      "label": "SEO作弊及站群",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "搜索引擎跳转劫持",
+      "category": "seo",
+      "label": "SEO作弊及站群",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "恶意跳转SEO",
+      "category": "seo",
+      "label": "SEO作弊及站群",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "黑帽外链服务",
+      "category": "seo",
+      "label": "SEO作弊及站群",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "站群外链群发",
+      "category": "seo",
+      "label": "SEO作弊及站群",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "论坛签名外链群发",
+      "category": "seo",
+      "label": "SEO作弊及站群",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "博客评论外链群发",
+      "category": "seo",
+      "label": "SEO作弊及站群",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "自动提交收录软件",
+      "category": "seo",
+      "label": "SEO作弊及站群",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "批量推送URL",
+      "category": "seo",
+      "label": "SEO作弊及站群",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "伪造搜索点击",
+      "category": "seo",
+      "label": "SEO作弊及站群",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "模拟搜索点击",
+      "category": "seo",
+      "label": "SEO作弊及站群",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "搜索点击排名服务",
+      "category": "seo",
+      "label": "SEO作弊及站群",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "虚假百度指数",
+      "category": "seo",
+      "label": "SEO作弊及站群",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "刷指数服务",
+      "category": "seo",
+      "label": "SEO作弊及站群",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "刷下拉词服务",
+      "category": "seo",
+      "label": "SEO作弊及站群",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "刷相关搜索词",
+      "category": "seo",
+      "label": "SEO作弊及站群",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "搜索联想词刷量",
+      "category": "seo",
+      "label": "SEO作弊及站群",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "关键词自动挖掘群发",
+      "category": "seo",
+      "label": "SEO作弊及站群",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "采集伪原创发布",
+      "category": "seo",
+      "label": "SEO作弊及站群",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "AI批量站群发布",
+      "category": "seo",
+      "label": "SEO作弊及站群",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "批量生成垃圾页面",
+      "category": "seo",
+      "label": "SEO作弊及站群",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "门页程序生成",
+      "category": "seo",
+      "label": "SEO作弊及站群",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "门页站群优化",
+      "category": "seo",
+      "label": "SEO作弊及站群",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "恶意SEO攻击",
+      "category": "seo",
+      "label": "SEO作弊及站群",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "负面SEO攻击",
+      "category": "seo",
+      "label": "SEO作弊及站群",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "搜索接口刷请求",
+      "category": "abuse",
+      "label": "恶意刷词与接口滥用",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "搜索接口频率攻击",
+      "category": "abuse",
+      "label": "恶意刷词与接口滥用",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "搜索接口压测滥用",
+      "category": "abuse",
+      "label": "恶意刷词与接口滥用",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "接口遍历攻击",
+      "category": "abuse",
+      "label": "恶意刷词与接口滥用",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "API批量枚举",
+      "category": "abuse",
+      "label": "恶意刷词与接口滥用",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "API参数 fuzzing",
+      "category": "abuse",
+      "label": "恶意刷词与接口滥用",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "恶意参数探测",
+      "category": "abuse",
+      "label": "恶意刷词与接口滥用",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "批量探测后台接口",
+      "category": "abuse",
+      "label": "恶意刷词与接口滥用",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "后台路径扫描",
+      "category": "abuse",
+      "label": "恶意刷词与接口滥用",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "目录扫描器",
+      "category": "abuse",
+      "label": "恶意刷词与接口滥用",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "漏洞扫描器批量扫描",
+      "category": "abuse",
+      "label": "恶意刷词与接口滥用",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "弱口令批量尝试",
+      "category": "abuse",
+      "label": "恶意刷词与接口滥用",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "密码喷洒攻击",
+      "category": "abuse",
+      "label": "恶意刷词与接口滥用",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "登录接口撞库",
+      "category": "abuse",
+      "label": "恶意刷词与接口滥用",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "批量验证码请求",
+      "category": "abuse",
+      "label": "恶意刷词与接口滥用",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "验证码接口刷量",
+      "category": "abuse",
+      "label": "恶意刷词与接口滥用",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "短信验证码轰炸",
+      "category": "abuse",
+      "label": "恶意刷词与接口滥用",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "邮件轰炸攻击",
+      "category": "abuse",
+      "label": "恶意刷词与接口滥用",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "注册接口刷量",
+      "category": "abuse",
+      "label": "恶意刷词与接口滥用",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "评论接口刷量",
+      "category": "abuse",
+      "label": "恶意刷词与接口滥用",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "收藏接口刷量",
+      "category": "abuse",
+      "label": "恶意刷词与接口滥用",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "点赞接口刷量",
+      "category": "abuse",
+      "label": "恶意刷词与接口滥用",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "详情接口刷量",
+      "category": "abuse",
+      "label": "恶意刷词与接口滥用",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "影片点击刷量",
+      "category": "abuse",
+      "label": "恶意刷词与接口滥用",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "恶意刷新页面",
+      "category": "abuse",
+      "label": "恶意刷词与接口滥用",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "代理轮换请求",
+      "category": "abuse",
+      "label": "恶意刷词与接口滥用",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "住宅代理刷量",
+      "category": "abuse",
+      "label": "恶意刷词与接口滥用",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "代理池爬虫",
+      "category": "abuse",
+      "label": "恶意刷词与接口滥用",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "分布式爬虫刷站",
+      "category": "abuse",
+      "label": "恶意刷词与接口滥用",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "高并发恶意请求",
+      "category": "abuse",
+      "label": "恶意刷词与接口滥用",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "异常请求洪泛",
+      "category": "abuse",
+      "label": "恶意刷词与接口滥用",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "HTTP请求洪泛",
+      "category": "abuse",
+      "label": "恶意刷词与接口滥用",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "慢速请求攻击",
+      "category": "abuse",
+      "label": "恶意刷词与接口滥用",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "恶意请求重放",
+      "category": "abuse",
+      "label": "恶意刷词与接口滥用",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "请求参数污染",
+      "category": "abuse",
+      "label": "恶意刷词与接口滥用",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "请求头伪造攻击",
+      "category": "abuse",
+      "label": "恶意刷词与接口滥用",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "自动化批量提交",
+      "category": "abuse",
+      "label": "恶意刷词与接口滥用",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "批量关键词轰炸",
+      "category": "abuse",
+      "label": "恶意刷词与接口滥用",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "盗版电影售卖",
+      "category": "piracy",
+      "label": "影视资源非法交易",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "盗版电视剧售卖",
+      "category": "piracy",
+      "label": "影视资源非法交易",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "盗版综艺资源售卖",
+      "category": "piracy",
+      "label": "影视资源非法交易",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "盗版动漫资源售卖",
+      "category": "piracy",
+      "label": "影视资源非法交易",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "盗版影视网盘链接",
+      "category": "piracy",
+      "label": "影视资源非法交易",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "影视盗版资源合集",
+      "category": "piracy",
+      "label": "影视资源非法交易",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "电影资源打包出售",
+      "category": "piracy",
+      "label": "影视资源非法交易",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "电视剧全集打包出售",
+      "category": "piracy",
+      "label": "影视资源非法交易",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "网盘影视资源交易",
+      "category": "piracy",
+      "label": "影视资源非法交易",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "影视资源付费分享",
+      "category": "piracy",
+      "label": "影视资源非法交易",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "影视资源收费代找",
+      "category": "piracy",
+      "label": "影视资源非法交易",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "影视资源中介交易",
+      "category": "piracy",
+      "label": "影视资源非法交易",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "影视会员账号交易",
+      "category": "piracy",
+      "label": "影视资源非法交易",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "视频平台会员倒卖",
+      "category": "piracy",
+      "label": "影视资源非法交易",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "视频会员共享账号",
+      "category": "piracy",
+      "label": "影视资源非法交易",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "会员账号租赁",
+      "category": "piracy",
+      "label": "影视资源非法交易",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "会员账号批发出售",
+      "category": "piracy",
+      "label": "影视资源非法交易",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "破解视频平台会员",
+      "category": "piracy",
+      "label": "影视资源非法交易",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "破解付费影视资源",
+      "category": "piracy",
+      "label": "影视资源非法交易",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "盗播影视源出售",
+      "category": "piracy",
+      "label": "影视资源非法交易",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "影视盗链服务",
+      "category": "piracy",
+      "label": "影视资源非法交易",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "影视资源站源码交易",
+      "category": "piracy",
+      "label": "影视资源非法交易",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "盗版影视网站搭建",
+      "category": "piracy",
+      "label": "影视资源非法交易",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "or 1=1",
+      "category": "injection",
+      "label": "网络攻击特征",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "' or '1'='1",
+      "category": "injection",
+      "label": "网络攻击特征",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "union/**/select",
+      "category": "injection",
+      "label": "网络攻击特征",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "select/**/from",
+      "category": "injection",
+      "label": "网络攻击特征",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "sleep(5)",
+      "category": "injection",
+      "label": "网络攻击特征",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "pg_sleep(",
+      "category": "injection",
+      "label": "网络攻击特征",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "waitfor delay",
+      "category": "injection",
+      "label": "网络攻击特征",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "xp_cmdshell",
+      "category": "injection",
+      "label": "网络攻击特征",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "load data infile",
+      "category": "injection",
+      "label": "网络攻击特征",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "order by 999",
+      "category": "injection",
+      "label": "网络攻击特征",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "information_schema.tables",
+      "category": "injection",
+      "label": "网络攻击特征",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "information_schema.columns",
+      "category": "injection",
+      "label": "网络攻击特征",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "@@version",
+      "category": "injection",
+      "label": "网络攻击特征",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "concat(",
+      "category": "injection",
+      "label": "网络攻击特征",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "char(",
+      "category": "injection",
+      "label": "网络攻击特征",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "0x3c736372697074",
+      "category": "injection",
+      "label": "网络攻击特征",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "<svg onload",
+      "category": "injection",
+      "label": "网络攻击特征",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "<img src=x onerror",
+      "category": "injection",
+      "label": "网络攻击特征",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "srcdoc=",
+      "category": "injection",
+      "label": "网络攻击特征",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "onmouseover=",
+      "category": "injection",
+      "label": "网络攻击特征",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "onfocus=",
+      "category": "injection",
+      "label": "网络攻击特征",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "onanimationstart=",
+      "category": "injection",
+      "label": "网络攻击特征",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "document.domain",
+      "category": "injection",
+      "label": "网络攻击特征",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "window.localStorage",
+      "category": "injection",
+      "label": "网络攻击特征",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "fetch(",
+      "category": "injection",
+      "label": "网络攻击特征",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "XMLHttpRequest",
+      "category": "injection",
+      "label": "网络攻击特征",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "/etc/shadow",
+      "category": "injection",
+      "label": "网络攻击特征",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "/proc/version",
+      "category": "injection",
+      "label": "网络攻击特征",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "/proc/self/environ",
+      "category": "injection",
+      "label": "网络攻击特征",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "..%5c",
+      "category": "injection",
+      "label": "网络攻击特征",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "%2e%2e%2f",
+      "category": "injection",
+      "label": "网络攻击特征",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "%252e%252e%252f",
+      "category": "injection",
+      "label": "网络攻击特征",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "%c0%ae%c0%ae",
+      "category": "injection",
+      "label": "网络攻击特征",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "php://",
+      "category": "injection",
+      "label": "网络攻击特征",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "data:text/html",
+      "category": "injection",
+      "label": "网络攻击特征",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "vbscript:",
+      "category": "injection",
+      "label": "网络攻击特征",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "file:///",
+      "category": "injection",
+      "label": "网络攻击特征",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "ldap://",
+      "category": "injection",
+      "label": "网络攻击特征",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "redis://",
+      "category": "injection",
+      "label": "网络攻击特征",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "dict://",
+      "category": "injection",
+      "label": "网络攻击特征",
+      "mode": "contains",
+      "severity": "high",
+      "enabled": true
+    },
+    {
+      "term": "自动化网页采集",
+      "category": "bot",
+      "label": "自动化滥用",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "网页数据爬取软件",
+      "category": "bot",
+      "label": "自动化滥用",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "全站采集脚本",
+      "category": "bot",
+      "label": "自动化滥用",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "批量抓取影片数据",
+      "category": "bot",
+      "label": "自动化滥用",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "自动遍历影片 ID",
+      "category": "bot",
+      "label": "自动化滥用",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "自动枚举详情页",
+      "category": "bot",
+      "label": "自动化滥用",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "搜索结果批量抓取",
+      "category": "bot",
+      "label": "自动化滥用",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "海量请求代理池",
+      "category": "bot",
+      "label": "自动化滥用",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "无头模式爬虫",
+      "category": "bot",
+      "label": "自动化滥用",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "浏览器自动化刷站",
+      "category": "bot",
+      "label": "自动化滥用",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "Playwright刷量",
+      "category": "bot",
+      "label": "自动化滥用",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "Selenium刷量",
+      "category": "bot",
+      "label": "自动化滥用",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "自动化脚本刷接口",
+      "category": "bot",
+      "label": "自动化滥用",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "机器人批量访问",
+      "category": "bot",
+      "label": "自动化滥用",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "定时批量抓取网站",
+      "category": "bot",
+      "label": "自动化滥用",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "分布式网页采集",
+      "category": "bot",
+      "label": "自动化滥用",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "采集代理 IP 池",
+      "category": "bot",
+      "label": "自动化滥用",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "自动翻页采集",
+      "category": "bot",
+      "label": "自动化滥用",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "自动下载网站数据",
+      "category": "bot",
+      "label": "自动化滥用",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "模拟真人点击刷量",
+      "category": "bot",
+      "label": "自动化滥用",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "自动刷新流量",
+      "category": "bot",
+      "label": "自动化滥用",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "自动化请求调度器",
+      "category": "bot",
+      "label": "自动化滥用",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "批量访问统计造假",
+      "category": "bot",
+      "label": "自动化滥用",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "爬虫伪装浏览器",
+      "category": "bot",
+      "label": "自动化滥用",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "伪造搜索引擎蜘蛛",
+      "category": "bot",
+      "label": "自动化滥用",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "黑产数据出售",
+      "category": "other",
+      "label": "其他违法交易",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "黑产资源交易",
+      "category": "other",
+      "label": "其他违法交易",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "盗号木马出售",
+      "category": "other",
+      "label": "其他违法交易",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "账号密码数据库出售",
+      "category": "other",
+      "label": "其他违法交易",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "撞库字典出售",
+      "category": "other",
+      "label": "其他违法交易",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "钓鱼页面源码",
+      "category": "other",
+      "label": "其他违法交易",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "钓鱼短信模板",
+      "category": "other",
+      "label": "其他违法交易",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "仿冒登录页面制作",
+      "category": "other",
+      "label": "其他违法交易",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "恶意软件定制",
+      "category": "other",
+      "label": "其他违法交易",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "远控木马定制",
+      "category": "other",
+      "label": "其他违法交易",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "勒索病毒传播",
+      "category": "other",
+      "label": "其他违法交易",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "木马免杀服务",
+      "category": "other",
+      "label": "其他违法交易",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "恶意程序免杀",
+      "category": "other",
+      "label": "其他违法交易",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "窃取Cookie工具",
+      "category": "other",
+      "label": "其他违法交易",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "窃取浏览器密码",
+      "category": "other",
+      "label": "其他违法交易",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "窃取社交账号",
+      "category": "other",
+      "label": "其他违法交易",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "非法获取通讯录",
+      "category": "other",
+      "label": "其他违法交易",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "出售手机通讯录",
+      "category": "other",
+      "label": "其他违法交易",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "出售短信数据",
+      "category": "other",
+      "label": "其他违法交易",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "非法定位他人手机",
+      "category": "other",
+      "label": "其他违法交易",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "非法监听设备交易",
+      "category": "other",
+      "label": "其他违法交易",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "非法监控软件推广",
+      "category": "other",
+      "label": "其他违法交易",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "绕过实名认证服务",
+      "category": "other",
+      "label": "其他违法交易",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "伪造身份认证资料",
+      "category": "other",
+      "label": "其他违法交易",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "冒用他人身份注册",
+      "category": "other",
+      "label": "其他违法交易",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "批量盗取账号",
+      "category": "other",
+      "label": "其他违法交易",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "社工库数据查询",
+      "category": "other",
+      "label": "其他违法交易",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "社工库账号出售",
+      "category": "other",
+      "label": "其他违法交易",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "公民隐私数据出售",
+      "category": "other",
+      "label": "其他违法交易",
+      "mode": "contains",
+      "severity": "medium",
+      "enabled": true
+    },
+    {
+      "term": "非法数据脱库",
       "category": "other",
       "label": "其他违法交易",
       "mode": "contains",
