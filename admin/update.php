@@ -207,7 +207,7 @@ layout('系统在线更新',function() use ($release,$error,$history,$checked) {
         echo '<p>最新正式版本：<strong>'.esc($release['tag']).'</strong></p><p>'.nl2br(esc(mb_substr($release['body'],0,8000,'UTF-8'))).'</p>';
         echo '<p><a href="'.esc($release['url']).'" target="_blank" rel="noopener noreferrer">查看 GitHub 发布说明</a></p>';
         if (version_compare(ltrim($release['tag'],'vV'), ltrim($current,'vV'), '>')) {
-            echo '<form method="post" onsubmit="return confirm(\'更新前会自动备份程序文件，确定开始在线更新吗？\')">';
+            echo '<form method="post" class="admin-inline-form" onsubmit="return confirm(\'更新前会自动备份程序文件，确定开始在线更新吗？\')">';
             hiddenToken();
             echo '<input type="hidden" name="action" value="apply"><button class="admin-btn admin-btn--primary" type="submit">下载并安装更新</button></form>';
         }
