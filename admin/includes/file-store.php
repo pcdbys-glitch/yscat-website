@@ -223,7 +223,7 @@ function yscat_search_block_match_detail(string $query, array $settings): ?array
                         'term'=>$term,
                         'category'=>is_string($rule['category'] ?? null) ? $rule['category'] : 'other',
                         'label'=>is_string($rule['label'] ?? null) ? $rule['label'] : '其他',
-                        'severity'=>in_array(($rule['severity'] ?? ''), ['low','medium','high','critical'], true) ? $rule['severity'] : 'medium',
+                        'severity'=>$severity,
                         'mode'=>$mode
                     ];
                 }
@@ -232,12 +232,24 @@ function yscat_search_block_match_detail(string $query, array $settings): ?array
     }
     $disabledCategories = yscat_store_get('security_disabled_categories', []);
     if (!is_array($disabledCategories)) $disabledCategories = [];
+    // Exact-query allowlisting is limited to low/medium rules. Legacy keywords
+    // and high/critical matches are never bypassed by this list.
+    $allowlist = yscat_store_get('security_search_allowlist', []);
+    if (!is_array($allowlist)) $allowlist = [];
+    $allowlistSet = [];
+    foreach ($allowlist as $allowedTerm) {
+        if (!is_string($allowedTerm)) continue;
+        $allowedNormalized = yscat_search_block_normalize($allowedTerm);
+        if ($allowedNormalized !== '') $allowlistSet[$allowedNormalized] = true;
+    }
+    $allowlisted = isset($allowlistSet[$normalized]);
     foreach ($rules as $rule) {
         if (in_array($rule['category'], $disabledCategories, true)) continue;
         $matched = $rule['mode'] === 'exact'
             ? hash_equals($rule['term'], $normalized)
             : mb_strpos($normalized, $rule['term'], 0, 'UTF-8') !== false;
         if ($matched) {
+            if ($allowlisted && !in_array($rule['severity'], ['high','critical'], true)) continue;
             return ['source'=>'builtin','term'=>$rule['term'],'category'=>$rule['category'],'label'=>$rule['label'],'severity'=>$rule['severity'],'mode'=>$rule['mode']];
         }
     }
@@ -256,6 +268,8 @@ function yscat_search_block_match_detail(string $query, array $settings): ?array
                 ? hash_equals($term, $normalized)
                 : mb_strpos($normalized, $term, 0, 'UTF-8') !== false;
             if ($matched) {
+                $severity = in_array(($rule['severity'] ?? ''), ['low','medium','high','critical'], true) ? $rule['severity'] : 'medium';
+                if ($allowlisted && !in_array($severity, ['high','critical'], true)) continue;
                 return [
                     'source'=>'custom_rule',
                     'term'=>$term,
