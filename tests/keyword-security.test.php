@@ -37,8 +37,16 @@ yscat_store_set('security_custom_rules', [
     'test-rule'=>['term'=>'管理员自定义风控词','category'=>'other','label'=>'测试规则','severity'=>'high','mode'=>'contains','enabled'=>true]
 ]);
 $customDetail = yscat_search_block_match_detail('这是管理员自定义风控词测试', $settings);
-yscat_store_set('security_custom_rules', []);
 if (!is_array($customDetail) || ($customDetail['source'] ?? '') !== 'custom_rule') exit(5);
+yscat_store_set('security_disabled_categories', ['other']);
+if (yscat_search_block_match('这是管理员自定义风控词测试', $settings)) exit(11);
+yscat_store_set('security_disabled_categories', []);
+yscat_store_set('security_custom_rules', [
+    'exact-rule'=>['term'=>'完整匹配测试词','category'=>'other','label'=>'测试规则','severity'=>'medium','mode'=>'exact','enabled'=>true]
+]);
+if (yscat_search_block_match('前缀完整匹配测试词后缀', $settings)) exit(12);
+if (!yscat_search_block_match('完整匹配测试词', $settings)) exit(13);
+yscat_store_set('security_custom_rules', []);
 $libraryPath = dirname(__DIR__) . '/security/keyword-rules.json';
 $library = json_decode((string)file_get_contents($libraryPath), true);
 if (!is_array($library) || !is_array($library['rules'] ?? null) || count($library['rules']) < 1000) exit(6);
