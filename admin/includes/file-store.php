@@ -191,13 +191,13 @@ function yscat_search_block_match_detail(string $query, array $settings): ?array
             if ($word !== '') $index[$word] = true;
         }
     }
-    $length = mb_strlen($normalized, 'UTF-8');
-    for ($start = 0; $start < $length; $start++) {
-        for ($size = 1; $size <= $length - $start; $size++) {
-            $part = mb_substr($normalized, $start, $size, 'UTF-8');
-            if (isset($index[$part])) {
-                return ['source'=>'custom','term'=>$part,'category'=>'custom','severity'=>'high','mode'=>'contains'];
-            }
+    // A direct substring scan is linear in the query length per keyword
+    // and avoids generating every possible substring (quadratic work).
+    foreach ($index as $word => $enabled) {
+        if (!$enabled || !is_string($word) || $word === '') continue;
+        $term = yscat_search_block_normalize($word);
+        if ($term !== '' && mb_strpos($normalized, $term, 0, 'UTF-8') !== false) {
+            return ['source'=>'custom','term'=>$term,'category'=>'custom','severity'=>'high','mode'=>'contains'];
         }
     }
 
