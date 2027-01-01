@@ -167,10 +167,13 @@ function yscat_search_block_normalize(string $value): string {
     $value = mb_strtolower(strtr($value, ['．'=>'.','。'=>'.','｡'=>'.','：'=>':','／'=>'/','？'=>'?','＃'=>'#','＠'=>'@']), 'UTF-8');
     return preg_replace('/[\s\p{C}\p{Z}]+/u', '', $value) ?? '';
 }
-function yscat_search_block_match(string $query, array $settings): bool {
+/** Return the first matching rule, preserving the legacy custom-keyword behavior. */
+function yscat_search_block_match_detail(string $query, array $settings): ?array {
     $normalized = yscat_search_block_normalize($query);
-    // A normalized hash index turns substring checks into at most 465 hash lookups
-    // for the maximum 30-character search query, independent of blacklist size.
+    if ($normalized === '') return null;
+
+    // Existing administrator-imported keywords remain active and retain their
+    // previous substring semantics for backward compatibility.
     $index = $settings['blockedKeywordIndex'] ?? null;
     if (!is_array($index)) {
         $index = [];
@@ -184,11 +187,55 @@ function yscat_search_block_match(string $query, array $settings): bool {
     for ($start = 0; $start < $length; $start++) {
         for ($size = 1; $size <= $length - $start; $size++) {
             $part = mb_substr($normalized, $start, $size, 'UTF-8');
-            if (isset($index[$part])) return true;
+            if (isset($index[$part])) {
+                return ['source'=>'custom','term'=>$part,'category'=>'custom','severity'=>'high','mode'=>'contains'];
+            }
         }
     }
+
+    // Bundled rules are read once per PHP worker. The JSON file is data-only;
+    // invalid or missing files fail closed only for this optional rule source.
+    static $rules = null;
+    if ($rules === null) {
+        $rules = [];
+        $path = dirname(__DIR__, 2) . '/security/keyword-rules.json';
+        if (is_file($path) && is_readable($path)) {
+            $raw = @file_get_contents($path);
+            $payload = is_string($raw) ? json_decode($raw, true) : null;
+            if (is_array($payload) && is_array($payload['rules'] ?? null)) {
+                foreach ($payload['rules'] as $rule) {
+                    if (!is_array($rule) || empty($rule['enabled']) || !is_string($rule['term'] ?? null)) continue;
+                    $term = yscat_search_block_normalize($rule['term']);
+                    if (mb_strlen($term, 'UTF-8') < 3) continue;
+                    $mode = ($rule['mode'] ?? 'contains') === 'exact' ? 'exact' : 'contains';
+                    $rules[] = [
+                        'term'=>$term,
+                        'category'=>is_string($rule['category'] ?? null) ? $rule['category'] : 'other',
+                        'label'=>is_string($rule['label'] ?? null) ? $rule['label'] : '其他',
+                        'severity'=>in_array(($rule['severity'] ?? ''), ['low','medium','high','critical'], true) ? $rule['severity'] : 'medium',
+                        'mode'=>$mode
+                    ];
+                }
+            }
+        }
+    }
+    foreach ($rules as $rule) {
+        $matched = $rule['mode'] === 'exact'
+            ? hash_equals($rule['term'], $normalized)
+            : mb_strpos($normalized, $rule['term'], 0, 'UTF-8') !== false;
+        if ($matched) {
+            return ['source'=>'builtin','term'=>$rule['term'],'category'=>$rule['category'],'label'=>$rule['label'],'severity'=>$rule['severity'],'mode'=>$rule['mode']];
+        }
+    }
+    return null;
+}
+
+function yscat_search_block_match(string $query, array $settings): bool {
+    if (yscat_search_block_match_detail($query, $settings) !== null) return true;
+    $normalized = yscat_search_block_normalize($query);
     if (!empty($settings['blockDomains'])) {
-        return preg_match('/(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+(?:xn--[a-z0-9-]{2,59}|[a-z]{2,63})(?![a-z0-9-])/iu', $normalized) === 1 || preg_match('/(?<![0-9])(?:[0-9]{1,3}\.){3}[0-9]{1,3}(?![0-9])/u', $normalized) === 1;
+        return preg_match('/(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+(?:xn--[a-z0-9-]{2,59}|[a-z]{2,63})(?![a-z0-9-])/iu', $normalized) === 1
+            || preg_match('/(?<![0-9])(?:[0-9]{1,3}\\.){3}[0-9]{1,3}(?![0-9])/u', $normalized) === 1;
     }
     return false;
 }
