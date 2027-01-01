@@ -30,6 +30,13 @@ foreach ($cases as $query=>$expected) {
 }
 $detail = yscat_search_block_match_detail('网络赌博平台', $settings);
 if (!is_array($detail) || ($detail['category'] ?? '') !== 'gambling' || ($detail['source'] ?? '') !== 'builtin') exit(2);
+yscat_store_set('security_legacy_keywords', ['旧版迁移关键词']);
+$legacyDetail = yscat_search_block_match_detail('这是旧版迁移关键词测试', $settings);
+if (!is_array($legacyDetail) || ($legacyDetail['source'] ?? '') !== 'legacy' || ($legacyDetail['category'] ?? '') !== 'legacy') exit(17);
+yscat_store_set('security_disabled_categories', ['legacy']);
+if (yscat_search_block_match('这是旧版迁移关键词测试', $settings)) exit(18);
+yscat_store_set('security_disabled_categories', []);
+yscat_store_set('security_legacy_keywords', []);
 $custom = ['blockedKeywords'=>['自定义拦截词'], 'blockedKeywordIndex'=>['自定义拦截词'=>true], 'blockDomains'=>false];
 if (!yscat_search_block_match('这是自定义拦截词测试', $custom)) exit(3);
 if (yscat_search_block_match('庆余年', ['blockedKeywords'=>[], 'blockedKeywordIndex'=>[], 'blockDomains'=>false])) exit(4);
