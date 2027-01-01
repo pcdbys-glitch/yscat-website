@@ -6,6 +6,12 @@ $settings = ['blockedKeywords'=>[], 'blockedKeywordIndex'=>[], 'blockDomains'=>t
 $cases = [
     '网络赌博平台' => true,
     '博彩 推广' => true,
+    '未成年色情内容' => true,
+    'K粉出售' => true,
+    '院线电影枪版资源' => true,
+    'HTTP慢速攻击脚本' => true,
+    'Selenium批量爬虫' => true,
+    'or 1=1' => true,
     'union select' => true,
     'union/**/select' => true,
     'select/* injected comment */from' => true,
@@ -35,7 +41,7 @@ yscat_store_set('security_custom_rules', []);
 if (!is_array($customDetail) || ($customDetail['source'] ?? '') !== 'custom_rule') exit(5);
 $libraryPath = dirname(__DIR__) . '/security/keyword-rules.json';
 $library = json_decode((string)file_get_contents($libraryPath), true);
-if (!is_array($library) || !is_array($library['rules'] ?? null) || count($library['rules']) < 700) exit(6);
+if (!is_array($library) || !is_array($library['rules'] ?? null) || count($library['rules']) < 1000) exit(6);
 $seen = [];
 foreach ($library['rules'] as $rule) {
     if (!is_array($rule) || !is_string($rule['term'] ?? null) || !is_string($rule['category'] ?? null)) exit(7);
