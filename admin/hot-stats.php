@@ -67,7 +67,7 @@ layout('热播数据管理', function () use ($error,$actions,$query,$active,$he
     echo '<p class="admin-intro">热播排行使用 UTC 自然日最近15天的有效点击。重置热度保留累计点击，删除统计同时清除累计点击；两者都不删除影片目录。</p>';
     echo '<p>当前有热度的影片：'.$active.'　近15天总点击：'.$heat.'</p>';
     echo '<p><a href="movies.php">返回影片目录</a></p>';
-    echo '<form method="get" class="admin-form"><label class="admin-field">影片 ID 或名称<input name="q" maxlength="100" value="'.esc($query).'"></label><button class="admin-btn">搜索</button></form>';
+    echo '<form method="get" class="admin-inline-form admin-filter-form"><label class="admin-field">影片 ID 或名称<input name="q" maxlength="100" value="'.esc($query).'"></label><button class="admin-btn">搜索</button></form>';
     foreach (['recent_all','all_all'] as $action) {
         echo '<form method="post" class="admin-inline-form" onsubmit="return confirm(\'确认'.$actions[$action].'？此操作不可撤销。\')">';
         hiddenToken();
