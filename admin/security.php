@@ -82,7 +82,7 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
   $normalized=yscat_search_block_normalize($term);
   $allowlist=yscat_store_get('security_search_allowlist',[]);
   if(!is_array($allowlist))$allowlist=[];
-  if(mb_strlen($term,'UTF-8')<3||mb_strlen($term,'UTF-8')>80)$error='白名单词长度必须为 3 至 80 个字符。';
+  if(mb_strlen($term,'UTF-8')<3||mb_strlen($term,'UTF-8')>80||$normalized==='')$error='白名单词长度必须为 3 至 80 个有效字符。';
   elseif(count($allowlist)>=200)$error='误判白名单最多 200 条。';
   else{
    foreach($allowlist as $existing)if(is_string($existing)&&yscat_search_block_normalize($existing)===$normalized){$error='这条白名单词已经存在。';break;}
