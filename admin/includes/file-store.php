@@ -164,8 +164,16 @@ function yscat_store_install(string $username, string $hash): bool {
 
 /** Normalize blocked search terms without storing user queries. */
 function yscat_search_block_normalize(string $value): string {
+    // Decode common transport/entity obfuscation a bounded number of times.
+    for ($i = 0; $i < 2; $i++) {
+        $decoded = rawurldecode($value);
+        if ($decoded === $value) break;
+        $value = $decoded;
+    }
+    $value = html_entity_decode($value, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    if (function_exists('mb_convert_kana')) $value = mb_convert_kana($value, 'as', 'UTF-8');
     $value = mb_strtolower(strtr($value, ['．'=>'.','。'=>'.','｡'=>'.','：'=>':','／'=>'/','？'=>'?','＃'=>'#','＠'=>'@']), 'UTF-8');
-    return preg_replace('/[\s\p{C}\p{Z}]+/u', '', $value) ?? '';
+    return preg_replace('/[\\s\\p{C}\\p{Z}]+/u', '', $value) ?? '';
 }
 /** Return the first matching rule, preserving the legacy custom-keyword behavior. */
 function yscat_search_block_match_detail(string $query, array $settings): ?array {
