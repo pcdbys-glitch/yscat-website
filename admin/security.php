@@ -98,9 +98,10 @@ foreach($logs as $entry){
 uasort($ipRisk,static function($a,$b){return $b['count']<=>$a['count'];});
 $ipRisk=array_slice($ipRisk,0,20,true);
 $logs=array_slice(array_reverse($logs),0,100);
-layout('安全中心',function()use($stats,$logs,$legacy,$custom,$builtin,$categories,$disabledCategories,$ipRisk,$error){
+layout('安全中心',function()use($stats,$logs,$legacy,$legacyKeywords,$custom,$builtin,$categories,$disabledCategories,$ipRisk,$error){
  $enabled=count(array_filter($builtin,static function($r)use($disabledCategories){return is_array($r)&&!empty($r['enabled'])&&!in_array((string)($r['category']??''),$disabledCategories,true); }));
- $enabledCustom=count(array_filter($custom,static function($r){return is_array($r)&&!empty($r['enabled']);}));
+ $enabledCustom=count(array_filter($custom,static function($r)use($disabledCategories){return is_array($r)&&!empty($r['enabled'])&&!in_array((string)($r['category']??'custom'),$disabledCategories,true);}));
+ $legacyKeywords=is_array($legacy['blockedKeywords']??null)?$legacy['blockedKeywords']:[];
  notice($error);
  if(isset($_GET['saved']))echo '<p>规则已添加。</p>';
  if(isset($_GET['deleted']))echo '<p>规则已删除。</p>';
@@ -109,7 +110,7 @@ layout('安全中心',function()use($stats,$logs,$legacy,$custom,$builtin,$categ
  if(isset($_GET['categoryChanged']))echo '<p>分类状态已更新。</p>';
  if(isset($_GET['imported']))echo '<p>导入完成：新增 '.number_format((int)$_GET['imported']).' 条，跳过或无效 '.number_format((int)($_GET['invalid']??0)).' 条。</p>';
  echo '<p class="admin-intro">默认规则随网站更新；管理员自定义规则保存在网站数据中，不会被更新包覆盖。</p>';
- echo '<div class="admin-grid"><div class="admin-stat"><span>默认规则</span><strong>'.number_format($enabled).'</strong></div><div class="admin-stat"><span>旧版自定义词</span><strong>'.number_format(count($legacy['blockedKeywords']??[])).'</strong></div><div class="admin-stat"><span>启用自定义规则</span><strong>'.number_format($enabledCustom).' / '.number_format(count($custom)).'</strong></div><div class="admin-stat"><span>累计拦截</span><strong>'.number_format((int)($stats['total']??0)).'</strong></div></div>';
+ echo '<div class="admin-grid"><div class="admin-stat"><span>默认规则</span><strong>'.number_format($enabled).'</strong></div><div class="admin-stat"><span>旧版自定义词</span><strong>'.number_format(count($legacyKeywords)).'</strong></div><div class="admin-stat"><span>启用自定义规则</span><strong>'.number_format($enabledCustom).' / '.number_format(count($custom)).'</strong></div><div class="admin-stat"><span>累计拦截</span><strong>'.number_format((int)($stats['total']??0)).'</strong></div></div>';
  echo '<div class="admin-section-title">分类规则开关</div>';
  foreach($categories as $key=>$label){
   $on=!in_array($key,$disabledCategories,true);
