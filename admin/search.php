@@ -207,9 +207,9 @@ layout('搜索服务', function () use ($settings, $error, $testResult) {
     echo '<div class="admin-section-title">关键词黑名单</div>';
     $blacklistItems = is_array($settings['blockedKeywords'] ?? null) ? $settings['blockedKeywords'] : [];
     $blacklistCount = count($blacklistItems);
-    echo '<div class="admin-blacklist-summary" style="display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;margin:14px 0 18px;padding:18px 20px;border:1px solid #dbe3ed;border-radius:12px;background:#f8fafc">';
-    echo '<div><div style="font-size:13px;color:#64748b;margin-bottom:5px">当前黑名单关键词</div><div style="font-size:30px;line-height:1.2;font-weight:750;color:#0f172a">'.number_format($blacklistCount).'<span style="font-size:14px;font-weight:500;color:#64748b;margin-left:6px">条</span></div></div>';
-    echo '<div style="font-size:13px;color:#64748b;text-align:right">上限 50,000 条<br>TXT 文件每行一条</div>';
+    echo '<div class="admin-blacklist-summary">';
+    echo '<div class="admin-blacklist-count"><span>当前黑名单关键词</span><strong>'.number_format($blacklistCount).'<small>条</small></strong></div>';
+    echo '<div class="admin-blacklist-note">上限 50,000 条<br>TXT 文件每行一条</div>';
     echo '</div>';
     echo '<p class="admin-hint">上方数字为当前已保存的黑名单数量；导入成功后会立即更新，清空后显示为 0。</p>';
     echo '<label class="admin-check"><input type="checkbox" name="blockDomains" value="1"'.(!empty($settings['blockDomains'])?' checked':'').'> 自动拦截域名、网址及 IPv4 地址</label>';
