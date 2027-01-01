@@ -25,4 +25,10 @@ if (!is_array($detail) || ($detail['category'] ?? '') !== 'gambling' || ($detail
 $custom = ['blockedKeywords'=>['自定义拦截词'], 'blockedKeywordIndex'=>['自定义拦截词'=>true], 'blockDomains'=>false];
 if (!yscat_search_block_match('这是自定义拦截词测试', $custom)) exit(3);
 if (yscat_search_block_match('庆余年', ['blockedKeywords'=>[], 'blockedKeywordIndex'=>[], 'blockDomains'=>false])) exit(4);
+yscat_store_set('security_custom_rules', [
+    'test-rule'=>['term'=>'管理员自定义风控词','category'=>'other','label'=>'测试规则','severity'=>'high','mode'=>'contains','enabled'=>true]
+]);
+$customDetail = yscat_search_block_match_detail('这是管理员自定义风控词测试', $settings);
+yscat_store_set('security_custom_rules', []);
+if (!is_array($customDetail) || ($customDetail['source'] ?? '') !== 'custom_rule') exit(5);
 echo "Keyword security rules OK\n";
