@@ -64,6 +64,9 @@ jobs:
           # Public search must work before an admin account is installed or logged in.
           curl -fsS -H 'Content-Type: application/json' --data '{"q":"测试影片","captcha":{}}' 'http://127.0.0.1:8099/api/index.php?route=search' > "$RUNNER_TEMP/anonymous-search.json"
           php -r '$v=json_decode(file_get_contents($argv[1]),true); if (($v["items"][0]["id"] ?? null) !== "123" || ($v["items"][0]["pic"] ?? null) !== "http://127.0.0.1:8100/upload/vod/poster.jpg") exit(1);' "$RUNNER_TEMP/anonymous-search.json"
+          blocked_code=$(curl -sS -o "$RUNNER_TEMP/blocked-search.json" -w '%{http_code}' -H 'Content-Type: application/json' --data '{"q":"博彩推广","captcha":{}}' 'http://127.0.0.1:8099/api/index.php?route=search')
+          test "$blocked_code" = 403
+          php -r 'require "admin/includes/file-store.php"; $logs=yscat_store_get("security_block_logs",[]); if (!is_array($logs) || count($logs)!==1 || ($logs[0]["category"]??"")!=="gambling") exit(1);'
           curl -fsS -c "$RUNNER_TEMP/cookies" 'http://127.0.0.1:8099/api/index.php?route=session' > "$RUNNER_TEMP/session.json"
           token=$(php -r '$v=json_decode(file_get_contents($argv[1]),true); echo $v["csrf"];' "$RUNNER_TEMP/session.json")
           curl -fsS -b "$RUNNER_TEMP/cookies" -c "$RUNNER_TEMP/cookies" -H "X-CSRF-Token: $token" -H 'Content-Type: application/json' --data '{"username":"test-admin","password":"test-password"}' 'http://127.0.0.1:8099/api/index.php?route=login' > "$RUNNER_TEMP/login.json"
