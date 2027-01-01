@@ -98,7 +98,7 @@ foreach($logs as $entry){
 uasort($ipRisk,static function($a,$b){return $b['count']<=>$a['count'];});
 $ipRisk=array_slice($ipRisk,0,20,true);
 $logs=array_slice(array_reverse($logs),0,100);
-layout('安全中心',function()use($stats,$logs,$legacy,$legacyKeywords,$custom,$builtin,$categories,$disabledCategories,$ipRisk,$error){
+layout('安全中心',function()use($stats,$logs,$legacy,$custom,$builtin,$categories,$disabledCategories,$ipRisk,$error){
  $enabled=count(array_filter($builtin,static function($r)use($disabledCategories){return is_array($r)&&!empty($r['enabled'])&&!in_array((string)($r['category']??''),$disabledCategories,true); }));
  $enabledCustom=count(array_filter($custom,static function($r)use($disabledCategories){return is_array($r)&&!empty($r['enabled'])&&!in_array((string)($r['category']??'custom'),$disabledCategories,true);}));
  $legacyKeywords=is_array($legacy['blockedKeywords']??null)?$legacy['blockedKeywords']:[];
