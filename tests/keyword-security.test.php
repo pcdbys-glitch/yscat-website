@@ -47,6 +47,11 @@ yscat_store_set('security_custom_rules', [
 if (yscat_search_block_match('前缀完整匹配测试词后缀', $settings)) exit(12);
 if (!yscat_search_block_match('完整匹配测试词', $settings)) exit(13);
 yscat_store_set('security_custom_rules', []);
+yscat_store_set('security_search_allowlist', ['色情资源','网络赌博平台']);
+if (yscat_search_block_match('色情资源', $settings)) exit(14);
+if (!yscat_search_block_match('这是色情资源分享', $settings)) exit(15);
+if (!yscat_search_block_match('网络赌博平台', $settings)) exit(16);
+yscat_store_set('security_search_allowlist', []);
 $libraryPath = dirname(__DIR__) . '/security/keyword-rules.json';
 $library = json_decode((string)file_get_contents($libraryPath), true);
 if (!is_array($library) || !is_array($library['rules'] ?? null) || count($library['rules']) < 1000) exit(6);
