@@ -193,6 +193,6 @@ layout('安全中心',function()use($stats,$logs,$legacy,$custom,$builtin,$categ
  if(!$logs)echo '<p class="admin-hint">尚无命中记录。最多保留 500 条，IP 只保存 SHA-256 摘要。</p>';
  else{echo '<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>时间</th><th>关键词</th><th>分类</th><th>风险</th><th>规则</th><th>IP 摘要</th></tr></thead><tbody>';
  foreach($logs as $r){if(!is_array($r))continue;$t=(int)($r['time']??0);$k=(string)($r['category']??'other');echo '<tr><td>'.esc($t?date('Y-m-d H:i:s',$t):'-').'</td><td>'.esc((string)($r['keyword']??'')).'</td><td>'.esc($categories[$k]??$k).'</td><td>'.esc((string)($r['severity']??'medium')).'</td><td>'.esc((string)($r['term']??'')).'</td><td>'.esc(substr((string)($r['ip_hash']??''),0,12)).'</td></tr>';}
- echo '</tbody></table></div><form method="post" style="margin-top:12px">';hiddenToken();echo '<input type="hidden" name="action" value="clearLogs"><button class="admin-btn" type="submit">清空拦截日志</button></form>';}
+ echo '</tbody></table></div><form method="post" class="admin-inline-form">';hiddenToken();echo '<input type="hidden" name="action" value="clearLogs"><button class="admin-btn" type="submit">清空拦截日志</button></form>';}
  echo '<p><a class="admin-btn" href="search.php">管理旧版关键词导入</a> <a class="admin-btn" href="limits.php">管理接口限流</a></p>';
 },true);
