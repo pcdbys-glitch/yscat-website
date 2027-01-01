@@ -195,7 +195,7 @@ layout('系统在线更新',function() use ($release,$error,$history,$checked) {
     notice($error);
     if (isset($_GET['updated'])) echo '<p class="admin-success">更新已完成。请刷新前台页面检查网站运行情况。</p>';
     echo '<div class="admin-subsection"><h2>版本信息</h2><p>当前版本：<strong>'.esc($current).'</strong></p>';
-    echo '<form method="post" style="margin:12px 0 18px">';
+    echo '<form method="post" class="admin-inline-form">';
     hiddenToken();
     echo '<input type="hidden" name="action" value="check"><button class="admin-btn" type="submit">手动检测更新</button></form>';
     if ($checked && $release) {
