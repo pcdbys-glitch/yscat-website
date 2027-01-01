@@ -78,7 +78,7 @@ layout('热播数据管理', function () use ($error,$actions,$query,$active,$he
     foreach (array_slice($rows,($page-1)*50,50) as $row) {
         echo '<tr><td><a href="movies.php?id='.rawurlencode($row['id']).'">'.esc($row['title'] ?: $row['id']).'</a></td><td>'.$row['recent'].'</td><td>'.$row['total'].'</td><td>'.($row['last'] ? esc(gmdate('Y-m-d H:i',$row['last'])) : '—').'</td><td>';
         foreach (['recent','all'] as $action) {
-            echo '<form method="post" class="admin-inline-form" onsubmit="return confirm(\'确认'.$actions[$action].'？\')">';
+            echo '<form method="post" class="admin-table-action-form" onsubmit="return confirm(\'确认'.$actions[$action].'？\')">';
             hiddenToken();
             echo '<input type="hidden" name="action" value="'.$action.'"><input type="hidden" name="id" value="'.esc($row['id']).'"><button class="admin-btn">'.$actions[$action].'</button></form>';
         }
