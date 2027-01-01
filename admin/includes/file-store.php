@@ -12,19 +12,33 @@ function yscat_store_paths(): array {
     if ($cachedPaths !== null) return $cachedPaths;
     $dir = dirname(__DIR__, 2) . '/storage/data';
     if (!is_dir($dir) && !@mkdir($dir, 0700, true) && !is_dir($dir)) {
-        throw new RuntimeException('Cannot create storage/data directory');
+        throw new RuntimeException('无法自动创建 storage/data。请在主机面板的文件管理中创建该目录，并将目录所有者设置为网站 PHP 运行用户。');
     }
-    // Probe the real PHP-FPM write path instead of relying on is_writable(),
-    // which can be inaccurate with ACLs and cached stat results.
+    // Existing deployments may have extracted this directory with restrictive
+    // permissions. Try a safe owner-only permission repair before failing.
     clearstatcache(true, $dir);
+    if (!is_writable($dir)) {
+        @chmod($dir, 0700);
+        clearstatcache(true, $dir);
+    }
+    // Probe the real PHP-FPM write path; is_writable alone can be misleading.
     $probe = @tempnam($dir, '.write-check-');
     if ($probe === false || realpath(dirname($probe)) !== realpath($dir)) {
         if ($probe !== false) @unlink($probe);
-        throw new RuntimeException('PHP cannot create files in storage/data; check the directory owner and write permission');
+        throw new RuntimeException('PHP 无法写入 storage/data。通常是目录所有者与 PHP 运行用户不一致，或主机权限/ACL 限制；请在宝塔文件管理中调整 storage 目录权限和所有者。');
     }
     @unlink($probe);
     $cachedPaths = [$dir . '/state.php', $dir . '/state.lock'];
     return $cachedPaths;
+}
+/** Report storage readiness without allowing a permission error to crash public pages. */
+function yscat_store_status(): array {
+    try {
+        yscat_store_paths();
+        return ['ok'=>true, 'path'=>dirname(__DIR__, 2) . '/storage/data', 'message'=>''];
+    } catch (Throwable $e) {
+        return ['ok'=>false, 'path'=>dirname(__DIR__, 2) . '/storage/data', 'message'=>$e->getMessage()];
+    }
 }
 function yscat_store_read_unlocked(string $file): array {
     if (!is_file($file)) return [];
@@ -56,9 +70,17 @@ function yscat_store_update(callable $callback) {
     }
 }
 function yscat_store_get(string $key, $default = null) {
-    [$file, $lockFile] = yscat_store_paths();
-    $lock = @fopen($lockFile, 'c');
-    if (!$lock) throw new RuntimeException('Cannot open storage lock');
+    try {
+        [$file, $lockFile] = yscat_store_paths();
+        $lock = @fopen($lockFile, 'c');
+        if (!$lock) throw new RuntimeException('Cannot open storage lock');
+    } catch (Throwable $e) {
+        // Public read-only pages should still render with safe defaults when
+        // optional persisted settings are temporarily unavailable.
+        static $reported = false;
+        if (!$reported) { error_log('yscat storage read unavailable: ' . $e->getMessage()); $reported = true; }
+        return $default;
+    }
     try {
         if (!flock($lock, LOCK_SH)) throw new RuntimeException('Cannot lock storage');
         $state = yscat_store_read_unlocked($file);
