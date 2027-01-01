@@ -1,13 +1,64 @@
 <?php
 require __DIR__.'/includes/bootstrap.php';
 requireAdmin();
-$categories=['adult'=>'色情及非法成人引流','gambling'=>'赌博博彩','fraud'=>'诈骗及洗钱','drugs'=>'毒品及违禁交易','finance'=>'非法金融','spam'=>'垃圾广告引流','seo'=>'SEO作弊及站群','abuse'=>'恶意刷词与接口滥用','piracy'=>'影视资源非法交易','injection'=>'网络攻击特征','bot'=>'自动化滥用','other'=>'其他违法交易'];
+$categories=['legacy'=>'旧版自定义关键词','adult'=>'色情及非法成人引流','gambling'=>'赌博博彩','fraud'=>'诈骗及洗钱','drugs'=>'毒品及违禁交易','finance'=>'非法金融','spam'=>'垃圾广告引流','seo'=>'SEO作弊及站群','abuse'=>'恶意刷词与接口滥用','piracy'=>'影视资源非法交易','injection'=>'网络攻击特征','bot'=>'自动化滥用','other'=>'其他违法交易'];
 $error='';
+// One-time, lossless migration of the old Search Service TXT list into the
+// Security Center store. Keep the old matcher fallback for older app workers.
+try {
+ yscat_store_update(static function (&$state): void {
+  $search=is_array($state['search']??null)?$state['search']:[];
+  $old=is_array($search['blockedKeywords']??null)?$search['blockedKeywords']:[];
+  $current=is_array($state['security_legacy_keywords']??null)?$state['security_legacy_keywords']:[];
+  $seen=[];$merged=[];
+  foreach(array_merge($current,$old) as $word){
+   if(!is_string($word))continue;
+   $word=trim($word);$key=yscat_search_block_normalize($word);
+   if($key===''||isset($seen[$key]))continue;
+   $seen[$key]=true;$merged[]=$word;
+  }
+  if($old || !array_key_exists('security_legacy_keywords',$state)){
+   $state['security_legacy_keywords']=$merged;
+   $search['blockedKeywords']=[];
+   $search['blockedKeywordIndex']=[];
+   $state['search']=$search;
+   $state['security_legacy_migrated_at']=time();
+  }
+ });
+} catch(Throwable $migrationError) {
+ error_log('yscat legacy blacklist migration: '.$migrationError->getMessage());
+ $error='旧版关键词迁移暂时无法保存，请检查存储权限；原有拦截兼容逻辑仍保留。';
+}
 if ($_SERVER['REQUEST_METHOD']==='POST') {
  checkCsrf();
  $action=is_string($_POST['action']??null)?$_POST['action']:'';
  $rules=yscat_store_get('security_custom_rules',[]); if(!is_array($rules))$rules=[];
- if($action==='addRule'){
+ if($action==='importLegacyTxt'){
+  $upload=$_FILES['legacyFile']??null;
+  if(!is_array($upload)||($upload['error']??UPLOAD_ERR_NO_FILE)!==UPLOAD_ERR_OK||!is_uploaded_file($upload['tmp_name']??''))$error='请选择 UTF-8 TXT 文件并确认上传成功。';
+  elseif(($upload['size']??0)>5242880)$error='TXT 文件不能超过 5 MB。';
+  else{
+   $raw=@file_get_contents($upload['tmp_name']);
+   if(!is_string($raw)||preg_match('//u',$raw)!==1)$error='文件必须使用 UTF-8 编码。';
+   else{
+    $lines=preg_split('/\\R/u',$raw)?:[];$incoming=[];$invalid=0;
+    foreach($lines as $line){$word=trim($line);if($word===''||strpos($word,'#')===0)continue;if(mb_strlen($word,'UTF-8')>100){$invalid++;continue;}$key=yscat_search_block_normalize($word);if($key!=='')$incoming[$key]=$word;}
+    if($invalid>0)$error='文件中有 '.$invalid.' 条超过 100 个字符，未修改原词库。';
+    elseif(count($incoming)>50000)$error='最多支持 50,000 条有效关键词，未修改原词库。';
+    else{
+     $mode=is_string($_POST['legacy_mode']??null)?$_POST['legacy_mode']:'replace';
+     $existing=yscat_store_get('security_legacy_keywords',[]);if(!is_array($existing))$existing=[];
+     $merged=[];if($mode==='append'){foreach($existing as $word){if(!is_string($word))continue;$key=yscat_search_block_normalize($word);if($key!=='')$merged[$key]=$word;}}
+     foreach($incoming as $key=>$word)$merged[$key]=$word;
+     if(count($merged)>50000)$error='合并后超过 50,000 条上限，原词库未变更。';
+     else{yscat_store_set('security_legacy_keywords',array_values($merged));go('security.php?legacyImported='.count($incoming).'&legacyTotal='.count($merged));}
+    }
+   }
+  }
+ }elseif($action==='clearLegacy'){
+  yscat_store_set('security_legacy_keywords',[]);
+  go('security.php?legacyCleared=1');
+ }elseif($action==='addRule'){
   $term=is_string($_POST['term']??null)?trim($_POST['term']):'';
   $cat=is_string($_POST['category']??null)?$_POST['category']:'other';
   $severity=is_string($_POST['severity']??null)?$_POST['severity']:'medium';
@@ -113,7 +164,7 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
 }
 $stats=yscat_store_get('security_block_stats',[]);if(!is_array($stats))$stats=[];
 $logs=yscat_store_get('security_block_logs',[]);if(!is_array($logs))$logs=[];
-$legacy=yscat_store_get('search',[]);if(!is_array($legacy))$legacy=[];
+$legacyKeywords=yscat_store_get('security_legacy_keywords',[]);if(!is_array($legacyKeywords))$legacyKeywords=[];
 $custom=yscat_store_get('security_custom_rules',[]);if(!is_array($custom))$custom=[];
 $disabledCategories=yscat_store_get('security_disabled_categories',[]);if(!is_array($disabledCategories))$disabledCategories=[];
 $allowlist=yscat_store_get('security_search_allowlist',[]);if(!is_array($allowlist))$allowlist=[];
@@ -132,10 +183,9 @@ foreach($logs as $entry){
 uasort($ipRisk,static function($a,$b){return $b['count']<=>$a['count'];});
 $ipRisk=array_slice($ipRisk,0,20,true);
 $logs=array_slice(array_reverse($logs),0,100);
-layout('安全中心',function()use($stats,$logs,$legacy,$custom,$builtin,$categories,$disabledCategories,$allowlist,$ipRisk,$error){
+layout('安全中心',function()use($stats,$logs,$legacyKeywords,$custom,$builtin,$categories,$disabledCategories,$allowlist,$ipRisk,$error){
  $enabled=count(array_filter($builtin,static function($r)use($disabledCategories){return is_array($r)&&!empty($r['enabled'])&&!in_array((string)($r['category']??''),$disabledCategories,true); }));
  $enabledCustom=count(array_filter($custom,static function($r)use($disabledCategories){return is_array($r)&&!empty($r['enabled'])&&!in_array((string)($r['category']??'custom'),$disabledCategories,true);}));
- $legacyKeywords=is_array($legacy['blockedKeywords']??null)?$legacy['blockedKeywords']:[];
  notice($error);
  if(isset($_GET['saved']))echo '<p>规则已添加。</p>';
  if(isset($_GET['deleted']))echo '<p>规则已删除。</p>';
@@ -144,11 +194,19 @@ layout('安全中心',function()use($stats,$logs,$legacy,$custom,$builtin,$categ
  if(isset($_GET['categoryChanged']))echo '<p>分类状态已更新。</p>';
  if(isset($_GET['allowSaved']))echo '<p>误判白名单已添加。</p>';
  if(isset($_GET['allowDeleted']))echo '<p>误判白名单已删除。</p>';
- if(isset($_GET['imported']))echo '<p>导入完成：新增 '.number_format((int)$_GET['imported']).' 条，跳过或无效 '.number_format((int)($_GET['invalid']??0)).' 条。</p>';
+ if(isset($_GET['imported']))echo '<p>结构化规则导入完成：新增 '.number_format((int)$_GET['imported']).' 条，跳过或无效 '.number_format((int)($_GET['invalid']??0)).' 条。</p>';
+ if(isset($_GET['legacyImported']))echo '<p>旧版 TXT 关键词导入完成：本次读取 '.number_format((int)$_GET['legacyImported']).' 条，当前共 '.number_format((int)($_GET['legacyTotal']??0)).' 条。</p>';
+ if(isset($_GET['legacyCleared']))echo '<p>旧版关键词库已清空。</p>';
  echo '<p class="admin-intro">默认规则随网站更新；管理员自定义规则保存在网站数据中，不会被更新包覆盖。</p>';
- echo '<nav class="admin-section-nav" aria-label="安全中心内容导航"><a href="#security-categories">分类开关</a><a href="#security-add-rule">添加规则</a><a href="#security-import">导入 / 导出</a><a href="#security-manage">规则管理</a><a href="#security-allowlist">误判白名单</a><a href="#security-category-stats">命中统计</a><a href="#security-ip-stats">IP 摘要</a><a href="#security-logs">拦截日志</a></nav>';
+ echo '<nav class="admin-section-nav" aria-label="安全中心内容导航"><a href="#security-legacy">旧版关键词</a><a href="#security-categories">分类开关</a><a href="#security-add-rule">添加规则</a><a href="#security-import">导入 / 导出</a><a href="#security-manage">规则管理</a><a href="#security-allowlist">误判白名单</a><a href="#security-category-stats">命中统计</a><a href="#security-ip-stats">IP 摘要</a><a href="#security-logs">拦截日志</a></nav>';
  echo '<div class="admin-grid"><div class="admin-stat"><span>默认规则</span><strong>'.number_format($enabled).'</strong></div><div class="admin-stat"><span>旧版自定义词</span><strong>'.number_format(count($legacyKeywords)).'</strong></div><div class="admin-stat"><span>启用自定义规则</span><strong>'.number_format($enabledCustom).' / '.number_format(count($custom)).'</strong></div><div class="admin-stat"><span>累计拦截</span><strong>'.number_format((int)($stats['total']??0)).'</strong></div></div>';
- echo '<div class="admin-section-title" id="security-categories">分类规则开关</div><p class="admin-hint">此处控制内置规则和结构化自定义规则；旧版 TXT 关键词仍由「搜索服务」单独管理，不受这些分类开关影响。</p>';
+ echo '<div class="admin-section-title" id="security-legacy">旧版自定义关键词库</div><p class="admin-hint">旧版 TXT 关键词已迁移到安全中心，保留原有包含匹配、导入替换、清空及服务端拦截功能。可选择追加或替换；停用本分类不会删除词条。</p>';
+ echo '<p class="admin-row"><strong>当前词条</strong><span>'.number_format(count($legacyKeywords)).' / 50,000</span></p>';
+ echo '<form method="post" enctype="multipart/form-data" class="admin-form admin-form--panel">';hiddenToken();echo '<input type="hidden" name="action" value="importLegacyTxt"><label class="admin-field">TXT 关键词文件<input type="file" name="legacyFile" accept=".txt,text/plain" required></label><label class="admin-field">导入方式<select name="legacy_mode"><option value="replace">替换整个旧版词库</option><option value="append">追加并自动去重</option></select></label><p class="admin-hint">UTF-8 编码，每行一个关键词；空行和 # 注释行忽略，最多 50,000 条、单文件 5 MB。</p><button class="admin-btn" type="submit">校验并导入 TXT</button></form>';
+ echo '<p><a class="admin-btn" href="security-legacy-export.php">导出旧版关键词 TXT</a></p>';
+ echo '<form method="post" class="admin-inline-form" onsubmit="return confirm(\'确定清空全部旧版关键词？此操作不可撤销。\')">';hiddenToken();echo '<input type="hidden" name="action" value="clearLegacy"><button class="admin-btn" type="submit">清空旧版关键词</button></form>';
+ if($legacyKeywords){echo '<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>旧版关键词（前 100 条）</th><th>匹配方式</th></tr></thead><tbody>';foreach(array_slice($legacyKeywords,0,100) as $word)if(is_string($word))echo '<tr><td>'.esc($word).'</td><td>包含匹配</td></tr>';echo '</tbody></table></div>';if(count($legacyKeywords)>100)echo '<p class="admin-hint">仅预览前 100 条，完整词库请导出 TXT。</p>';}
+ echo '<div class="admin-section-title" id="security-categories">分类规则开关</div><p class="admin-hint">此处统一控制内置规则、旧版 TXT 关键词和结构化自定义规则。停用分类只暂停拦截，不会删除规则。</p>';
  foreach($categories as $key=>$label){
   $on=!in_array($key,$disabledCategories,true);
   echo '<div class="admin-row"><strong>'.esc($label).'</strong><form method="post" style="display:inline">';
@@ -165,7 +223,7 @@ layout('安全中心',function()use($stats,$logs,$legacy,$custom,$builtin,$categ
  echo '<form method="post" class="admin-form admin-form--panel">';hiddenToken();echo '<input type="hidden" name="action" value="importRules"><label class="admin-field">规则 JSON<textarea name="rules_json" rows="8" maxlength="524288" placeholder="{ &quot;rules&quot;: [ ... ] }"></textarea></label><button class="admin-btn" type="submit">导入规则 JSON</button></form>';
  echo '<p><a class="admin-btn" href="security-export.php">导出全部自定义规则 JSON</a></p>';
  echo '<div class="admin-section-title" id="security-manage">自定义规则管理</div>';
- if(!$custom)echo '<p class="admin-hint">尚未添加结构化规则。旧版 TXT 导入关键词仍在「搜索服务」中管理。</p>';
+ if(!$custom)echo '<p class="admin-hint">尚未添加结构化规则。</p>';
  else{echo '<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>关键词</th><th>分类</th><th>风险</th><th>匹配</th><th>状态</th><th>操作</th></tr></thead><tbody>';
  foreach($custom as $id=>$r){if(!is_array($r))continue;$on=!empty($r['enabled']);echo '<tr><td>'.esc((string)($r['term']??'')).'</td><td>'.esc($categories[$r['category']??'other']??'其他').'</td><td>'.esc((string)($r['severity']??'medium')).'</td><td>'.(($r['mode']??'contains')==='exact'?'完整':'包含').'</td><td>'.($on?'启用':'停用').'</td><td>';
  echo '<form method="post" class="admin-table-action-form">';hiddenToken();echo '<input type="hidden" name="id" value="'.esc((string)$id).'"><input type="hidden" name="action" value="toggleRule"><button class="admin-btn" type="submit">'.($on?'停用':'启用').'</button></form> ';
@@ -194,5 +252,5 @@ layout('安全中心',function()use($stats,$logs,$legacy,$custom,$builtin,$categ
  else{echo '<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>时间</th><th>关键词</th><th>分类</th><th>风险</th><th>规则</th><th>IP 摘要</th></tr></thead><tbody>';
  foreach($logs as $r){if(!is_array($r))continue;$t=(int)($r['time']??0);$k=(string)($r['category']??'other');echo '<tr><td>'.esc($t?date('Y-m-d H:i:s',$t):'-').'</td><td>'.esc((string)($r['keyword']??'')).'</td><td>'.esc($categories[$k]??$k).'</td><td>'.esc((string)($r['severity']??'medium')).'</td><td>'.esc((string)($r['term']??'')).'</td><td>'.esc(substr((string)($r['ip_hash']??''),0,12)).'</td></tr>';}
  echo '</tbody></table></div><form method="post" class="admin-inline-form">';hiddenToken();echo '<input type="hidden" name="action" value="clearLogs"><button class="admin-btn" type="submit">清空拦截日志</button></form>';}
- echo '<p><a class="admin-btn" href="search.php">管理旧版关键词导入</a> <a class="admin-btn" href="limits.php">管理接口限流</a></p>';
+ echo '<p><a class="admin-btn" href="limits.php">管理接口限流</a></p>';
 },true);
