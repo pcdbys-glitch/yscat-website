@@ -83,8 +83,8 @@ layout('APP 下载管理', function () use ($url, $customMirror, $error, $stats,
     ];
     echo '<div id="mirror-check-list">';
     foreach ($targets as $key=>$item) {
-        echo '<div class="admin-mirror-check" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0;padding:10px;border:1px solid #e5e7eb;border-radius:8px">';
-        echo '<strong style="min-width:120px">'.htmlspecialchars($item['label'],ENT_QUOTES,'UTF-8').'</strong>';
+        echo '<div class="admin-mirror-check">';
+        echo '<strong class="mirror-check-label">'.htmlspecialchars($item['label'],ENT_QUOTES,'UTF-8').'</strong>';
         echo '<button type="button" class="admin-btn mirror-check-button" data-mirror="'.htmlspecialchars($key,ENT_QUOTES,'UTF-8').'">检测</button>';
         echo '<span class="mirror-check-result" data-result="'.htmlspecialchars($key,ENT_QUOTES,'UTF-8').'" aria-live="polite">未检测</span>';
         echo '</div>';
