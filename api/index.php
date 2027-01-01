@@ -363,8 +363,8 @@ try {
         }
         if (count($items) > 0) {
             $items = yscat_store_update(static function (&$state) use ($kw, $items, $searchSettings): array {
-                $currentSearchSettings = is_array($state['search'] ?? null) ? $state['search'] : [];
-                if (yscat_search_block_match($kw, $currentSearchSettings)) return [];
+                // The query was checked before the upstream request. Do not call
+                // the matcher here: it reads the store and would re-enter this lock.
                 $excluded = is_array($state['movie_exclusions'] ?? null) ? $state['movie_exclusions'] : [];
                 $items = array_values(array_filter($items, static function ($item) use ($excluded) { return !isset($excluded[(string)$item['id']]); }));
                 if (!$items) return [];
