@@ -99,6 +99,7 @@ button, input, textarea, select { font: inherit; }
 }
 @media (max-width: 640px) {
   .admin-main { width: calc(100% - 20px); padding-top: 14px; gap: 12px; }
+  .admin-main--auth { width: min(100% - 32px, 520px); }
   .admin-card { padding: 18px 16px; }
   .admin-nav { display: grid; grid-template-columns: 1fr; gap: 8px; padding: 10px; }
   .admin-nav-group { display: flex; gap: 3px; padding: 4px 2px 8px; border-bottom: 1px solid var(--line); }
