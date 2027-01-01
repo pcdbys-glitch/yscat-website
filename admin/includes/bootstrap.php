@@ -3,17 +3,20 @@ declare(strict_types=1);
 require_once __DIR__ . '/file-store.php';
 header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
-try {
-    if (PHP_VERSION_ID < 70200) throw new RuntimeException('PHP 7.2 or newer is required');
-    yscat_store_paths();
-    $secure = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
-    session_set_cookie_params(0, '/; samesite=Strict', '', $secure, true);
-    session_start();
-} catch (Throwable $e) {
-    error_log('yscat admin storage: '.$e->getMessage());
+if (PHP_VERSION_ID < 70200) {
     http_response_code(503);
-    exit('后台初始化失败：'.esc($e->getMessage()).'。请查看 PHP 错误日志。');
+    exit('后台需要 PHP 7.2 或更新版本。');
 }
+$storageStatus = yscat_store_status();
+if (!$storageStatus['ok']) {
+    error_log('yscat admin storage: '.$storageStatus['message']);
+    http_response_code(503);
+    $message = htmlspecialchars((string)$storageStatus['message'], ENT_QUOTES|ENT_SUBSTITUTE, 'UTF-8');
+    exit('<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>存储目录需要修复</title><body style="font:16px/1.7 system-ui,sans-serif;max-width:680px;margin:12vh auto;padding:24px;color:#222"><h2>后台暂时无法启动</h2><p>网站数据目录不可写，系统已阻止后台继续运行，避免配置写入失败。</p><p><strong>检测信息：</strong>'.$message.'</p><h3>无需 SSH 的修复方式</h3><ol><li>打开宝塔面板的「文件」，进入网站根目录。</li><li>找到 <code>storage</code> 文件夹；没有则创建。</li><li>进入其中，确认存在 <code>data</code> 文件夹；没有则创建。</li><li>在宝塔的权限设置中，将 <code>storage</code> 及其子目录所有者设为该网站的 PHP 运行用户，并允许该用户读写。</li></ol><p>修复后刷新本页即可。不要将目录权限设置为 777。</p></body></html>');
+}
+$secure = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
+session_set_cookie_params(0, '/; samesite=Strict', '', $secure, true);
+session_start();
 function esc(string $s): string { return htmlspecialchars($s, ENT_QUOTES|ENT_SUBSTITUTE, 'UTF-8'); }
 function go(string $page): void { header('Location: '.$page, true, 303); exit; }
 function credentials(): ?array { return yscat_store_credentials(); }
